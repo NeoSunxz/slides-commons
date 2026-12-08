@@ -217,7 +217,15 @@ zip（以 `<slug>/` 为根）：
 - 测试：用 `tests/pptx-fixture.mjs` 生成样例；往返测试 pptx → slides → pptx 比对文字与页数；有 LibreOffice 时校验生成的 pptx 能打开并渲染。
 - 验收：维护者的登峰 PPT（仅本地 `.cache/`），全新 agent 只拿技能包完成。
 - 顺序：pptx → slides（复用提取脚本）→ images → slides → slides → pptx（工作量最大）。
-- 待定：slides → pptx 默认用可编辑模式还是图片模式；套模板模式是否在网站详情页提供入口。
+- 待定：套模板模式是否在网站详情页提供入口。
+- slides → pptx 决定（维护者 2026-12-08）：
+  - 默认**混合模式**：文字设透明后截整页作背景图，上叠可编辑原生文本框与原生表格；另提供可编辑模式（纯色块/边框/圆角/简单阴影转原生形状，渐变、SVG 装饰、滤镜单独截图）与图片模式（每页整图）。
+  - **自写零依赖 pptx 写入器**（复用构建的 zip 写入），不用 pptxgenjs；浏览器优先 Playwright，否则用 CDP 驱动本机 Chrome/Edge（Node 22 自带 WebSocket）。画布 1920×1080 pt（1 px = 1 pt）。
+  - 读**渲染后**的坐标与计算样式（不要求 HTML 按约束写；画廊模板用渐变、SVG、flex、deck-stage，无法改写）；翻页沿用预览桥接的三类机制。
+  - `<aside class="notes">` → 备注页（与 pptx → slides 约定一致，可做往返测试）；图表第一期按图片，日后用数据属性生成原生图表；附带 slides → PDF。
+  - 校验：页数；用浏览器 `innerText`（独立于提取代码）逐页核对 pptx 文字不丢；有 LibreOffice 时渲染对照（注意其可能缺中文字体）。
+  - 维护者决定先发版（含 pptx → slides）再定下一步，deck → pptx 是否提前于 images → slides 届时再议。
+- 调研参考（2026-12-08）：Claude 官方 pptx 技能（Apache-2.0；已删除旧 html2pptx，改为 pptxgenjs 直写 + validate.py + 渲染 QA，其 pptxgenjs 写坏文件的坑清单可参考 OOXML 细节）；PPT Master（hugohe3/ppt-master，MIT；AI 写受限 SVG → Python 编译为 DrawingML，每种映射标保真度，无对应的必须转图片，校验报错即阻止导出，备注/动画放旁路文件）；花叔 huashu-design（MIT，本机 `/workspace/data/.claude/skills/huashu-design/references/pptx-from-rendered-html.md`：读渲染坐标的六个排版坑——HTML 空白折叠、基准字号取 run 最大值、行数按 y 区间重叠聚类、按 `<br>` 拆段各自成框、原本单行的关自动换行、单行不设精确行距；以及「对照源须独立于提取逻辑」）。只借鉴思路，不拷贝代码。
 
 - 2026-11-20：致谢页（Credits）重做：按来源分组的卡片，新增 `src/credits.css`、`src/credits.js`，构建时复制，`src/styles.css` 里旧样式已移除。技能页改为单一安装卡片，带「其他 agent」标签页，转换页与技能页的步骤行、缩略图高度、主图行对齐已修。仓库整理：来源配置移到 `sources/`（`sources/sources.json`、`sources/meta/guizang/`），删除参考用 submodule `upstream/html-ppt-skill`（CREDITS 仍注明仅作参考），compose 示例移到 `docker/compose.example.yml`，删除 `.devcontainer`，README 重写为中英两份（`README.md`、`README.zh.md`），本文件从 CLAUDE.md 迁出，`.claude/agents/` 与 `.claude/settings.json` 不再入库（本地保留）。`npm test` 1092 通过、4 跳过（Docker 项需 `SC_DOCKER_TESTS=1`）。
   - 下一步：维护者审阅 → v0.4.1 PR（dev→main，草稿 PR #6）。
