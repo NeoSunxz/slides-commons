@@ -4,14 +4,19 @@
 // shapes (type, position and size on a 1920x1080 canvas), text runs (size in px, weight, colour,
 // font), fills, lines and images.
 //
-//   node tools/pptx-extract.mjs <file.pptx> [--out <dir>] [--media] [--json]
+//   node tools/pptx-extract.mjs <file.pptx> [--out <dir>] [--media] [--content] [--json]
 //
 //   --out <dir>   where to write extract.json and summary.md (default: ./<file>-extract/)
 //   --media       also copy the images from the deck into <dir>/media/
+//   --content     also read the CONTENT (for converting a deck into HTML slides, not just a template):
+//                 slides[].content = ordered blocks (title, text, table, chart, image, smartart) in
+//                 reading order, each with x y w h; notes with paragraph breaks; hyperlinks on runs;
+//                 plus content.md, a readable outline of the whole deck, printed instead of summary.md
 //   --json        print the full JSON on stdout instead of the markdown summary
 //   --help        this text
 //
-// Output: extract.json (everything), summary.md (the short version; also printed on stdout).
+// Output: extract.json (everything), summary.md (the short version; also printed on stdout), and with
+// --content also content.md. Without --content the output is exactly what it always was.
 // Positions and sizes are canvas pixels. If the deck is not 16:9 the slide is scaled to fit the
 // canvas height or width (letterboxed) and `canvas.letterboxed` says so. Font sizes are px on
 // that canvas (pt * 12700 EMU * scale).
@@ -354,6 +359,7 @@ function extract(file, opts) {
   const warnings = [];
   const warn = (m) => { if (!warnings.includes(m) && warnings.length < 200) warnings.push(m); };
   let parseErrors = 0;
+  const contentMode = !!opts.content;
   const xmlCache = new Map();
   const xml = (part) => {
     if (xmlCache.has(part)) return xmlCache.get(part);
@@ -473,6 +479,160 @@ function extract(file, opts) {
     colorsUsed.set(hex, e);
   };
 
+
+  // ---- content readers (--content) --------------------------------------------------------
+  const contentOf = new WeakMap(); // shape -> table / chart / smartart data
+  const descendants = (n, name, out = []) => { for (const c of n?.children ?? []) { if (c.name === name) out.push(c); descendants(c, name, out); } return out; };
+  const richText = (n) => descendants(n, 'p').map((p) => textOf(p)).join('\n').trim();
+
+  function readTableFull(tbl, env, ctx, master) {
+    const tblPr = kid(tbl, 'tblPr');
+    const lst = [null, master?.txStyles ? kid(master.txStyles, 'otherStyle') : null, defaultTextStyle];
+    const rows = kids(tbl, 'tr').map((tr) => ({
+      height: round(pxOf(num(tr.attrs.h, 0))),
+      cells: kids(tr, 'tc').map((tc) => {
+        const tx = kid(tc, 'txBody');
+        const ps = tx ? parseText(tx, [], lst, env, ctx.slideNo, 1).paragraphs.map(({ _plain, ...p }) => ({ ...p, text: _plain })) : [];
+        const cell = { text: ps.map((p) => p.text).join('\n').replace(/\s+$/, '') };
+        if (num(tc.attrs.gridSpan, 1) > 1) cell.gridSpan = num(tc.attrs.gridSpan, 1);
+        if (num(tc.attrs.rowSpan, 1) > 1) cell.rowSpan = num(tc.attrs.rowSpan, 1);
+        if (tc.attrs.hMerge === '1') cell.hMerge = true;
+        if (tc.attrs.vMerge === '1') cell.vMerge = true;
+        const f = fillEl(kid(tc, 'tcPr'));
+        const fill = f ? readFill(f, env, ctx.rels) : null;
+        if (fill?.color) cell.fill = fill.color;
+        if (ps.some((p) => p.runs.length)) cell.paragraphs = ps;
+        return cell;
+      }),
+    }));
+    return {
+      columns: kids(at(tbl, 'tblGrid'), 'gridCol').map((g) => round(pxOf(num(g.attrs.w, 0)))),
+      header: tblPr?.attrs.firstRow === '1',
+      ...(tblPr?.attrs.lastRow === '1' ? { totalRow: true } : {}),
+      ...(tblPr?.attrs.firstCol === '1' ? { firstColumn: true } : {}),
+      ...(tblPr?.attrs.bandRow === '1' ? { bandedRows: true } : {}),
+      ...(kid(tblPr, 'tableStyleId') || ['firstRow', 'lastRow', 'firstCol', 'bandRow'].some((k) => tblPr?.attrs[k] === '1') ? { styleNote: 'PowerPoint paints header / band colours from the table style (named or default), which are not in the file; cell fills below are only those set on the cells' } : {}),
+      rows,
+    };
+  }
+
+  // <c:cat>/<c:val>/<c:tx>/... -> { values, formatCode, levels? } from the cached data.
+  function readRef(container) {
+    const ref = container?.children[0];
+    if (!ref) return null;
+    const cache = kid(ref, 'strCache') ?? kid(ref, 'numCache') ?? kid(ref, 'multiLvlStrCache') ?? (/Lit$/.test(ref.name) ? ref : null);
+    if (!cache) return { values: null, formula: kid(ref, 'f')?.text ?? null };
+    const isNum = cache.name === 'numCache' || ref.name === 'numLit';
+    const ptsOf = (node) => {
+      const pts = kids(node, 'pt');
+      const arr = new Array(Math.max(num(kid(node, 'ptCount')?.attrs.val, 0), ...pts.map((p) => num(p.attrs.idx, 0) + 1), 0)).fill(null);
+      for (const p of pts) { const v = kid(p, 'v')?.text ?? ''; arr[num(p.attrs.idx, 0)] = isNum && v !== '' && Number.isFinite(Number(v)) ? Number(v) : v; }
+      return arr;
+    };
+    const formula = kid(ref, 'f')?.text ?? null;
+    if (cache.name === 'multiLvlStrCache') {
+      const levels = kids(cache, 'lvl').map(ptsOf); // innermost first
+      const n = Math.max(0, ...levels.map((l) => l.length));
+      return { values: Array.from({ length: n }, (_, i) => [...levels].reverse().map((l) => l[i]).filter((x) => x !== null && x !== '').join(' / ')), levels, formula };
+    }
+    return { values: ptsOf(cache), ...(kid(cache, 'formatCode')?.text ? { formatCode: kid(cache, 'formatCode').text } : {}), formula };
+  }
+
+  function readChart(cs, rel, env, ctx, name) {
+    const where = ctx.where;
+    if (!cs) { warn(`${where}: the chart "${name}" could not be read (${rel ? rel.target : 'no chart part'}); its data is missing`); return { types: [], series: [], unsupported: true }; }
+    const chart = at(cs, 'chart');
+    const plot = at(chart, 'plotArea');
+    if (!plot) {
+      // chartex (waterfall, funnel, treemap, sunburst, histogram, box & whisker, map): list what is known
+      const series = descendants(cs, 'series').map((s) => ({ layoutId: s.attrs.layoutId ?? null, name: richText(kid(s, 'tx')) || textOf(kid(kid(s, 'tx'), 'txData') ?? { text: '', children: [] }).trim() || null }));
+      const dims = descendants(kid(cs, 'chartData'), 'data').flatMap((d) => d.children.filter((c) => /Dim$/.test(c.name)).map((dim) => ({ kind: dim.name === 'numDim' ? 'values' : 'categories', type: dim.attrs.type ?? null, values: kids(dim, 'lvl').map((l) => kids(l, 'pt').map((p) => (dim.name === 'numDim' ? Number(p.text) : p.text))) })));
+      warn(`${where}: the chart "${name}" is of a type this tool does not read in full (${series.map((s) => s.layoutId).filter(Boolean).join(', ') || 'extended chart'}); the data found is listed, redraw it from that`);
+      return { types: series.map((s) => s.layoutId).filter(Boolean), title: richText(at(chart, 'title')) || null, series, data: dims, unsupported: true };
+    }
+    const titleNode = kid(chart, 'title');
+    const out = { title: titleNode ? richText(titleNode) || null : null, types: [], plots: [], categories: null, axes: [], legend: kid(chart, 'legend') ? (at(chart, 'legend', 'legendPos')?.attrs.val ?? 'r') : null };
+    if (kid(chart, 'autoTitleDeleted')?.attrs.val === '1') out.titleDeleted = true;
+    let any = false;
+    for (const ct of plot.children.filter((c) => /Chart$/.test(c.name))) {
+      const type = ct.name.replace(/Chart$/, '');
+      out.types.push(type);
+      const plotOut = { type, ...(kid(ct, 'barDir') ? { barDir: kid(ct, 'barDir').attrs.val } : {}), ...(kid(ct, 'grouping') ? { grouping: kid(ct, 'grouping').attrs.val } : {}), ...(kid(ct, 'holeSize') ? { holeSize: num(kid(ct, 'holeSize').attrs.val, 0) } : {}), ...(/3D$/.test(type) ? { is3D: true } : {}), ...(kid(ct, 'gapWidth') ? { gapWidth: num(kid(ct, 'gapWidth').attrs.val, null) } : {}), ...(kid(ct, 'overlap') ? { overlap: num(kid(ct, 'overlap').attrs.val, null) } : {}), series: [] };
+      const lbl = at(ct, 'dLbls');
+      for (const ser of kids(ct, 'ser')) {
+        const sName = readRef(kid(ser, 'tx'));
+        const cat = readRef(kid(ser, 'cat') ?? kid(ser, 'xVal'));
+        const val = readRef(kid(ser, 'val') ?? kid(ser, 'yVal'));
+        const size = readRef(kid(ser, 'bubbleSize'));
+        if (val?.values || cat?.values) any = true;
+        const sPr = kid(ser, 'spPr');
+        const colorEl = fillEl(sPr) ?? fillEl(kid(sPr, 'ln'));
+        const color = colorEl ? readFill(colorEl, env, ctx.rels)?.color : null;
+        const points = kids(ser, 'dPt').map((d) => ({ index: num(kid(d, 'idx')?.attrs.val, 0), color: readFill(fillEl(kid(d, 'spPr')), env, ctx.rels)?.color ?? null })).filter((d) => d.color);
+        const sl = at(ser, 'dLbls') ?? lbl;
+        const labels = sl && ['showVal', 'showPercent', 'showCatName', 'showSerName'].filter((k) => kid(sl, k)?.attrs.val === '1');
+        const s = { name: sName?.values?.[0] ?? (textOf(kid(ser, 'tx')).trim() || null), ...(color ? { color } : {}), ...(points.length ? { pointColors: points } : {}), values: val?.values ?? null, ...(val?.formatCode ? { formatCode: val.formatCode } : {}), ...(labels?.length ? { dataLabels: labels.map((k) => k.replace(/^show/, '').toLowerCase()) } : {}), ...(labels?.length && kid(sl, 'numFmt')?.attrs.formatCode ? { dataLabelFormat: kid(sl, 'numFmt').attrs.formatCode } : {}), ...(labels?.length && kid(sl, 'dLblPos') ? { dataLabelPosition: kid(sl, 'dLblPos').attrs.val } : {}) };
+        if (kid(ser, 'xVal')) s.x = cat?.values ?? null;
+        else if (cat?.values) { if (!out.categories) out.categories = cat.values; else if (JSON.stringify(out.categories) !== JSON.stringify(cat.values)) s.categories = cat.values; }
+        if (size?.values) s.sizes = size.values;
+        plotOut.series.push(s);
+      }
+      out.plots.push(plotOut);
+    }
+    for (const ax of plot.children.filter((c) => /Ax$/.test(c.name))) {
+      out.axes.push({ kind: { catAx: 'category', valAx: 'value', dateAx: 'date', serAx: 'series' }[ax.name] ?? ax.name, position: kid(ax, 'axPos')?.attrs.val ?? null, title: richText(kid(ax, 'title')) || null, ...(kid(ax, 'numFmt')?.attrs.formatCode ? { numberFormat: kid(ax, 'numFmt').attrs.formatCode } : {}), ...(kid(at(ax, 'scaling'), 'min') ? { min: num(kid(at(ax, 'scaling'), 'min').attrs.val, null) } : {}), ...(kid(at(ax, 'scaling'), 'max') ? { max: num(kid(at(ax, 'scaling'), 'max').attrs.val, null) } : {}), ...(kid(ax, 'majorUnit') ? { majorUnit: num(kid(ax, 'majorUnit').attrs.val, null) } : {}), ...(kid(ax, 'delete')?.attrs.val === '1' ? { hidden: true } : {}) });
+    }
+    if (!any) warn(`${where}: the chart "${name}" has no cached data in the file (it is linked to a workbook); the values are not available`);
+    if (out.plots.some((p) => !['bar', 'bar3D', 'line', 'line3D', 'pie', 'pie3D', 'doughnut', 'area', 'area3D', 'scatter'].includes(p.type))) warn(`${where}: the chart "${name}" is a ${out.types.join(' + ')} chart; its data is listed but the type may need an approximation when redrawn`);
+    return out;
+  }
+
+  function readSmartArt(relIds, ctx, name) {
+    const where = ctx.where;
+    const dm = relIds ? ctx.rels.get(relIds.attrs['r:dm']) : null;
+    const data = dm ? xml(dm.target) : null;
+    const nodes = [];
+    if (data) {
+      const pts = kids(at(data, 'ptLst'), 'pt');
+      const byId = new Map(pts.map((p) => [p.attrs.modelId, p]));
+      const isNode = (p) => !p.attrs.type || p.attrs.type === 'node';
+      const children = new Map();
+      const hasParent = new Set();
+      for (const cx of kids(at(data, 'cxnLst'), 'cxn')) {
+        if (cx.attrs.type && cx.attrs.type !== 'parOf') continue;
+        const src = byId.get(cx.attrs.srcId), dst = byId.get(cx.attrs.destId);
+        if (!src || !dst || !isNode(dst)) continue;
+        (children.get(cx.attrs.srcId) ?? children.set(cx.attrs.srcId, []).get(cx.attrs.srcId)).push({ id: cx.attrs.destId, ord: num(cx.attrs.srcOrd, 0) });
+        hasParent.add(cx.attrs.destId);
+      }
+      const textFor = (p) => descendants(kid(p, 't'), 'p').map((q) => textOf(q)).join('\n').trim();
+      const walkNode = (id, level, seen) => {
+        const p = byId.get(id);
+        if (!p || seen.has(id)) return;
+        seen.add(id);
+        if (isNode(p)) nodes.push({ level, text: textFor(p) });
+        for (const k of (children.get(id) ?? []).sort((a, b) => a.ord - b.ord)) walkNode(k.id, isNode(p) ? level + 1 : level, seen);
+      };
+      const seen = new Set();
+      const doc = pts.find((p) => p.attrs.type === 'doc');
+      if (doc) walkNode(doc.attrs.modelId, 0, seen);
+      for (const p of pts) if (isNode(p) && !seen.has(p.attrs.modelId) && !hasParent.has(p.attrs.modelId)) walkNode(p.attrs.modelId, 0, seen);
+      for (const p of pts) if (isNode(p) && !seen.has(p.attrs.modelId)) { seen.add(p.attrs.modelId); nodes.push({ level: 0, text: textFor(p) }); }
+    }
+    let source = 'data';
+    let list = nodes.filter((n) => n.text);
+    if (!list.length) {
+      // fall back to the drawing PowerPoint saved with the diagram (one shape per box)
+      const dr = [...rels(ctx.part ?? ctx.where).values()].find((r) => r.type === 'diagramDrawing');
+      const drawing = dr ? xml(dr.target) : null;
+      list = descendants(drawing, 'sp').map((sp) => ({ level: 0, text: descendants(kid(sp, 'txBody'), 'p').map((q) => textOf(q)).join('\n').trim() })).filter((n) => n.text);
+      source = 'drawing';
+    }
+    if (!list.length) warn(`${where}: the SmartArt "${name}" has no readable text; redraw it from the slide image or ask the user`);
+    else warn(`${where}: the SmartArt "${name}" is read as a list of its text (${list.length} items, source: ${source}); its layout (cycle, hierarchy, process arrows) is not kept`);
+    return { nodes: list, source };
+  }
+
   // ---- shape parsing ----------------------------------------------------------------------
   const phKey = (sp) => {
     const ph = at(sp, 'nvSpPr', 'nvPr', 'ph') ?? at(sp, 'nvPicPr', 'nvPr', 'ph') ?? at(sp, 'nvGraphicFramePr', 'nvPr', 'ph');
@@ -505,6 +665,25 @@ function extract(file, opts) {
     const x = num(off.attrs.x, 0), y = num(off.attrs.y, 0), w = num(ext.attrs.cx, 0), h = num(ext.attrs.cy, 0);
     return { x: Math.round(x * tr.sx + tr.tx), y: Math.round(y * tr.sy + tr.ty), w: Math.round(w * tr.sx), h: Math.round(h * tr.sy) };
   }
+
+  // Hyperlink targets of the slide being read (--content only): rId -> url | 'slide:N'.
+  let linkMap = null;
+  const linkTargets = (part) => {
+    const m = new Map();
+    for (const rel of kids(xml(relsPathOf(part)), 'Relationship')) {
+      if (rel.attrs.TargetMode === 'External') m.set(rel.attrs.Id, rel.attrs.Target ?? '');
+      else if (/\/slide$/.test(rel.attrs.Type ?? '')) { const i = slideParts.indexOf(resolveTarget(part, rel.attrs.Target ?? '')); if (i >= 0) m.set(rel.attrs.Id, `slide:${i + 1}`); }
+    }
+    return m;
+  };
+  const linkOf = (rPr) => {
+    const h = kid(rPr, 'hlinkClick');
+    if (!h) return null;
+    const id = h.attrs['r:id'];
+    if (id && linkMap?.has(id)) return linkMap.get(id);
+    const jump = /jump=(\w+)/.exec(h.attrs.action ?? '');
+    return jump ? `action:${jump[1]}` : null;
+  };
 
   // Text. chain: [sp, layoutSp, masterSp]; lstChain: lstStyle nodes from most to least specific.
   function parseText(txBody, chain, lstChain, env, slideNo, fitScale) {
@@ -554,6 +733,7 @@ function extract(file, opts) {
           color: color?.hex ?? null,
           ...(color && color.alpha < 1 ? { colorAlpha: round(color.alpha, 2), ...(effectiveOver(color.hex, color.alpha) ? { colorEffective: effectiveOver(color.hex, color.alpha) } : {}) } : {}),
           font: { ...faces },
+          ...(contentMode && linkOf(rPr) ? { link: linkOf(rPr), linkColor: kid(rPr, 'solidFill') ? 'explicit' : 'theme-hlink' } : {}),
         };
         runs.push(run);
         plain += t;
@@ -717,6 +897,7 @@ function extract(file, opts) {
         if (crop && Object.keys(crop.attrs).length) out.image.crop = Object.fromEntries(Object.entries(crop.attrs).map(([k, v]) => [k, round(Number(v) / 1000, 1)]));
         if (blip.children.some((c) => c.name === 'duotone' || c.name === 'lum' || c.name === 'clrChange')) out.image.recolored = true;
         (mediaUse.get(rel.target) ?? mediaUse.set(rel.target, new Set()).get(rel.target)).add(ctx.where);
+        if (contentMode && (at(node, 'nvPicPr', 'nvPr', 'videoFile') || at(node, 'nvPicPr', 'nvPr', 'audioFile'))) warn(`${ctx.where}: "${out.name}" is a video or audio clip (only its poster picture is kept)`);
         if (/\.(emf|wmf)$/i.test(rel.target)) warn(`${rel.target} is a vector metafile (EMF/WMF): browsers cannot show it; redraw it or export it as PNG`);
       }
       return out;
@@ -733,17 +914,23 @@ function extract(file, opts) {
         out.table = { columns: cols, rowCount: rows.length, rowHeights: rows.slice(0, 12).map((r) => round(pxOf(num(r.attrs.h, 0)))), cells: rows.slice(0, 12).map((r) => kids(r, 'tc').slice(0, 8).map((tc) => textOf(kid(tc, 'txBody') ?? { text: '', children: [] }).trim().slice(0, 80))) };
         const firstFill = fillEl(at(rows[0], 'tc', 'tcPr'));
         if (firstFill) out.table.headerFill = readFill(firstFill, env, ctx.rels)?.color;
+        if (contentMode) contentOf.set(out, readTableFull(tbl, env, ctx, master));
       } else if (/chart/.test(uri)) {
         out.kind = 'chart';
         const rel = ctx.rels.get(at(gd, 'chart')?.attrs['r:id']);
         const cx = rel ? xml(rel.target) : null;
         const plot = at(cx, 'chart', 'plotArea');
         out.chart = { types: plot ? plot.children.map((c) => c.name).filter((n) => /Chart$/.test(n)) : [], seriesCount: plot ? plot.children.flatMap((c) => kids(c, 'ser')).length : undefined };
-        warn('charts are listed but not converted; rebuild them with inline SVG or CSS');
+        if (contentMode) contentOf.set(out, readChart(cx, rel, env, ctx, out.name));
+        else warn('charts are listed but not converted; rebuild them with inline SVG or CSS');
       } else if (/diagram/.test(uri)) {
         out.kind = 'smartart';
-        warn('SmartArt diagrams are not converted; rebuild them with shapes');
-      } else out.kind = 'graphic';
+        if (contentMode) contentOf.set(out, readSmartArt(at(gd, 'relIds'), ctx, out.name));
+        else warn('SmartArt diagrams are not converted; rebuild them with shapes');
+      } else {
+        out.kind = 'graphic';
+        if (contentMode) warn(`${ctx.where}: "${out.name}" is an embedded object (${uri.split('/').pop() || 'unknown type'}); it is not read or reproduced`);
+      }
       return out;
     }
 
@@ -835,6 +1022,48 @@ function extract(file, opts) {
     return o;
   }
 
+
+  // ---- reading-order content blocks (--content) -------------------------------------------
+  const SKIP_PH = new Set(['ftr', 'sldNum', 'dt']);
+  function buildContent(shapes, no, footers) {
+    const blocks = [];
+    let z = 0; // paint order: every shape of the slide in document order (back to front), groups flattened
+    const walk = (list, group) => {
+      for (const s of list) {
+        if (s.children) { walk(s.children, group ?? s.name); continue; }
+        z++;
+        if (s.placeholder && SKIP_PH.has(s.placeholder.type)) {
+          const t = s.text?.paragraphs.map((p) => p.text).join('\n').trim();
+          if (t) footers.push({ type: s.placeholder.type, text: t, ...(s.x !== undefined ? { x: s.x, y: s.y, w: s.w, h: s.h } : {}) });
+          continue;
+        }
+        const box = s.x !== undefined ? { x: s.x, y: s.y, w: s.w, h: s.h } : {};
+        const base = { name: s.name, z, ...box, ...(group ? { group } : {}), ...(s.hidden ? { hidden: true } : {}) };
+        const data = contentOf.get(s);
+        if (s.kind === 'table' && data) blocks.push({ kind: 'table', ...base, ...data });
+        else if (s.kind === 'chart' && data) blocks.push({ kind: 'chart', ...base, ...data });
+        else if (s.kind === 'smartart' && data) blocks.push({ kind: 'smartart', ...base, ...data });
+        else if (s.kind === 'picture' && s.image?.media) {
+          const file = path.posix.basename(s.image.media);
+          blocks.push({ kind: 'image', ...base, media: `media/${file}`, file: s.image.media, ...(s.alt ? { alt: s.alt } : {}), ...(s.image.crop ? { crop: s.image.crop } : {}), ...(/\.(emf|wmf)$/i.test(file) ? { unsupported: 'EMF/WMF vector picture: browsers cannot show it' } : {}) });
+        } else if (s.text) {
+          const isTitle = !!s.placeholder && /^(title|ctrTitle)$/.test(s.placeholder.type);
+          blocks.push({ kind: isTitle ? 'title' : 'text', ...base, ...(s.placeholder ? { placeholder: s.placeholder.type } : {}), anchor: s.text.anchor, ...(s.geometry && s.geometry !== 'rect' ? { geometry: s.geometry } : {}), ...(s.fill?.color ? { fill: s.fill.color } : {}), paragraphs: s.text.paragraphs });
+        }
+      }
+    };
+    walk(shapes, null);
+    // reading order: titles first, then rows top to bottom (shapes whose tops are within 40px share a
+    // row), each row left to right; shapes without a position keep their document order at the end
+    const titles = blocks.filter((b) => b.kind === 'title');
+    const rest = blocks.filter((b) => b.kind !== 'title');
+    const placed = rest.filter((b) => b.x !== undefined).sort((a, b) => a.y - b.y || a.x - b.x);
+    const rows = [];
+    for (const b of placed) { const row = rows[rows.length - 1]; if (row && b.y - row.top < 40) row.items.push(b); else rows.push({ top: b.y, items: [b] }); }
+    const ordered = [...titles, ...rows.flatMap((r) => r.items.sort((a, b) => a.x - b.x)), ...rest.filter((b) => b.x === undefined)];
+    return ordered.map((b, i) => ({ order: i + 1, ...b }));
+  }
+
   // ---- slides -----------------------------------------------------------------------------
   const presRels = rels(presPart);
   const slideParts = kids(at(pres, 'sldIdLst'), 'sldId').map((s) => presRels.get(s.attrs['r:id'])?.target).filter(Boolean);
@@ -856,7 +1085,7 @@ function extract(file, opts) {
       const ovr = at(root, 'clrMapOvr', 'overrideClrMapping');
       if (ovr) clrMap = { ...clrMap, ...ovr.attrs };
       const env = { theme: master?.theme ?? { colors: {}, fonts: { major: {}, minor: {} } }, clrMap };
-      const ctx = { env, slideNo: no, tree: at(root, 'cSld', 'spTree'), layoutTree: layout?.tree, masterTree: master?.tree, master, rels: rels(part), where: `slide ${no}` };
+      const ctx = { env, slideNo: no, tree: at(root, 'cSld', 'spTree'), layoutTree: layout?.tree, masterTree: master?.tree, master, rels: rels(part), where: `slide ${no}`, part };
       let background = readBackground(root, ctx);
       let bgFrom = 'slide';
       if (!background && layout) { background = readBackground(layout.root, { ...ctx, rels: rels(layout.part) }); bgFrom = 'layout'; }
@@ -864,6 +1093,7 @@ function extract(file, opts) {
       colorSlideNo = no;
       if (background?.color) noteColor(background.color, 'fillArea', 1, background.from);
       backdrop = background?.type === 'solid' && background.color && !(background.alpha < 1) ? { hex: background.color } : background?.type === 'image' ? { image: true } : null;
+      linkMap = contentMode ? linkTargets(part) : null;
       const shapes = parseTree(ctx.tree, ctx);
       const notesRel = relOfType(part, 'notesSlide')[0];
       let notes = null;
@@ -871,6 +1101,8 @@ function extract(file, opts) {
         const nroot = xml(notesRel.target);
         const body = shapesOf(at(nroot, 'cSld', 'spTree')).find((s) => phKey(s)?.type === 'body');
         notes = body ? textOf(kid(body, 'txBody') ?? { text: '', children: [] }).trim() || null : null;
+        // with --content the paragraphs of the notes stay apart (textOf runs them together)
+        if (contentMode && body) notes = kids(kid(body, 'txBody'), 'p').map((p) => descendants(p, 't').map((t) => t.text).join('')).join('\n').trim() || null;
       }
       if (kid(root, 'transition')) warn('slide transitions are not converted');
       if (kid(root, 'timing')) warn('animations are not converted');
@@ -879,6 +1111,7 @@ function extract(file, opts) {
         layout: layout?.name ?? null, layoutFile: layout?.part ?? null,
         background: background ? { ...background, from: bgFrom, ...(background.from ? { colorSource: background.from } : {}) } : null,
         shapes, ...(notes ? { notes } : {}),
+        ...(contentMode ? (() => { const footers = []; const content = buildContent(shapes, no, footers); return { content, ...(footers.length ? { footers } : {}) }; })() : {}),
       });
     } catch (e) {
       parseErrors++; warn(`slide ${no}: ${e.message}`);
@@ -928,6 +1161,7 @@ function extract(file, opts) {
     colorsUsed: colorList,
     masters, layouts, slides, media,
     stats: { slides: slides.length, layouts: layouts.length, masters: masters.length, mediaFiles: media.length, pictures: slides.reduce((n, s) => n + countKind(s.shapes ?? [], 'picture'), 0) },
+    ...(contentMode ? { content: true } : {}),
     warnings,
   };
   return { result, parseErrors };
@@ -1012,14 +1246,100 @@ function summarize(r) {
   return L.join('\n');
 }
 
+
+// --------------------------------------------------------------------------------------------
+// content.md (--content): the whole deck as a readable outline
+// --------------------------------------------------------------------------------------------
+
+function contentMarkdown(r) {
+  const L = [];
+  const cell = (t) => String(t ?? '').replace(/\|/g, '\\|').replace(/\n/g, '<br>');
+  const inline = (runs) => runs.map((x) => {
+    let t = x.text.replace(/\n/g, '<br>');
+    if (!t.trim()) return t;
+    const lead = /^\s*/.exec(t)[0], trail = /\s*$/.exec(t)[0];
+    let core = t.trim();
+    if (x.bold) core = `**${core}**`;
+    if (x.italic) core = `*${core}*`;
+    if (x.underline) core = `<u>${core}</u>`;
+    if (x.link) core = `[${core}](${x.link})`;
+    return lead + core + trail;
+  }).join('');
+  const para = (p) => {
+    const ind = '  '.repeat(p.level ?? 0);
+    const text = inline(p.runs);
+    if (!text.trim()) return null;
+    if (p.bullet?.autoNumber) return `${ind}1. ${text}`;
+    if (p.bullet) return `${ind}- ${text}`;
+    return `${ind}${text}`;
+  };
+  const num = (v) => (typeof v === 'number' ? String(v) : cell(v ?? ''));
+  const grid = (head, rows) => [`| ${head.map(cell).join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((row) => `| ${row.map(num).join(' | ')} |`)];
+  L.push(`# ${r.source}: content outline`, '');
+  L.push(`${r.stats.slides} slides. Text is verbatim from the file, in reading order (title first, then top to bottom, left to right). Positions, sizes, colours and fonts are in extract.json (\`slides[].content\`). In a table cell, \`\\|\` is a literal \`|\`.`, '');
+  for (const s of r.slides) {
+    if (s.error) { L.push(`## Slide ${s.index}: could not be read (${s.error})`, ''); continue; }
+    const title = s.content.find((b) => b.kind === 'title')?.paragraphs.map((p) => p.text).join(' ').replace(/\s+/g, ' ').trim();
+    L.push(`## Slide ${s.index}${title ? `: ${title}` : ''}${s.hidden ? ' (hidden in the show)' : ''}`, '');
+    L.push(`_layout: ${s.layout ?? '?'}_`, '');
+    for (const b of s.content) {
+      if (b.hidden) L.push('_(the next block is a hidden shape)_');
+      if (b.kind === 'title') {
+        const lines = b.paragraphs.map(para).filter(Boolean);
+        L.push(`**Title:** ${lines.join(' / ')}`, '');
+      } else if (b.kind === 'text') {
+        const lines = b.paragraphs.map(para).filter((x) => x !== null);
+        if (lines.length) L.push(...lines.flatMap((l, i) => (i && !/^\s*(-|1\.) /.test(l) ? ['', l] : [l])), '');
+      } else if (b.kind === 'table') {
+        L.push(`**Table** (${b.rows.length} rows x ${b.columns.length} columns${b.header ? ', first row is a header' : ', no header row flag'}):`, '');
+        const texts = b.rows.map((row) => row.cells.map((c) => `${c.text}${c.gridSpan ? ` [spans ${c.gridSpan} columns]` : ''}${c.rowSpan ? ` [spans ${c.rowSpan} rows]` : ''}`));
+        const [head, ...body] = texts;
+        L.push(...grid(head ?? [], body), '');
+        const merged = b.rows.some((row) => row.cells.some((c) => c.gridSpan || c.rowSpan));
+        if (merged) L.push('_Merged cells: the cell that spans carries the text; the cells it covers are empty (extract.json: `hMerge` / `vMerge`)._', '');
+      } else if (b.kind === 'chart') {
+        const plots = b.plots ?? [];
+        L.push(`**Chart**${b.types?.length ? ` (${b.types.map((t, i) => `${t}${plots[i]?.barDir ? ` ${plots[i].barDir === 'bar' ? 'horizontal' : 'vertical'}` : ''}${plots[i]?.grouping && plots[i].grouping !== 'standard' ? ` ${plots[i].grouping}` : ''}`).join(' + ')})` : ''}${b.title ? `: "${b.title}"` : ''}${b.unsupported ? ' [type not read in full]' : ''}`, '');
+        const ax = (b.axes ?? []).filter((a) => a.title || a.numberFormat).map((a) => `${a.kind} axis${a.title ? ` "${a.title}"` : ''}${a.numberFormat ? `, format ${a.numberFormat}` : ''}`);
+        if (ax.length) L.push(`_${ax.join('; ')}_`, '');
+        for (const pl of plots) {
+          const named = pl.series;
+          if (!named.length) continue;
+          if (pl.type === 'scatter' || pl.type === 'bubble') {
+            for (const se of named) { L.push(`_${se.name ?? 'series'}_`, ''); L.push(...grid(['x', 'y', ...(se.sizes ? ['size'] : [])], (se.values ?? []).map((v, i) => [se.x?.[i] ?? '', v, ...(se.sizes ? [se.sizes[i]] : [])])), ''); }
+            continue;
+          }
+          const cats = b.categories ?? [];
+          const n = Math.max(cats.length, ...named.map((x) => x.values?.length ?? 0));
+          L.push(...grid(['', ...named.map((x) => `${x.name ?? ''}${x.formatCode && x.formatCode !== 'General' ? ` (${x.formatCode})` : ''}`)], Array.from({ length: n }, (_, i) => [cats[i] ?? named.find((x) => x.categories)?.categories?.[i] ?? '', ...named.map((x) => x.values?.[i] ?? '')])), '');
+        }
+        if (b.data?.length) for (const d of b.data) L.push(`- ${d.kind}${d.type ? ` (${d.type})` : ''}: ${d.values.map((v) => v.join(', ')).join(' | ')}`);
+        if (b.data?.length) L.push('');
+      } else if (b.kind === 'image') {
+        L.push(`**Image:** \`${b.media}\` (${b.w}x${b.h} px at ${b.x},${b.y})${b.alt ? `, alt: "${b.alt}"` : ''}${b.unsupported ? `; ${b.unsupported}` : ''}`, '');
+      } else if (b.kind === 'smartart') {
+        L.push(`**SmartArt** (text only, read from the ${b.source}; its layout is not kept):`, '');
+        for (const nd of b.nodes) L.push(`${'  '.repeat(Math.max(0, nd.level))}- ${nd.text.replace(/\n/g, '<br>')}`);
+        L.push('');
+      }
+    }
+    for (const f of s.footers ?? []) L.push(`_Footer (${f.type === 'ftr' ? 'footer' : f.type === 'dt' ? 'date' : 'slide number'} placeholder): ${f.text.replace(/\n/g, ' / ')}_`, '');
+    if (s.notes) L.push('**Speaker notes:**', '', ...s.notes.split('\n').map((l) => `> ${l}`), '');
+  }
+  if (r.warnings.length) { L.push('## Warnings', ''); for (const w of r.warnings) L.push(`- ${w}`); L.push(''); }
+  return L.join('\n');
+}
+
 // --------------------------------------------------------------------------------------------
 // CLI
 // --------------------------------------------------------------------------------------------
 
 function usage(code) {
-  const text = 'usage: node tools/pptx-extract.mjs <file.pptx> [--out <dir>] [--media] [--json]\n' +
+  const text = 'usage: node tools/pptx-extract.mjs <file.pptx> [--out <dir>] [--media] [--content] [--json]\n' +
     '  --out <dir>  write extract.json and summary.md there (default ./<file>-extract/)\n' +
     '  --media      also copy the deck\'s images into <dir>/media/\n' +
+    '  --content    also read the content (ordered text / table / chart / image / SmartArt blocks, notes) and\n' +
+    '               write content.md; printed instead of the summary\n' +
     '  --json       print the full JSON on stdout instead of the summary\n' +
     'exit codes: 0 ok | 1 usage | 2 not a readable .pptx | 3 written, some parts could not be parsed';
   (code ? console.error : console.log)(text);
@@ -1032,21 +1352,24 @@ function main() {
   const flag = (n) => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
   const opt = (n) => { const i = args.indexOf(n); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v ?? null; };
   const media = flag('--media');
+  const content = flag('--content');
   const json = flag('--json');
   const out = opt('--out');
   const [file, ...rest] = args;
   if (!file || file.startsWith('-') || rest.length) usage(1);
   const outDir = path.resolve(out ?? `${path.basename(file).replace(/\.[^.]*$/, '')}-extract`);
   try {
-    const { result, parseErrors } = extract(file, { media, out: outDir });
+    const { result, parseErrors } = extract(file, { media, content, out: outDir });
     const summary = summarize(result);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'extract.json'), JSON.stringify(result, null, 1) + '\n');
     fs.writeFileSync(path.join(outDir, 'summary.md'), summary + '\n');
+    const contentMd = content ? contentMarkdown(result) : null;
+    if (content) fs.writeFileSync(path.join(outDir, 'content.md'), contentMd + '\n');
     if (json) process.stdout.write(JSON.stringify(result, null, 1) + '\n');
     else {
-      process.stdout.write(summary + '\n');
-      console.error(`written: ${path.join(outDir, 'extract.json')} and ${path.join(outDir, 'summary.md')}${media ? ` and ${path.join(outDir, 'media')}${path.sep}` : ''}`);
+      process.stdout.write((content ? contentMd : summary) + '\n');
+      console.error(`written: ${path.join(outDir, 'extract.json')} and ${path.join(outDir, 'summary.md')}${content ? ` and ${path.join(outDir, 'content.md')}` : ''}${media ? ` and ${path.join(outDir, 'media')}${path.sep}` : ''}`);
     }
     process.exit(parseErrors ? 3 : 0);
   } catch (e) {
