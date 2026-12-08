@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
+### Added
+
+- Agent skill `slides-commons-pptx-to-deck`: turns the user's .pptx into a single-file HTML deck, keeping text, tables with merged cells, charts rebuilt from cached data, images, SmartArt text, speaker notes, footers and links. Included in `slides-commons-skills.zip` (now four skills).
+- `pptx-extract.mjs --content`: writes `slides[].content` (blocks in reading order, with `z`), `slides[].footers`, chart extras (axis min/max/majorUnit, gapWidth, overlap, data label format/position), `linkColor`, `styleNote` and `content.md`. Output without the flag is unchanged.
+- Tests: `pptx-content.spec.mjs` (41), `skills-pages.spec.mjs` (11), and a `buildContentPptx` fixture.
+- CLAUDE.md: commands and architecture sections.
+
+### Changed
+
+- Skills page lists four skills in a 2x2 grid; the Convert page points to the new skill (English and Chinese).
+- Shared embed-cjk timing wording in every prompt is now "a few seconds to a minute" (was "about a minute").
+- CLAUDE.md upstream section corrected to three upstreams, including Guizang (AGPL-3.0).
+- `docs/dev/progress.md`: deck to pptx decisions and research notes.
+
+### Fixed
+
+- 12 friction points found in the fresh-agent acceptance run of the new skill (instructions and extractor output).
+
+### Verification
+
+- `npm run validate`: ok (52 templates, 4 sources).
+- `npm test`: 1203 passed, 5 skipped (Docker, opt-in); one flake (`wheel.spec.mjs` terminal-green) passed on two re-runs.
+- Acceptance: a fresh agent, given only the skills zip and a 3-slide .pptx (Chinese text, merged table, chart, SmartArt, notes, footer, link) in an empty folder, produced a complete deck; text, table, chart values, SmartArt hierarchy, notes and footer were checked independently.
+
 ## [0.4.2] - 2026-11-23
 
 ### Added

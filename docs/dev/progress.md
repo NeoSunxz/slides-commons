@@ -235,3 +235,6 @@ zip（以 `<slug>/` 为根）：
   - 下一步：维护者审阅 → v0.4.1 PR（dev→main，草稿 PR #6）。
 - 2026-11-23：v0.4.2：转换工具包增加图片规范（`kits/convert/spec/images.md`）、默认保留 logo、可选保留照片，并修正 check-template；字体映射加入 Inter Tight（`@fontsource/inter-tight`）；中文稿里的拉丁展示词加标记以保留字距（提示词），4 个商务集合模板的 CJK 字距重置改为限定范围；删除 `kits/convert/example/`。验收：网站截图转换为模板（保留照片）通过。`npm test` 1153 通过（2 个失败已修或重跑通过：font-map 重复、Fontshare 网络抖动；Docker 4 项可选）。
   - 下一步：维护者审阅 → v0.4.2 PR（dev→main）。
+- 2026-12-08：v0.5.0：新增技能 `slides-commons-pptx-to-deck`（pptx → 单文件 HTML 幻灯片，保留文字、含合并单元格的表格、按缓存数据重建的图表、图片、SmartArt 文字、备注、页脚与链接）；`pptx-extract.mjs` 新增 `--content`（`slides[].content` 按阅读顺序的块与 `z`、`footers`、图表附加项、`linkColor`、`styleNote`、`content.md`，不加该参数时输出不变）；技能页改为 4 个技能的 2×2 网格，转换页指向新技能（中英）；embed-cjk 耗时措辞统一为「几秒到一分钟」。CLAUDE.md 补充命令与架构两节，上游改为三个（含歸藏 AGPL-3.0）。`npm run validate` 通过（52 模板、4 来源）；`npm test` 1203 通过、5 跳过（Docker 可选）、1 个不稳定项（`wheel.spec.mjs` terminal-green，重跑两次均通过）。验收：全新 agent 只拿技能包和一份 3 页 pptx（中文、合并表格、图表、SmartArt、备注、页脚、链接），在空目录产出完整幻灯片，文字、表格、图表数值、SmartArt 层级、备注、页脚经独立核对无误；其暴露的 12 处摩擦已修。
+  - 下一步：维护者审阅 → v0.5.0 PR（dev→main）；合并后再决定 deck → pptx 是否提前于 images → slides。
+  - 待维护者决定：`compose.yml`、`compose.dev.yml`、`docker/dev.mjs` 仍未跟踪（与本次工作无关，未提交）。
