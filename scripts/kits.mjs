@@ -88,6 +88,13 @@ export function buildKits({ root, site, siteUrl, makeZip, zipTime, writeFile, li
     text(`${prefix}spec/font-substitution.md`, fontSubstitutionMd(fontMap) + '\n'),
     ...['extractor.md', 'images.md'].map((d) => ({ name: `${prefix}spec/${d}`, data: read(path.join(convertDir, 'spec', d)) })),
   ];
+  // The images-to-deck skill: the two image tools and the specs it reads.
+  const imagesDeckEntries = (prefix) => [
+    ...['images-prep.mjs', 'check-text.mjs'].map((f) => ({ name: `${prefix}tools/${f}`, data: read(path.join(convertDir, 'tools', f)) })),
+    { name: `${prefix}spec/font-map.json`, data: read(path.join(convertDir, 'spec', 'font-map.json')) },
+    text(`${prefix}spec/font-substitution.md`, fontSubstitutionMd(fontMap) + '\n'),
+    { name: `${prefix}spec/images.md`, data: read(path.join(convertDir, 'spec', 'images.md')) },
+  ];
   const license = (prefix) => ({ name: `${prefix}LICENSE`, data: read(at(cfg.projectLicense)) });
   // Guard: a missing i18n key or a template slip must never reach a visitor as "undefined".
   const text = (name, s) => {
@@ -124,6 +131,7 @@ export function buildKits({ root, site, siteUrl, makeZip, zipTime, writeFile, li
     if (name === 'slides-commons-deck') skillFiles.push(...baseEntries(p), ...fontsEntries(p), latinEntry(p));
     if (name === 'slides-commons-convert') skillFiles.push(...toolEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
     if (name === 'slides-commons-pptx-to-deck') skillFiles.push(...pptxDeckEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
+    if (name === 'slides-commons-images-to-deck') skillFiles.push(...imagesDeckEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
     if (name === 'slides-commons-cjk-fonts') skillFiles.push(...fontsEntries(p));
   }
   writeFile(path.join(site, 'zip', `${SKILLS_SLUG}.zip`), makeZip(withDirs(sz, skillFiles), zipTime));

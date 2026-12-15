@@ -50,11 +50,11 @@ const TEXT = {
         'For your own use. The template keeps the design images, logo and wordmark, turns content photos into stand-ins (you can choose to keep them), drops confidential text and swaps proprietary fonts for open ones. Do not publish it without the original owner’s permission.',
       ],
       kitLink: KIT_DOWNLOAD_LABEL.en,
-      skillsHint: ['Prefer a skill?', 'The same workflow ships as slides-commons-convert. To keep the content too, use slides-commons-pptx-to-deck.', 'See the skills'],
+      skillsHint: ['Prefer a skill?', 'The same workflow ships as slides-commons-convert. To keep the content too, use slides-commons-pptx-to-deck. For screenshots, photos of slides or a PDF, use slides-commons-images-to-deck.', 'See the skills'],
     },
     skills: {
       title: 'Skills for your coding agent · slides-commons',
-      description: 'Agent Skills for making slides with a coding agent: make a deck from a template, turn your own PPT into a template or into an HTML deck, embed CJK fonts.',
+      description: 'Agent Skills for making slides with a coding agent: make a deck from a template, turn your own PPT, slide images or PDF into a template or into an HTML deck, embed CJK fonts.',
       eyebrow: 'AGENT SKILLS',
       h1: ['Skills for', 'your coding', 'agent.'],
       lead: 'Small Agent Skills for making slides. Install once, use in every project.',
@@ -67,6 +67,7 @@ const TEXT = {
         'slides-commons-deck': 'Make a deck from a template folder.',
         'slides-commons-convert': 'Turn a .pptx or images into a template.',
         'slides-commons-pptx-to-deck': 'Turn a .pptx into an HTML deck, keeping its content.',
+        'slides-commons-images-to-deck': 'Turn slide images or a PDF into an HTML deck.',
         'slides-commons-cjk-fonts': 'Embed CJK fonts so a deck works offline.',
       },
       say: 'You can say',
@@ -74,6 +75,7 @@ const TEXT = {
         'slides-commons-deck': 'Make a 10-slide deck from this template.',
         'slides-commons-convert': 'Turn deck.pptx into a template I can reuse.',
         'slides-commons-pptx-to-deck': 'Convert deck.pptx into an HTML deck, with all its text and charts.',
+        'slides-commons-images-to-deck': 'Rebuild these slide screenshots as an HTML deck and check no text is lost.',
         'slides-commons-cjk-fonts': 'Embed the Chinese fonts in my slides.html.',
       },
       installTitle: 'Install',
@@ -134,11 +136,11 @@ const TEXT = {
         '仅供你自己使用。模板会保留设计图片、标志和字标，把内容照片换成占位（你也可以选择保留），去掉机密文字，并把专有字体换成开源字体。没有原所有者许可，不要公开发布。',
       ],
       kitLink: KIT_DOWNLOAD_LABEL.zh,
-      skillsHint: ['想用技能？', '同样的流程以 slides-commons-convert 技能提供。想连内容一起转成 HTML 幻灯片，用 slides-commons-pptx-to-deck。', '查看技能'],
+      skillsHint: ['想用技能？', '同样的流程以 slides-commons-convert 技能提供。想连内容一起转成 HTML 幻灯片，用 slides-commons-pptx-to-deck。截图、拍摄的幻灯片或 PDF，用 slides-commons-images-to-deck。', '查看技能'],
     },
     skills: {
       title: 'coding agent 技能包 · slides-commons',
-      description: '用 coding agent 做幻灯片的 Agent Skills：用模板做幻灯片、把你自己的 PPT 变成模板或 HTML 幻灯片、嵌入 CJK 字体。',
+      description: '用 coding agent 做幻灯片的 Agent Skills：用模板做幻灯片、把你自己的 PPT、幻灯片图片或 PDF 变成模板或 HTML 幻灯片、嵌入 CJK 字体。',
       eyebrow: 'AGENT 技能',
       h1: ['给你的', 'coding agent', '的技能。'],
       lead: '做幻灯片的 Agent Skills。安装一次，每个项目都能用。',
@@ -151,6 +153,7 @@ const TEXT = {
         'slides-commons-deck': '用模板文件夹做幻灯片。',
         'slides-commons-convert': '把 .pptx 或图片变成模板。',
         'slides-commons-pptx-to-deck': '把 .pptx 转成 HTML 幻灯片，保留内容。',
+        'slides-commons-images-to-deck': '把幻灯片图片或 PDF 转成 HTML 幻灯片。',
         'slides-commons-cjk-fonts': '嵌入 CJK 字体，离线也能用。',
       },
       say: '你可以这样说',
@@ -158,6 +161,7 @@ const TEXT = {
         'slides-commons-deck': '用这个文件夹里的模板做一份 10 页的幻灯片。',
         'slides-commons-convert': '把 deck.pptx 变成一个我可以复用的模板。',
         'slides-commons-pptx-to-deck': '把 deck.pptx 转成 HTML 幻灯片，文字和图表都保留。',
+        'slides-commons-images-to-deck': '把这些幻灯片截图重建成 HTML 幻灯片，并核对没有丢字。',
         'slides-commons-cjk-fonts': '把中文字体嵌入我的 slides.html。',
       },
       installTitle: '安装',
@@ -191,6 +195,7 @@ const ICONS = {
   font: '<path d="M5 19 11 5h2l6 14M7.5 14h9"/>',
   deck: '<rect x="3" y="5" width="15" height="10" rx="1.5"/><path d="M7 19h13a1 1 0 0 0 1-1V9M6 9h7M6 12h4"/>',
   convert: '<path d="M4 8h13m-3-3 3 3-3 3M20 16H7m3-3-3 3 3 3"/>',
+  images: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 5 5"/>',
   import: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6m-3-3 3 3 3-3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   approx: '<path d="M5 10c2-3 5-3 7 0s5 3 7 0M5 16c2-3 5-3 7 0s5 3 7 0"/>',
@@ -268,7 +273,7 @@ export function convertPage({ lang, kit, example = null }) {
   return layout({ lang, page, title: T.title, description: T.description, body, scripts: ['assets/header-theme.js', 'assets/detail.js', 'assets/kits.js'], styles: ['assets/kits.css'] });
 }
 
-const SKILL_ICON = { 'slides-commons-deck': 'deck', 'slides-commons-convert': 'convert', 'slides-commons-pptx-to-deck': 'import', 'slides-commons-cjk-fonts': 'font' };
+const SKILL_ICON = { 'slides-commons-deck': 'deck', 'slides-commons-convert': 'convert', 'slides-commons-pptx-to-deck': 'import', 'slides-commons-images-to-deck': 'images', 'slides-commons-cjk-fonts': 'font' };
 const skillIconOf = (n) => SKILL_ICON[n] ?? 'doc';
 const skillsFlow = () => `
     <div class="kit-flow kit-flow-skills" aria-hidden="true">
@@ -292,7 +297,7 @@ export function skillsPage({ lang, skills }) {
   const panels = cmds.map((cmd, i) => `<div class="kit-panel kit-panel-${i}"><p class="kit-panel-hint">${esc(T.tabHints[i])}</p><div class="kit-codebox"><pre id="kit-cmd-${i}"><code>${esc(cmd)}</code></pre><button type="button" class="kit-copy" data-copy-code="kit-cmd-${i}" data-done="${esc(T.copiedCode)}">${esc(T.copyCode)}</button></div></div>`).join('');
   const body = `${hero({ lang, kind: 'skills', T, zipHref, promptId: 'prompt-skills', promptText: lang === 'zh' ? skills.installZh : skills.installEn, visual: skillsFlow() })}
 <div class="wrap kit-content">
-  <section class="kit-section" aria-labelledby="kit-list"><h2 id="kit-list">${esc(T.listTitle)}</h2><ul class="kit-cards kit-cards-${SKILL_NAMES.length > 3 ? 2 : 3}">${list}</ul></section>
+  <section class="kit-section" aria-labelledby="kit-list"><h2 id="kit-list">${esc(T.listTitle)}</h2><ul class="kit-cards kit-cards-${SKILL_NAMES.length === 4 ? 2 : 3}">${list}</ul></section>
   <section class="kit-section" aria-labelledby="kit-install"><h2 id="kit-install">${esc(T.installTitle)}</h2>
     <p class="kit-lede">${esc(T.installLede)}</p>
     <div class="kit-install-card"><div class="kit-tabs">${tabInputs}<div class="kit-tabbar">${tabLabels}</div><div class="kit-panels">${panels}</div></div>
