@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+### Added
+
+- Agent skill `slides-commons-images-to-deck`: turns screenshots, exported images, phone photos of slides, or a PDF into a single-file HTML deck, with a transcript step and a visual check. Included in `slides-commons-skills.zip` (now five skills).
+- `images-prep.mjs`: zero-dependency inventory of images and PDFs. Natural file-name sort with a warning for mixed naming styles; dimensions from headers including EXIF orientation; flags for photos, non-16:9 and low resolution; exact-duplicate detection; a `transcript.md` skeleton that never overwrites an existing one. For PDFs: page count, text-layer heuristic, Poppler lookup on PATH, and `--run` to call pdftoppm/pdftotext.
+- `check-text.mjs`: checks every transcript string against the deck HTML, per slide, after normalising text (NFKC, CJK spacing, full-width punctuation, Latin-1 entities). A string on the wrong slide is a warning, or an error with `--strict-slides`; an empty transcript fails; `--json` output. Both tools also ship in `convert-kit.zip`.
+- Tests: `images-to-deck.spec.mjs` (55).
+
+### Changed
+
+- Skills page lists five skills in a 3-column grid; the Convert page points to images to deck (English and Chinese).
+- Shared helpers `stageNavBullets` and `restyleModeBlock` factored out of the pptx-to-deck skill text; its output is byte-identical.
+
+### Fixed
+
+- 9 friction points found in the fresh-agent acceptance run: mixed-name order warning with `--keep-order` advice; camera-name photo heuristic; a photo of a 16:9 screen is rebuilt at 16:9; pixel-tool order with a browser-canvas fallback; overlay tip and Playwright harness for the visual check; CJK-font Latin glyph note; `[meta]`/`[skip]` roles; merge syntax; logo transcription rule; `<name>` definition.
+
+### Verification
+
+- `npm run validate`: ok (52 templates, 4 sources).
+- `npm test`: 1257 passed, 6 skipped (Docker, opt-in; and the Poppler `--run` test, because Poppler is not installed here).
+- 2 failures, both in `wheel.spec.mjs` (terminal-green and notebook-tabs mouse-wheel paging), a known flaky test unrelated to this change. Re-running the file: 56 passed, terminal-green failed again.
+- Acceptance: a fresh agent, given only the skills zip and 4 images (3 PNG screenshots and a phone photo of slide 4: 4:3, perspective, glare, bezel, named IMG_4821.jpg) of a Chinese/English report, produced a 4-slide deck, using the printed page number to place the photo last. Checked independently against a ground-truth string list (not via check-text): all strings present; the table has 4 merged cells; the chart was rebuilt as SVG with exact labelled values; fonts load offline; screenshots match the sources.
+- Not exercised: the Poppler `--run` path (Poppler not installed here).
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

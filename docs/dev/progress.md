@@ -207,7 +207,7 @@ zip（以 `<slug>/` 为根）：
    - 保留文字（按阅读顺序）、表格、图片、图表数据、演讲者备注；输出单文件 1920×1080，图片缩小后以 data URI 嵌入，字体用 embed-latin / embed-cjk 嵌入。
    - 两种模式：还原原设计（默认）；或套用画廊里的某个模板（按其 design.md 重排）。
    - 提取脚本需扩展：段落顺序与层级、表格单元格、`ppt/charts/*.xml` 图表数据、备注页、组合形状。
-2. **images / PDF → slides**（技能 `slides-commons-images-to-deck`）
+2. **images / PDF → slides**（技能 `slides-commons-images-to-deck`）【已完成，2026-12-15，v0.6.0】
    - 截图、导出图、拍照的幻灯片，或 PDF（`pdftoppm` 转图）；agent 看图识别文字与版式，重建为可编辑的 HTML 幻灯片。
    - 同样两种模式（还原 / 套模板）；识别不确定的文字在最终回复里列出待核对。
 3. **slides → pptx**（技能 `slides-commons-deck-to-pptx`）
@@ -238,3 +238,9 @@ zip（以 `<slug>/` 为根）：
 - 2026-12-08：v0.5.0：新增技能 `slides-commons-pptx-to-deck`（pptx → 单文件 HTML 幻灯片，保留文字、含合并单元格的表格、按缓存数据重建的图表、图片、SmartArt 文字、备注、页脚与链接）；`pptx-extract.mjs` 新增 `--content`（`slides[].content` 按阅读顺序的块与 `z`、`footers`、图表附加项、`linkColor`、`styleNote`、`content.md`，不加该参数时输出不变）；技能页改为 4 个技能的 2×2 网格，转换页指向新技能（中英）；embed-cjk 耗时措辞统一为「几秒到一分钟」。CLAUDE.md 补充命令与架构两节，上游改为三个（含歸藏 AGPL-3.0）。`npm run validate` 通过（52 模板、4 来源）；`npm test` 1203 通过、5 跳过（Docker 可选）、1 个不稳定项（`wheel.spec.mjs` terminal-green，重跑两次均通过）。验收：全新 agent 只拿技能包和一份 3 页 pptx（中文、合并表格、图表、SmartArt、备注、页脚、链接），在空目录产出完整幻灯片，文字、表格、图表数值、SmartArt 层级、备注、页脚经独立核对无误；其暴露的 12 处摩擦已修。
   - 下一步：维护者审阅 → v0.5.0 PR（dev→main）；合并后再决定 deck → pptx 是否提前于 images → slides。
   - 待维护者决定：`compose.yml`、`compose.dev.yml`、`docker/dev.mjs` 仍未跟踪（与本次工作无关，未提交）。
+- 2026-12-15：v0.6.0：新增技能 `slides-commons-images-to-deck`（截图、导出图、拍照的幻灯片或 PDF → 单文件 HTML 幻灯片）与两个零依赖工具（同时随 convert-kit.zip 分发）：`images-prep.mjs`（自然排序并在命名风格混用时警告、读文件头得到尺寸与 EXIF 方向、标记照片/非 16:9/低分辨率、精确重复检测、生成不覆盖已有文件的 `transcript.md` 骨架；PDF：页数、文字层启发式、在 PATH 中查找 Poppler、`--run` 调用 pdftoppm/pdftotext）和 `check-text.mjs`（逐页核对转写文字是否出现在幻灯片 HTML，规范化 NFKC、CJK 空格、全角标点、Latin-1 实体；文字在错误页为警告，`--strict-slides` 下为错误；转写为空则失败；支持 `--json`）。`src/kits.mjs` 抽出共用的 `stageNavBullets`、`restyleModeBlock`（pptx-to-deck 输出逐字节不变），技能数为 5；技能页改为 5 个技能的 3 列网格，转换页加一句指向图片 → 幻灯片的说明（中英）。新增 `tests/images-to-deck.spec.mjs`（55 项），更新 kits、pptx-content、skills-pages 三个规格。
+  - 验证：`npm run validate` 通过（52 模板、4 来源）；`npm test` 1257 通过、6 跳过（Docker 可选，另有 `--run` 因本机无 Poppler 而跳过）；2 个失败均在 `wheel.spec.mjs`（terminal-green、notebook-tabs 的鼠标滚轮翻页），是已知不稳定项，与本次改动无关；单独重跑该文件 56 通过、terminal-green 再次失败。
+  - 验收：全新 agent 只拿技能包和 4 张图（3 张截图加 1 张手机拍的第 4 页照片：4:3、透视、反光、边框、文件名 IMG_4821.jpg；中英文报告），按页面印刷的页码把照片排在最后，产出 4 页幻灯片。独立核对（对照真值字符串清单，不经过 check-text）：文字全部在；表格含 4 个合并单元格；图表重建为 SVG，标注数值精确；字体离线可加载；截图与来源一致。验收暴露的 9 处摩擦已修：命名混用时的顺序警告与 `--keep-order` 建议、相机文件名的照片启发式、拍摄 16:9 屏幕的照片按 16:9 重建、像素工具顺序与浏览器 canvas 回退、视觉核对用的叠图技巧与 Playwright 脚手架、CJK 字体的拉丁字形说明、`[meta]`/`[skip]` 角色、合并语法、logo 转写规则、`<name>` 定义。
+  - 未覆盖：Poppler `--run` 路径（本机未安装 Poppler，未实测）。
+  - 下一步：维护者审阅；先合并 v0.5.0 PR #8，再合并 v0.6.0 PR。「转换技能扩展」计划只剩 deck → pptx。
+  - 待办：Poppler `--run` 需在装有 Poppler 的真机上验证；没有版式对比工具（目前由叠图技巧顶替）；embed-cjk 的提示建议安装 fonttools，与「不安装」规则冲突；`wheel.spec.mjs` 不稳定项。
