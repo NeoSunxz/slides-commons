@@ -183,3 +183,63 @@ export function buildRichPptx() {
   });
   return writeZip(files);
 }
+
+// ---------------------------------------------------------------------------
+// A third deck ("content") for the extractor's --content mode: table (merges, a `|` in a cell, header row),
+// chart (2 series, caches, format code, titles, legend), SmartArt (connections out of document order),
+// notes with two paragraphs, a group with a level-1 bullet, an external hyperlink, a footer placeholder,
+// and a text box above the title (reading order: the title still comes first). Expected values: CONTENT.
+// ---------------------------------------------------------------------------
+export const CONTENT = {
+  url: 'https://example.com/a?b=1&c=2',
+  footer: 'FOOTER-NOPE',
+  notes: ['First note line.', 'Second paragraph & more.'],
+  table: {
+    header: true,
+    // cell text in document order; covered cells (hMerge / vMerge) are empty
+    rows: [['Region', '', 'Total'], ['North', 'Q1 | 10', '10'], ['', 'Q2', '12'], ['South', 'Q1', '7']],
+    gridSpan: { r: 0, c: 0, n: 2 }, rowSpan: { r: 1, c: 0, n: 2 }, hMerge: { r: 0, c: 1 }, vMerge: { r: 2, c: 0 },
+  },
+  chart: {
+    title: 'Revenue growth', categories: ['Q1', 'Q2', 'Q3'], axisTitle: 'Growth', legend: 'b', format: '0.0%',
+    series: [{ name: '2024', values: [0.1, 0.25, 0.4] }, { name: '2025', values: [0.2, 0.3, 0.5] }],
+  },
+  smartart: [{ level: 0, text: 'Plan' }, { level: 0, text: 'Build' }, { level: 1, text: 'Child of Build' }, { level: 0, text: 'Ship' }],
+  group: { name: 'Group 1', text: 'See site now', level: 1 },
+};
+
+export function buildContentPptx() {
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const relsX = (items) => `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items.map(([i, t, g, ext]) => `<Relationship Id="${i}" Type="${R}/${t}" Target="${g.replace(/&/g, '&amp;')}"${ext ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
+  const r2 = (t) => `<a:r><a:rPr lang="en-US" sz="1800"/><a:t>${t}</a:t></a:r>`;
+  const tc = (t, extra = '') => `<a:tc${extra}><a:txBody><a:bodyPr/><a:lstStyle/><a:p>${t ? r2(t) : ''}</a:p></a:txBody><a:tcPr/></a:tc>`;
+  const tbl = '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="10" name="Table 9"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="760000" y="3000000"/><a:ext cx="9000000" cy="1500000"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid><a:gridCol w="3000000"/><a:gridCol w="3000000"/><a:gridCol w="3000000"/></a:tblGrid>'
+    + `<a:tr h="400000">${tc('Region', ' gridSpan="2"')}${tc('', ' hMerge="1"')}${tc('Total')}</a:tr>`
+    + `<a:tr h="400000">${tc('North', ' rowSpan="2"')}${tc('Q1 | 10')}${tc('10')}</a:tr>`
+    + `<a:tr h="400000">${tc('', ' vMerge="1"')}${tc('Q2')}${tc('12')}</a:tr>`
+    + `<a:tr h="400000">${tc('South')}${tc('Q1')}${tc('7')}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  const frame = (id, name, x, y, uri, inner) => `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${name}"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="5000000" cy="3000000"/></p:xfrm><a:graphic><a:graphicData uri="${uri}">${inner}</a:graphicData></a:graphic></p:graphicFrame>`;
+  const chartGf = frame(20, 'Chart 1', 760000, 2500000, 'http://schemas.openxmlformats.org/drawingml/2006/chart', '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId3"/>');
+  const saGf = frame(21, 'Diagram 2', 6500000, 2500000, 'http://schemas.openxmlformats.org/drawingml/2006/diagram', '<dgm:relIds xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" r:dm="rId4" r:lo="rId5" r:qs="rId6" r:cs="rId7"/>');
+  const grp = '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="30" name="Group 1"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="4000000" cy="1000000"/><a:chOff x="0" y="0"/><a:chExt cx="4000000" cy="1000000"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id="31" name="G text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="100000" y="100000"/><a:ext cx="3000000" cy="400000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr lvl="1"><a:buChar char="&#8226;"/></a:pPr><a:r><a:rPr lang="en-US" sz="1400" i="1"><a:hlinkClick r:id="rId8"/></a:rPr><a:t>See site</a:t></a:r><a:r><a:rPr lang="en-US" sz="1400"/><a:t> now</a:t></a:r></a:p></p:txBody></p:sp></p:grpSp>';
+  const links = '<p:sp><p:nvSpPr><p:cNvPr id="50" name="Links"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="760000" y="5600000"/><a:ext cx="6000000" cy="400000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1400"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:hlinkClick r:id="rId8"/></a:rPr><a:t>Red link</a:t></a:r><a:r><a:rPr lang="en-US" sz="1400"/><a:t> and </a:t></a:r><a:r><a:rPr lang="en-US" sz="1400"><a:hlinkClick r:id="rId8"/></a:rPr><a:t>plain link</a:t></a:r></a:p></p:txBody></p:sp>';
+  const ftr = `<p:sp><p:nvSpPr><p:cNvPr id="40" name="Footer"/><p:cNvSpPr/><p:nvPr><p:ph type="ftr"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="6400000"/><a:ext cx="3000000" cy="300000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>${CONTENT.footer}</a:t></a:r></a:p></p:txBody></p:sp>`;
+  const ser = (i, name, vals, lbl = '') => `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>S!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${name}</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:srgbClr val="E4572E"/></a:solidFill></c:spPr>${lbl}<c:cat><c:strRef><c:f>S!$A$2:$A$4</c:f><c:strCache><c:ptCount val="3"/><c:pt idx="0"><c:v>Q1</c:v></c:pt><c:pt idx="1"><c:v>Q2</c:v></c:pt><c:pt idx="2"><c:v>Q3</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>S!$B$2:$B$4</c:f><c:numCache><c:formatCode>0.0%</c:formatCode><c:ptCount val="3"/>${vals.map((v, k) => `<c:pt idx="${k}"><c:v>${v}</c:v></c:pt>`).join('')}</c:numCache></c:numRef></c:val></c:ser>`;
+  const chart = `<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>Revenue growth</a:t></a:r></a:p></c:rich></c:tx></c:title><c:plotArea><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>${ser(0, '2024', [0.1, 0.25, 0.4], '<c:dLbls><c:numFmt formatCode="0%" sourceLinked="0"/><c:dLblPos val="outEnd"/><c:showVal val="1"/></c:dLbls>')}${ser(1, '2025', [0.2, 0.3, 0.5])}<c:gapWidth val="80"/><c:overlap val="-10"/></c:barChart><c:catAx><c:axPos val="b"/></c:catAx><c:valAx><c:scaling><c:min val="0"/><c:max val="0.6"/></c:scaling><c:axPos val="l"/><c:title><c:tx><c:rich><a:p><a:r><a:t>Growth</a:t></a:r></a:p></c:rich></c:tx></c:title><c:numFmt formatCode="0%" sourceLinked="0"/><c:majorUnit val="0.1"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/></c:legend></c:chart></c:chartSpace>`;
+  const pt = (mid, t, typ) => `<dgm:pt modelId="${mid}"${typ ? ` type="${typ}"` : ''}><dgm:prSet/><dgm:spPr/><dgm:t><a:bodyPr/><a:p>${t ? `<a:r><a:t>${t}</a:t></a:r>` : ''}</a:p></dgm:t></dgm:pt>`;
+  const cxn = (id, s, d, o) => `<dgm:cxn modelId="${id}" srcId="${s}" destId="${d}" srcOrd="${o}" destOrd="0"/>`;
+  const data = `<?xml version="1.0"?><dgm:dataModel xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><dgm:ptLst>${pt('d', '', 'doc')}${pt('n1', 'Plan')}${pt('n2', 'Build')}${pt('n3', 'Ship')}${pt('n4', 'Child of Build')}</dgm:ptLst><dgm:cxnLst>${cxn('c1', 'd', 'n2', 1)}${cxn('c2', 'd', 'n1', 0)}${cxn('c3', 'd', 'n3', 2)}${cxn('c4', 'n2', 'n4', 0)}</dgm:cxnLst></dgm:dataModel>`;
+  const notes = `<?xml version="1.0"?><p:notes ${NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id="2" name="Notes"/><p:cNvSpPr/><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>${CONTENT.notes[0]}</a:t></a:r></a:p><a:p><a:r><a:t>Second paragraph &amp; more.</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>`;
+  // text box ABOVE the title in position and BEFORE it in document order is not what we want: put it after the title in the
+  // document but above it on the page and to its right, so "title first" is a real rule and not an accident of order.
+  const eyebrow = sp(9, 'Eyebrow', 1400, 10, 400, 40, { text: `<a:p>${run('EYEBROW', { sz: 1400 })}</a:p>` });
+  const files = buildPptxFiles().map(([n, d]) => {
+    if (n === 'ppt/slides/slide1.xml') return [n, d.replace('</p:spTree>', `${eyebrow}</p:spTree>`)];
+    if (n === 'ppt/slides/slide2.xml') return [n, d.replace('</p:spTree>', `${tbl}</p:spTree>`)];
+    if (n === 'ppt/slides/slide3.xml') return [n, d.replace('</p:spTree>', `${chartGf}${saGf}${grp}${links}${ftr}</p:spTree>`)];
+    if (n === 'ppt/slides/_rels/slide3.xml.rels') return [n, relsX([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId3', 'chart', '../charts/chart1.xml'], ['rId4', 'diagramData', '../diagrams/data1.xml'], ['rId5', 'diagramLayout', '../diagrams/layout1.xml'], ['rId6', 'diagramQuickStyle', '../diagrams/quickStyle1.xml'], ['rId7', 'diagramColors', '../diagrams/colors1.xml'], ['rId8', 'hyperlink', CONTENT.url, true], ['rId9', 'notesSlide', '../notesSlides/notesSlide3.xml']])];
+    return [n, d];
+  });
+  files.push(['ppt/charts/chart1.xml', chart], ['ppt/diagrams/data1.xml', data], ['ppt/notesSlides/notesSlide3.xml', notes]);
+  return writeZip(files);
+}
