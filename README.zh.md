@@ -19,7 +19,7 @@
 ## 站点上的其他内容
 
 - [转换](https://neosunxz.github.io/slides-commons/zh/convert/)：把你自己的 PPT 或图片变成模板。仅供个人使用，在本地运行，不上传任何内容。
-- [技能](https://neosunxz.github.io/slides-commons/zh/skills/)：三个 agent 技能（deck、convert、cjk-fonts）。
+- [技能](https://neosunxz.github.io/slides-commons/zh/skills/)：五个 agent 技能。deck 按模板做幻灯片；convert 只保留设计（把你的幻灯片变成模板）；pptx-to-deck 和 images-to-deck 保留内容（把 .pptx，或截图、照片、PDF 变成可编辑的 HTML 幻灯片）；cjk-fonts 嵌入中日韩字体。
 - 自托管、私有模板、Docker：见 [docs/self-hosting.zh.md](docs/self-hosting.zh.md)。
 
   ```sh

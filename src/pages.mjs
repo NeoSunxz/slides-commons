@@ -88,6 +88,7 @@ const STRINGS = {
       packNote: 'Design notes, reference slides, fonts and licenses. All in one download.',
       extras: [
         ['Already have a deck you like?', 'Turn it into a template', 'convert/'],
+        ['Have a .pptx, screenshots or a PDF?', 'Turn it into an editable HTML deck', 'skills/'],
         ['Working with Claude Code or another agent?', 'Install the skills', 'skills/'],
       ],
       processTitles: ['Find a direction', 'Give your agent the prompt', 'Make it your own'],
@@ -239,6 +240,7 @@ const STRINGS = {
       packNote: '设计说明、参考幻灯片、字体与许可证，一次下载。',
       extras: [
         ['已经有一份喜欢的幻灯片？', '把它变成模板', 'convert/'],
+        ['手上有 .pptx、截图或 PDF？', '把它变成可编辑的 HTML 幻灯片', 'skills/'],
         ['在用 Claude Code 或其他 agent？', '安装技能', 'skills/'],
       ],
       processTitles: ['选一个方向', '把提示词交给 agent', '讲你自己的故事'],

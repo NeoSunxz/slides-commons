@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Home page: a third entry, "Have a .pptx, screenshots or a PDF? Turn it into an editable HTML deck" (English and Chinese), linking to the Skills page.
+- README (English and Chinese): lists all five skills and separates convert (design only, to a template) from pptx-to-deck and images-to-deck (content kept, to an editable deck).
 - Skills page lists five skills in a 3-column grid; the Convert page points to images to deck (English and Chinese).
 - Shared helpers `stageNavBullets` and `restyleModeBlock` factored out of the pptx-to-deck skill text; its output is byte-identical.
 
