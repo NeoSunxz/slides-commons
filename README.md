@@ -19,7 +19,7 @@ A static gallery of HTML slide templates. Each template comes with a ready-to-us
 ## What else is on the site
 
 - [Convert](https://neosunxz.github.io/slides-commons/convert/): turn your own PPT or images into a template. For personal use, runs locally, nothing is uploaded.
-- [Skills](https://neosunxz.github.io/slides-commons/skills/): three agent skills (deck, convert, cjk-fonts).
+- [Skills](https://neosunxz.github.io/slides-commons/skills/): five agent skills. deck makes a deck from a template; convert keeps only the design (your deck becomes a template); pptx-to-deck and images-to-deck keep the content (a .pptx, or screenshots, photos or a PDF, become an editable HTML deck); cjk-fonts embeds CJK fonts.
 - Self-hosting, private templates, Docker: see [docs/self-hosting.md](docs/self-hosting.md).
 
   ```sh
