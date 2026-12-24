@@ -210,7 +210,7 @@ zip（以 `<slug>/` 为根）：
 2. **images / PDF → slides**（技能 `slides-commons-images-to-deck`）【已完成，2026-12-15，v0.6.0】
    - 截图、导出图、拍照的幻灯片，或 PDF（`pdftoppm` 转图）；agent 看图识别文字与版式，重建为可编辑的 HTML 幻灯片。
    - 同样两种模式（还原 / 套模板）；识别不确定的文字在最终回复里列出待核对。
-3. **slides → pptx**（技能 `slides-commons-deck-to-pptx`）
+3. **slides → pptx**（技能 `slides-commons-deck-to-pptx`）【已完成，2026-12-24，v0.7.0】
    - 图片模式：无头浏览器逐页截图，每页一张整页图片（外观完全一致、不可编辑）。
    - 可编辑模式：在浏览器里读取每页 DOM 的位置、字号、颜色、字体，映射为 pptx 文本框、形状、图片、表格；SVG 图表转图片；演讲者备注写入备注页。
    - 零依赖 pptx 写入器（复用构建里的 zip 写入），需要浏览器（Playwright 或本机 Chrome）；有 python-pptx 时可作备选。顺带提供 slides → PDF（浏览器打印）。
@@ -244,3 +244,16 @@ zip（以 `<slug>/` 为根）：
   - 未覆盖：Poppler `--run` 路径（本机未安装 Poppler，未实测）。
   - 下一步：维护者审阅；先合并 v0.5.0 PR #8，再合并 v0.6.0 PR。「转换技能扩展」计划只剩 deck → pptx。
   - 待办：Poppler `--run` 需在装有 Poppler 的真机上验证；没有版式对比工具（目前由叠图技巧顶替）；embed-cjk 的提示建议安装 fonttools，与「不安装」规则冲突；`wheel.spec.mjs` 不稳定项。
+- 2026-12-24：v0.7.0：新增技能 `slides-commons-deck-to-pptx`（HTML 幻灯片 → .pptx 和/或矢量 PDF），技能数为 6，技能页改为 3×2 网格（中英），README 中英同步（新增「HTML 幻灯片 → PowerPoint」一行，「六个技能」）。核心是零依赖工具 `deck-export.mjs`（及 `deck-export-page/pptx/pdf.mjs`，只随新技能分发，不进 convert-kit.zip）：CDP 驱动 Chromium（Playwright 只用来找浏览器，或用本机 Chrome/Edge）；混合（默认）、可编辑、图片三种 .pptx 模式；自写确定性 OOXML/zip 写入器与包自检；用浏览器 innerText 核对文字（丢字退出码 1），混合背景截两次检查幽灵文字；减少动效仿真与稳定等待、reveal 处理、含合并的原生表格、原生项目符号、备注页、超链接、字体命名规则、独立东亚字体槽；退出码 0–6，`--json`、`--keep-screens`、`--slides`、`--scale`、`--no-pptx`、`--force`。新增 `tests/deck-export.spec.mjs`（44 项）与 `deck-export-fixtures.mjs`，更新 kits、skills-pages、images-to-deck、pptx-content 规格。
+  - 验证：`npm run validate` 通过（52 模板）；`npm test` 1303 通过、6 跳过（Docker 可选；本机无 Poppler 的 `--run` 项）、1 失败为 `wheel.spec.mjs` terminal-green（已知不稳定项，现在多数整套运行都会失败）。52 个画廊模板全部以混合模式加 PDF 导出，每页都导出：50 个退出码 0，2 个退出码 1（guizang-editorial 第 3 页、stencil-tablet 第 6 页自身文字溢出页面，属真实报告而非工具错误）；52 个 PDF 均为矢量。对照 ISO/IEC 29500 transitional XSD（pml、dml-main）用 lxml 校验全部合法，注入非法元素的负对照被抓出。用 python-pptx 独立读回：文字、合并单元格（验收表 4 个）、原生项目符号、备注、淡化元素的 alpha（15%）。
+  - 验收：两轮全新 agent，只给技能包、一份中文报告幻灯片和 raw-grid 模板。第一轮发现混合背景里留幽灵文字的竞态（21 次中 6 次），修复后 20 次 0 次并加回归测试；第二轮干净，背景里 137 个文本框区域逐像素核对无残留。耗时：4 页含 PDF 6.7 秒，10 页 13 秒。审阅中修复：JS 入场动画的幻灯片（guizang）静默丢字、`a:buSzPct` 违反 schema、分隔符两侧间距丢失、强制 reveal 覆盖有意的淡化设计、scroll-snap 幻灯片同一页截两次、遗留的 12 秒计时器、字体名取自导出机器的回退字体、拉丁字体放进东亚槽、字距加在字母上、沙箱失败或缺库时退出码不清、选项错误时 `--json` 不输出。
+  - 未验证：生成的 .pptx 从未在 PowerPoint、Keynote、Google Slides 中打开过；Windows、macOS 上完全没有运行过。
+  - 待办：
+    - 发版前由维护者在 PowerPoint 中打开样例 .pptx 检查；
+    - 原生图表（第一期图表按图片）；
+    - 只有简单的 CSS 圆点标记会变成原生项目符号；
+    - Windows/macOS 未测试；
+    - `wheel.spec.mjs` 不稳定项需要修；
+    - Poppler `--run` 路径仍未实测；
+    - `compose.yml`、`compose.dev.yml`、`docker/dev.mjs` 仍未跟踪，等维护者决定（未提交）。
+  - 下一步：维护者审阅 → v0.7.0 PR（dev→main）。「转换技能扩展」计划三项已全部完成。

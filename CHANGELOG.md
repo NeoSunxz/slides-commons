@@ -7,6 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- Agent skill `slides-commons-deck-to-pptx`: exports an HTML deck to a PowerPoint file and/or a vector PDF. Included in `slides-commons-skills.zip` (now six skills).
+- `deck-export.mjs` (with `deck-export-page.mjs`, `deck-export-pptx.mjs`, `deck-export-pdf.mjs`): zero-dependency exporter. Three .pptx modes: hybrid (default; page background as an image with editable text boxes and native tables on top), editable, and image. Optional vector PDF.
+  - Chromium is driven over CDP; Playwright is only used to locate a binary, otherwise a system Chrome or Edge.
+  - Own deterministic OOXML/zip writer with a built-in package self-check.
+  - Text is checked against the browser's innerText; lost text exits 1. The hybrid background is captured twice to detect ghost text.
+  - Reduced-motion emulation with settling, reveal handling, native tables with merged cells, native bullets, notes slides, hyperlinks, a font naming rule and a separate East Asian font slot.
+  - Exit codes 0-6, plus `--json`, `--keep-screens`, `--slides`, `--scale`, `--no-pptx` and `--force`.
+  - Ships only in the new skill folder, not in `convert-kit.zip`.
+- Tests: `deck-export.spec.mjs` (44) and `deck-export-fixtures.mjs`.
+
+### Changed
+
+- Skills page lists six skills in a 3x2 grid (English and Chinese).
+- README (English and Chinese): new "HTML deck to present or send" row and six skills.
+
+### Fixed
+
+Found during review of the new exporter:
+
+- Text silently lost on decks with JS entrance animations (guizang).
+- An `a:buSzPct` schema violation.
+- Lost gaps around separators.
+- Forced reveal overriding an intentionally faded design.
+- Scroll-snap decks capturing one slide twice.
+- A leftover 12 s timer.
+- Fonts named after the export machine's fallback.
+- A Latin font placed in the East Asian slot.
+- Letter-spacing placed on letters.
+- Unclear exit codes for a sandbox failure or a missing library.
+- `--json` not printing for option errors.
+- A race that left ghost text in hybrid backgrounds (6 of 21 runs before the fix, 0 of 20 after; regression test added).
+
+### Verification
+
+- `npm run validate`: ok (52 templates).
+- `npm test`: 1303 passed, 6 skipped (Docker, opt-in; the Poppler `--run` test, because Poppler is not installed here).
+- 1 failure: `wheel.spec.mjs` terminal-green, a known flaky test unrelated to this change. It now fails on most full runs and is an open item.
+- All 52 gallery templates exported in hybrid mode with PDF: every slide exported. 50 exit 0; 2 exit 1 because their own text overflows the slide (guizang-editorial slide 3, stencil-tablet slide 6), which is a genuine report, not a tool bug. All 52 PDFs are vector.
+- Validated against the ISO/IEC 29500 transitional XSDs (pml, dml-main) with lxml: all outputs valid; a negative control with an injected bogus element was caught.
+- Read back with python-pptx: text, merged cells (4 in the acceptance table), native bullets, notes, alpha on faded elements (15%).
+- Two fresh-agent acceptance runs given only the skills zip, a Chinese report deck and the raw-grid template. The second was clean: all 137 text-box areas in the backgrounds checked pixel by pixel, no residue. Exports took 6.7 s for 4 slides with PDF and 13 s for 10 slides.
+- Not verified: the .pptx files have never been opened in PowerPoint, Keynote or Google Slides, and nothing has run on Windows or macOS.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added
