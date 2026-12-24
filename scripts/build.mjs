@@ -631,12 +631,13 @@ function loadTemplates(sources, schema, problems = null) {
 
 // Small (<= 640 px wide) copy of a screenshot for gallery cards and the detail page.
 // Cached by content hash under node_modules/.cache so only the first build pays for it.
+// Raise the number at the end of the key when png-thumb.mjs changes its output.
 const THUMB_WIDTH = 640;
 const THUMB_CACHE = path.join(ROOT, 'node_modules', '.cache', 'slides-commons', 'thumbs');
 function smallScreenshot(s) {
   if (!/\.png$/i.test(s.file)) return null;
   const buf = fs.readFileSync(s.path);
-  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}.png`;
+  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}-2.png`;
   const cached = path.join(THUMB_CACHE, key);
   let data = null;
   try { data = fs.readFileSync(cached); } catch { /* not cached yet */ }
