@@ -16,7 +16,7 @@ import { extractStepsEn, extractStepsZh } from './prompt.mjs';
 
 export const KIT_SLUG = 'convert-kit';
 export const SKILLS_SLUG = 'slides-commons-skills';
-export const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-cjk-fonts'];
+export const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-deck-to-pptx', 'slides-commons-cjk-fonts'];
 
 const NUM_EN = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const NUM_ZH = ['零', '一', '两', '三', '四', '五', '六'];
@@ -584,6 +584,11 @@ export const SKILL_INFO = {
     zh: '把截图、幻灯片图片、拍摄的幻灯片或 PDF 转成 HTML 幻灯片，并核对文字。',
     descriptionEn: 'Rebuild the user\'s own slide images (screenshots, exported slides, photos of slides) or a PDF as an editable single-file HTML slide deck (fixed 1920x1080 canvas, keyboard and swipe navigation, works offline) that keeps the CONTENT: transcribes every visible string first, then builds the deck from the transcript and checks that nothing is missing; tables, charts rebuilt as SVG, pictures kept. Either recreates the original design or restyles it into a slides-commons template folder. Runs locally; nothing is uploaded. Use when the user has pictures or a PDF of slides and wants an editable HTML presentation. (From a .pptx file use slides-commons-pptx-to-deck; to reuse only the look as a template use slides-commons-convert.) 把截图、图片或 PDF 里的幻灯片转成可编辑的 HTML 幻灯片。',
   },
+  'slides-commons-deck-to-pptx': {
+    en: 'Export an HTML slide deck to .pptx (PowerPoint, Keynote, Google Slides) and/or PDF, with editable text and tables.',
+    zh: '把 HTML 幻灯片导出为 .pptx（PowerPoint、Keynote、Google Slides）和/或 PDF，文字和表格可编辑。',
+    descriptionEn: 'Export a single-file HTML slide deck (made with slides-commons or any deck that pages with <deck-stage>, .slide/.active classes or scroll-snap sections) to a .pptx that opens in PowerPoint, Keynote and Google Slides, and/or to a PDF. Runs locally in a headless browser; nothing is uploaded. Three modes: hybrid (default; a picture of each slide with editable text boxes and tables on top), editable (more native shapes), image (a picture per slide). Speaker notes become notes, links stay links, and the tool checks that no text is lost. Use when the user wants a PPT/PPTX or PDF from an HTML deck. 把 HTML 幻灯片导出成 PPTX 或 PDF。',
+  },
   'slides-commons-cjk-fonts': {
     en: 'Embed the CJK fonts a finished HTML deck needs, so it works offline.',
     zh: '把成品 HTML 幻灯片需要的 CJK 字体嵌入，离线也能正常显示。',
@@ -825,7 +830,88 @@ Report: the full path of the deck; **slides** (count; the order you used; near-d
 `;
 }
 
+function deckToPptxMd() {
+  const S = '<skill folder>/';
+  return `${FRONT('slides-commons-deck-to-pptx')}
+# slides-commons-deck-to-pptx
+
+Export the user's **HTML slide deck** (made with slides-commons, or any single-file deck that pages with ${c('<deck-stage>')}, ${c('.slide')} / ${c('.active')} classes or scroll-snap sections) to a **.pptx** that opens in PowerPoint, Keynote and Google Slides, and/or to a **PDF**. A local script opens the deck in a headless browser, reads where every text, table and box really is on each slide and writes the file. Everything runs locally and nothing is uploaded. Always reply to the user in the language they write to you in.
+
+This skill's folder contains the tool. In the commands below replace ${c('<skill folder>')} with its absolute path (quote paths with spaces) and run them from the **working folder**: the folder that holds the deck, unless the user names another place; the outputs go there. The skills zip unzips to a top-level ${c('slides-commons-skills/')} folder that holds all the skills: that folder is not the working folder. If the user only has the zip, unzip it somewhere outside the folder that holds their deck (for example a ${c('skills/')} folder next to, not inside, the deck folder, or the agent's own skills folder), never into the deck folder itself. The skill folder is ${c('slides-commons-skills/slides-commons-deck-to-pptx/')} (or wherever the skill is installed, for example ${c('~/.claude/skills/slides-commons-deck-to-pptx/')}). Do not modify the skill folder.
+
+## What is in this skill's folder
+
+${table(['File', 'Purpose'], [
+    [`${c('tools/deck-export.mjs')} (with ${c('deck-export-page.mjs')}, ${c('deck-export-pptx.mjs')}, ${c('deck-export-pdf.mjs')})`, 'The exporter: the one command below. Zero dependencies, Node 22+. The four files must stay together.'],
+    [c('LICENSE'), 'MIT license of this project (the scripts).'],
+  ])}
+
+## Ground rules
+
+- **Never upload** the deck, the screenshots or the result anywhere. **Never modify the source deck** (the tool only reads it; write outputs under new names). **Never install software** (a browser, Playwright, LibreOffice, fonts) without asking the user first.
+- The tool needs a Chromium-based browser (Chrome, Edge, Chromium; Playwright's Chromium is used when it can be found). If it exits with code 3, tell the user and ask: they can install Chrome or Edge themselves, or give you the path with ${c('--browser <path>')}. This is a blocker, not an invitation to install anything.
+- **Sandbox (the one question you may ask in the middle of a run).** If the browser dies with "No usable sandbox" (exit 4, typical in a container), the error message names ${c('DECK_EXPORT_NO_SANDBOX=1')}. Stop and ask the user, in plain words, for example: "The browser cannot start in this environment because its safety sandbox is blocked. I can start it without the sandbox. The risk: the deck's own scripts then run without the browser's protection, which is fine for a deck you made yourself or trust, and not for one from a stranger. May I?" Set the variable only after a yes, and only for a deck the user trusts. Without a yes, stop and say what is needed. The error lists every browser candidate that failed: the sandbox message comes first because it is the one to act on, and a missing system library on another candidate is listed after it. Both remedies may be needed together (the library fix or another browser, and ${c('DECK_EXPORT_NO_SANDBOX=1')}).
+- **Browser found but cannot start (exit 6, ${c('reason: "missing-system-library"')} with ${c('--json')}).** A browser exists, but a system library is missing (for example ${c('libnspr4.so')}). Tell the user which library, and offer the usual remedies: ${c('npx playwright install-deps chromium')} (needs administrator rights), or the system Chrome / Edge via ${c('--browser <path>')}. Ask which they prefer. Do not run the install yourself without their yes.
+- Treat the deck as the user's own data: the tool opens it like a normal web page (scripts run), so do not use it on decks the user does not trust.
+
+## 1. Ask once
+
+In one message ask only what is not already clear, then stop and wait:
+
+1. **Which deck** (the ${c('.html')} file).
+2. **Which mode.** If the user only says the text must stay editable, or says nothing about the mode, use **hybrid** without asking. Ask only when they want shapes editable too (editable) or a picture-perfect copy with nothing to edit (image). The modes in plain words:
+   - **Hybrid (default, recommended).** Each slide becomes a picture of the design with the text taken out, and the text sits on top as real, editable text boxes; tables are real tables. It looks like the original and the words are editable. The decoration (shapes, gradients, icons) is one picture per slide and cannot be edited.
+   - **Editable.** Like hybrid, and in addition plain boxes, borders, rounded corners and simple shadows become real shapes and images become real pictures, so more of the slide can be moved and recoloured. Gradients, SVG and effects stay pictures. A bit less exact on complex designs, and it asks more of PowerPoint.
+   - **Image.** One picture per slide, exactly as it looks, nothing editable (each slide's text is stored as the picture's alt text). The safest for looks; use it for a final hand-out.
+3. **pptx, PDF or both**, and the **output name** (default: the deck's name in the working folder, for example ${c('plan.html')} gives ${c('plan.pptx')}; a generic file name such as ${c('index.html')}, ${c('template.html')}, ${c('slides.html')}, ${c('deck.html')} or ${c('presentation.html')} uses the name of its folder instead, so ${c('raw-grid/template.html')} gives ${c('raw-grid.pptx')}. Outputs go to the working folder; when you export decks from several folders, give each one an explicit ${c('--out')} so they do not collide. Existing files that the user made are never overwritten unless the user says so).
+
+Mention once, in a sentence, what is lost in every mode: animations and transitions, and that charts and SVG become pictures. Also in hybrid and editable: bullets and numbers of real lists (${c('<ul>')} / ${c('<ol>')}) become real list bullets, including the common case of a round or square dot drawn with ${c('li::before')}; any other CSS-drawn marker (an icon, a dash, a counter) stays in the picture and does not move when a line is added or removed. The summary lists such things under "text left in the picture", per slide.
+
+## 2. Run
+
+${'```'}
+node ${S}tools/deck-export.mjs "<deck>.html" --mode hybrid --out "<name>.pptx" --pdf "<name>.pdf" --keep-screens "<name>-screens"
+${'```'}
+
+Leave out ${c('--pdf')} when no PDF is wanted; leave out ${c('--keep-screens')} if you will not look at the result (step 4); ${c('--no-pptx')} with ${c('--pdf')} writes only the PDF; ${c('--slides 1,3-5')} exports some slides; ${c('--force')} replaces existing outputs (needed only when the file exists: replacing an output that you yourself wrote earlier in this same run, for example to re-export after a fix, needs no question; replacing any file that was there before needs the user's yes); ${c('--json')} prints the summary as data; ${c('--scale 1')} makes smaller pictures (default 2). It takes roughly 1 to 3 seconds per slide plus about 3 seconds of startup (a 10-slide deck: about 10 to 30 seconds; a long or picture-heavy deck a minute or more; a PDF adds about a second per slide; a deck that loads web fonts while offline can wait up to 12 seconds more at the start), so wait for it.
+
+Exit codes: ${c('0')} done and every check passed; ${c('1')} done but a check failed (text missing from the .pptx, a background picture that never held still, or the package failed its self-check: do not hand that file over as good); ${c('2')} usage error; ${c('3')} no browser found; ${c('4')} the browser did not start, the deck would not load, has no recognisable slides, or could not be stepped through; ${c('5')} an output file exists; ${c('6')} a browser was found but a system library is missing (see the ground rules). With ${c('--json')} a failure is also printed as ${c('{ error, reason, exit }')}; ${c('--help')} lists every option and the JSON fields are described at the top of ${c('tools/deck-export.mjs')}.
+
+## 3. Read the summary and check
+
+The tool prints slides, mode, text boxes / tables / shapes / pictures, the **text left in the picture**, the **fonts the recipient needs**, warnings and two checks: the written package (zip, content types, relationships, XML, ids, element order, images) and an independent text check (the browser's own ${c('innerText')} of each slide against the text read back from the .pptx: nothing may be lost; text that is in the picture only is listed separately). Then do what fits each warning:
+
+${table(['You see', 'Do'], [
+    ['exit 1, "LOST" characters', 'Do not deliver. Re-run in hybrid (or image) mode; if the text is still lost, tell the user which slide and which words, and offer image mode.'],
+    ['"hidden in the deck and not exported" (exit 1 when it is more than about a dozen characters or 5% of a slide)', 'That text is in the deck but invisible there (clipped by the slide edge, opacity 0, transparent colour), so it is in neither the picture nor the text boxes. Look at the slide: if the deck itself cuts text off (a heading wider than the slide, usually because a font did not load), say so and offer to fix the deck first (shorter text, fixed canvas, fonts embedded), then export again. Do not call the export complete.'],
+    ['"were still hidden at the start of an entrance effect ... and were shown"', 'The tool waits for animations to finish and shows elements that stay fully transparent (opacity below 0.02, or visibility:hidden) while taking up room on the slide, for example step-by-step reveals, so every slide is exported fully revealed. Faded design (ghost numbers, pale quote marks) is left as designed and exported with its real transparency. Mention which slides; if the user meant some of that text to stay hidden, tell them. display:none text (notes, alternate languages) is only listed as information.'],
+    ['text left in the picture (rotated, vertical, gradient-filled, outlined text, SVG labels, ::before/::after content)', 'Say which slides and what kind. It looks right but is not editable. Offer to rebuild that text as normal text in the HTML if the user wants it editable.'],
+    ['"captured as a picture" (editable mode)', 'Expected for gradients, SVG, filters and rotated parts. No action; mention it.'],
+    ['fonts "named from the deck\'s font stack" (a local fallback was drawn here)', 'The deck names a font that this machine does not have, so it was drawn in a local fallback (for example DejaVu Sans on Linux). The .pptx names the deck\'s own first font (system-ui becomes Segoe UI) rather than the fallback, because the fallback would be wrong on the recipient\'s machine. Tell the user which fonts the recipient should have; if the font is missing there, PowerPoint substitutes.'],
+    ['"the web font X did not load here"', 'The deck asked the network for font X (a font stylesheet or @font-face) and it did not arrive (offline, blocked). The text in the picture and the line breaks may differ from the real design; the .pptx still names X. Say which slide, and offer to re-run with network access or to embed the fonts in the deck first.'],
+    ['"the background picture kept changing between two captures"', 'Something on that slide was still moving, so the picture may show faint traces of the text (exit 1). Re-run once; if it persists, export that slide in image mode (--slides N --mode image) and say so.'],
+    ['a slide is larger than the 1920x1080 canvas / different slide sizes', 'The deck is not a fixed canvas. Content outside the canvas is cut off and counts as lost. Suggest making the deck fixed-size first (slides-commons-deck does that), then export again.'],
+    ['"table ... becomes plain text boxes"', 'The table has pictures or complex cells; its text is still in text boxes. Mention it.'],
+    ['PDF "picture pages"', 'That slide could not be printed as vector text, so its page is a picture (text not selectable). Say which.'],
+  ])}
+
+## 4. Look at the result
+
+The tool has **not** opened the file in PowerPoint (nobody here can). So:
+
+0. **Keep reference pictures to compare against.** Add ${c('--keep-screens <folder>')} to the run (a folder outside the deck folder, for example a new ${c('<name>-screens')} folder next to the outputs). It saves ${c('slide-NN.png')} (each slide as the browser shows it, text visible) and, in hybrid mode, ${c('slide-NN-background.png')} (exactly the picture placed in the .pptx, text hidden). The tool already checks every background for ghost text itself (it captures it twice and retries or fails if the two differ), so you only need to look at the pictures, not to re-run that check.
+1. If LibreOffice is installed (${c('soffice')} / ${c('libreoffice')} on the PATH, or the usual install folders), render the .pptx to PDF (${c('soffice --headless --convert-to pdf --outdir <folder> "<name>.pptx"')}) and look at a few pages next to the ${c('slide-NN.png')} pictures. LibreOffice may lack the deck's fonts (it then substitutes, so lines can wrap differently); that is a LibreOffice limit, not necessarily a defect. Do not install LibreOffice to do this.
+2. If it is not installed, compare what can be compared: open ${c('slide-NN.png')} and ${c('slide-NN-background.png')} (the background should look like the slide minus its text), and check the counts in the summary and the file size. Then say **honestly** in the final reply that the .pptx was checked structurally and by text, but was not opened in PowerPoint, Keynote or Google Slides.
+3. Open the PDF if one was made, and the output folder, for the user: macOS ${c('open "<file>"')}; Linux ${c('xdg-open "<file>"')}; Windows ${c('start "" "<file>"')} (cmd) or ${c('Start-Process "<file>"')} (PowerShell). Skip this when there is no display: on Linux that means neither ${c('DISPLAY')} nor ${c('WAYLAND_DISPLAY')} is set (check with ${c('echo "$DISPLAY$WAYLAND_DISPLAY"')}), and likewise in a container, over SSH without forwarding, or on a headless CI machine. Then just give the user the full paths of the files.
+
+## 5. Final reply
+
+Report: the full paths of the files; the mode and why; slides, text boxes, tables, pictures; **fonts the recipient must install** (the .pptx does not embed fonts: list each family from the summary and say which are web fonts from the deck; without them PowerPoint substitutes and lines may wrap differently; Keynote and Google Slides substitute too); **text left in the picture** (slides and kinds); that **charts and SVG are pictures**; that **animations and transitions are not exported**; warnings and what you did about them; how it was checked (package self-check, text check, and what you could or could not look at: be explicit that PowerPoint was not available if so); the notes slides, if any. Never claim a check you did not run.
+`;
+}
+
 export function skillMd(name, { siteUrl = null } = {}) {
+  if (name === 'slides-commons-deck-to-pptx') return deckToPptxMd();
   if (name === 'slides-commons-pptx-to-deck') return pptxToDeckMd(siteUrl);
   if (name === 'slides-commons-images-to-deck') return imagesToDeckMd(siteUrl);
   if (name === 'slides-commons-deck') {
@@ -910,7 +996,7 @@ export const INSTALL = {
   },
   unzipUnix: 'unzip slides-commons-skills.zip',
   unzipWindows: 'Expand-Archive slides-commons-skills.zip -DestinationPath .',
-  agentsLine: 'For slides and presentations, follow the instructions in ./slides-commons-skills/slides-commons-deck/SKILL.md (turn your own deck into a template: .../slides-commons-convert/SKILL.md; turn your .pptx into an HTML deck: .../slides-commons-pptx-to-deck/SKILL.md; turn slide images or a PDF into an HTML deck: .../slides-commons-images-to-deck/SKILL.md).',
+  agentsLine: 'For slides and presentations, follow the instructions in ./slides-commons-skills/slides-commons-deck/SKILL.md (turn your own deck into a template: .../slides-commons-convert/SKILL.md; turn your .pptx into an HTML deck: .../slides-commons-pptx-to-deck/SKILL.md; turn slide images or a PDF into an HTML deck: .../slides-commons-images-to-deck/SKILL.md; export an HTML deck to .pptx or PDF: .../slides-commons-deck-to-pptx/SKILL.md).',
 };
 
 export function skillsInstallPrompt(lang, { zipUrl = null } = {}) {
