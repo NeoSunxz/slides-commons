@@ -174,20 +174,191 @@ export function installScx() {
     if (c.filter && c.filter !== 'none') flags.add('filter');
     if (c.mixBlendMode && c.mixBlendMode !== 'normal') flags.add('blend');
     if ((c.maskImage && c.maskImage !== 'none') || (c.webkitMaskImage && c.webkitMaskImage !== 'none')) flags.add('mask');
-    if (c.clipPath && c.clipPath !== 'none') flags.add('clip-path');
     if (c.webkitBackgroundClip === 'text' || c.backgroundClip === 'text') flags.add('gradient-text');
     if (rot) flags.add('rotated');
     const opacity = parseFloat(c.opacity);
     const opEff = (par ? par.opEff : 1) * (Number.isFinite(opacity) ? opacity : 1);
+    const clips = par ? par.clips : [];
+    const hasClipPath = c.clipPath && c.clipPath !== 'none';
     let clip = par ? par.clip : null;
     if (/^(hidden|clip|scroll|auto)$/.test(c.overflowX) || /^(hidden|clip|scroll|auto)$/.test(c.overflowY)) {
       const r = el.getBoundingClientRect();
       const mine = { l: r.left, t: r.top, r: r.right, b: r.bottom };
       clip = clip ? { l: Math.max(clip.l, mine.l), t: Math.max(clip.t, mine.t), r: Math.min(clip.r, mine.r), b: Math.min(clip.b, mine.b) } : mine;
     }
-    i = { c, scale, rot, flags, opEff, clip, own: { filter: c.filter !== 'none', blend: c.mixBlendMode !== 'normal', mask: (c.maskImage && c.maskImage !== 'none') || (c.webkitMaskImage && c.webkitMaskImage !== 'none'), clipPath: c.clipPath !== 'none' } };
+    i = { c, scale, rot, flags, opEff, clip, clips, own: { filter: c.filter !== 'none', blend: c.mixBlendMode !== 'normal', mask: (c.maskImage && c.maskImage !== 'none') || (c.webkitMaskImage && c.webkitMaskImage !== 'none') } };
+    if (hasClipPath) i.clips = clips.concat([{ el, shape: undefined }]);
     infoCache.set(el, i);
     return i;
+  }
+
+  // ---------------------------------------------------------------- clip-path geometry
+  // A computed clip-path is no reason to keep content in the picture when it cuts nothing of it. clipCuts(el, rects) is true when
+  // any clip-path on el or an ancestor cuts any of the given viewport rects, or when that cannot be decided (path(), url(), a
+  // rotated chain, an unparsable value): then today's conservative behaviour applies. Shapes are resolved against the reference
+  // box in that box's own coordinates (lengths, %, calc and em through a probe element), the rects are mapped into them.
+  const CLIP_TOL = 1;
+  function splitTop(str, sepRe) {
+    const out = []; let depth = 0, cur = '';
+    for (const ch of str) {
+      if (ch === '(') depth++; else if (ch === ')') depth--;
+      if (depth === 0 && sepRe.test(ch)) { if (cur) out.push(cur); cur = ''; } else cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function resolveClipShape(el) {
+    try {
+      const i = info(el), c = i.c;
+      const px = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+      if (i.rot) return null;
+      let raw = c.clipPath.trim();
+      let box = 'border-box';
+      const bm = raw.match(/^(margin-box|border-box|padding-box|content-box|fill-box|stroke-box|view-box)\s+|\s+(margin-box|border-box|padding-box|content-box|fill-box|stroke-box|view-box)$/);
+      if (bm) { box = bm[1] || bm[2]; raw = raw.replace(bm[0], '').trim(); }
+      if (/^(fill-box|stroke-box|view-box)$/.test(box)) return null;
+      const fm = raw.match(/^(inset|circle|ellipse|polygon)\(([\s\S]*)\)$/);
+      if (!fm) return null;
+      const name = fm[1], args = fm[2].trim();
+      const r = el.getBoundingClientRect();
+      const bl = px(c.borderLeftWidth), br_ = px(c.borderRightWidth), bt = px(c.borderTopWidth), bb = px(c.borderBottomWidth);
+      const pl = px(c.paddingLeft), pr_ = px(c.paddingRight), pt = px(c.paddingTop), pb = px(c.paddingBottom);
+      let lw = parseFloat(c.width), lh = parseFloat(c.height);
+      if (!(lw > 0) || !(lh > 0)) return null;
+      if (c.boxSizing !== 'border-box') { lw += pl + pr_ + bl + br_; lh += pt + pb + bt + bb; }
+      const sx = r.width / lw, sy = r.height / lh;
+      if (!(sx > 0) || !(sy > 0)) return null;
+      const ml = px(c.marginLeft), mr = px(c.marginRight), mt = px(c.marginTop), mb = px(c.marginBottom);
+      const ref = { margin: { x: -ml, y: -mt, w: lw + ml + mr, h: lh + mt + mb }, border: { x: 0, y: 0, w: lw, h: lh },
+        padding: { x: bl, y: bt, w: lw - bl - br_, h: lh - bt - bb }, content: { x: bl + pl, y: bt + pt, w: lw - bl - br_ - pl - pr_, h: lh - bt - bb - pt - pb } }[box.replace('-box', '')];
+      if (!ref || ref.w < 0 || ref.h < 0) return null;
+      const wrap = document.createElement('div');
+      wrap.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;margin:0;padding:0;border:0;transform:none;width:${ref.w}px;height:${ref.h}px;font-size:${c.fontSize};`;
+      const pb_ = document.createElement('div');
+      pb_.style.cssText = 'position:absolute;margin:0;padding:0;border:0;';
+      wrap.appendChild(pb_);
+      document.body.appendChild(wrap);
+      const KW = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' };
+      const len = (tok, axis) => {
+        if (KW[tok] !== undefined) tok = KW[tok];
+        const prop = axis === 'x' ? 'left' : 'top';
+        pb_.style.left = ''; pb_.style.top = '';
+        pb_.style[prop] = tok;
+        if (!pb_.style[prop]) return NaN;
+        return parseFloat(getComputedStyle(pb_)[prop]);
+      };
+      let shape = null;
+      try {
+        const W = ref.w, H = ref.h;
+        if (name === 'inset') {
+          const parts = splitTop(args, /\s/);
+          const ri = parts.indexOf('round');
+          const edges = (ri < 0 ? parts : parts.slice(0, ri));
+          if (edges.length < 1 || edges.length > 4) throw 0;
+          const [t, rr, b, l] = [edges[0], edges[1] ?? edges[0], edges[2] ?? edges[0], edges[3] ?? edges[1] ?? edges[0]];
+          const x0 = len(l, 'x'), x1 = W - len(rr, 'x'), y0 = len(t, 'y'), y1 = H - len(b, 'y');
+          let rx = 0, ry = 0;
+          if (ri >= 0) {
+            const radii = parts.slice(ri + 1);
+            const sl = radii.indexOf('/');
+            const hs = sl < 0 ? radii : radii.slice(0, sl), vs = sl < 0 ? radii : radii.slice(sl + 1);
+            if (!hs.length || !vs.length) throw 0;
+            rx = Math.max(...hs.map((v) => len(v, 'x'))); ry = Math.max(...vs.map((v) => len(v, 'y')));
+          }
+          if (![x0, x1, y0, y1, rx, ry].every(Number.isFinite)) throw 0;
+          rx = Math.min(rx, (x1 - x0) / 2); ry = Math.min(ry, (y1 - y0) / 2);
+          shape = (q) => {
+            if (q.l < x0 || q.r > x1 || q.t < y0 || q.b > y1) return false;
+            if (rx > 0 && ry > 0) {
+              for (const [px_, py_] of [[q.l, q.t], [q.r, q.t], [q.l, q.b], [q.r, q.b]]) {
+                const cx = px_ < x0 + rx ? x0 + rx : px_ > x1 - rx ? x1 - rx : null, cy = py_ < y0 + ry ? y0 + ry : py_ > y1 - ry ? y1 - ry : null;
+                if (cx !== null && cy !== null && ((px_ - cx) / rx) ** 2 + ((py_ - cy) / ry) ** 2 > 1) return false;
+              }
+            }
+            return true;
+          };
+        } else if (name === 'circle' || name === 'ellipse') {
+          const at = splitTop(args, /\s/);
+          const ai = at.indexOf('at');
+          const rad = ai < 0 ? at : at.slice(0, ai);
+          let pos = ai < 0 ? [] : at.slice(ai + 1);
+          if (pos.length === 1) pos = [pos[0], 'center'];
+          if (pos.length === 0) pos = ['center', 'center'];
+          if (pos.length !== 2) throw 0;
+          if (/^(top|bottom)$/.test(pos[0]) || /^(left|right)$/.test(pos[1])) pos = [pos[1], pos[0]];
+          const cx = len(pos[0], 'x'), cy = len(pos[1], 'y');
+          if (!Number.isFinite(cx) || !Number.isFinite(cy)) throw 0;
+          const dx = [cx, W - cx], dy = [cy, H - cy];
+          const side = (tok, axis) => {
+            const d = axis === 'x' ? dx : dy;
+            if (tok === undefined || tok === 'closest-side') return Math.min(...d);
+            if (tok === 'farthest-side') return Math.max(...d);
+            return len(tok, axis);
+          };
+          let rx, ry;
+          if (name === 'circle') {
+            if (rad.length > 1) throw 0;
+            const tok = rad[0];
+            if (tok && /%/.test(tok)) { if (!/^[\d.]+%$/.test(tok)) throw 0; rx = parseFloat(tok) / 100 * Math.sqrt((W * W + H * H) / 2); }
+            else if (tok === undefined || tok === 'closest-side') rx = Math.min(...dx, ...dy);
+            else if (tok === 'farthest-side') rx = Math.max(...dx, ...dy);
+            else rx = len(tok, 'x');
+            ry = rx;
+          } else {
+            if (rad.length !== 0 && rad.length !== 2) throw 0;
+            rx = side(rad[0], 'x'); ry = side(rad[1], 'y');
+          }
+          if (![rx, ry].every((v) => Number.isFinite(v) && v > 0)) throw 0;
+          shape = (q) => [[q.l, q.t], [q.r, q.t], [q.l, q.b], [q.r, q.b]].every(([x, y]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
+        } else {
+          let list = splitTop(args, /,/).map((v) => v.trim());
+          let evenodd = false;
+          if (/^(nonzero|evenodd)$/.test(list[0])) { evenodd = list[0] === 'evenodd'; list = list.slice(1); }
+          const pts = list.map((v) => { const t = splitTop(v, /\s/); if (t.length !== 2) throw 0; return [len(t[0], 'x'), len(t[1], 'y')]; });
+          if (pts.length < 3 || !pts.every((p) => p.every(Number.isFinite))) throw 0;
+          const inside = (x, y) => {
+            let wn = 0, cr = 0;
+            for (let k = 0; k < pts.length; k++) {
+              const [ax, ay] = pts[k], [bx, by] = pts[(k + 1) % pts.length];
+              if ((ay <= y) !== (by <= y)) {
+                const xi = ax + (y - ay) / (by - ay) * (bx - ax);
+                if (xi > x) { cr++; wn += by > ay ? 1 : -1; }
+              }
+            }
+            return evenodd ? cr % 2 === 1 : wn !== 0;
+          };
+          const segHits = (a, b, q) => { // segment a-b touches the closed rect q
+            let t0 = 0, t1 = 1;
+            const dxs = b[0] - a[0], dys = b[1] - a[1];
+            for (const [pp, qq] of [[-dxs, a[0] - q.l], [dxs, q.r - a[0]], [-dys, a[1] - q.t], [dys, q.b - a[1]]]) {
+              if (pp === 0) { if (qq < 0) return false; } else { const t = qq / pp; if (pp < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } }
+            }
+            return true;
+          };
+          shape = (q) => {
+            if (![[q.l, q.t], [q.r, q.t], [q.l, q.b], [q.r, q.b]].every(([x, y]) => inside(x, y))) return false;
+            for (let k = 0; k < pts.length; k++) if (segHits(pts[k], pts[(k + 1) % pts.length], q)) return false;
+            return true;
+          };
+        }
+      } catch (e) { shape = null; } finally { wrap.remove(); }
+      if (!shape) return null;
+      return (v) => { // v: viewport rect {left, top, right, bottom}
+        const q = { l: (v.left - r.left) / sx - ref.x + CLIP_TOL, r: (v.right - r.left) / sx - ref.x - CLIP_TOL, t: (v.top - r.top) / sy - ref.y + CLIP_TOL, b: (v.bottom - r.top) / sy - ref.y - CLIP_TOL };
+        if (q.r < q.l) q.l = q.r = (q.l + q.r) / 2;
+        if (q.b < q.t) q.t = q.b = (q.t + q.b) / 2;
+        return shape(q);
+      };
+    } catch (e) { return null; }
+  }
+  function clipCuts(el, rects) {
+    const cl = info(el).clips;
+    for (const k of cl) {
+      if (k.shape === undefined) k.shape = resolveClipShape(k.el);
+      if (!k.shape) return true;
+      for (const r of rects) if ((r.width > 0 || r.height > 0) && !k.shape(r)) return true;
+    }
+    return false;
   }
   const isInlineDisplay = (d) => d === 'inline' || d === 'contents' || d === 'ruby' || d === 'ruby-text' || d === 'ruby-base';
 
@@ -326,7 +497,11 @@ export function installScx() {
     };
     function blockReason(el, tn) {
       const i = info(el);
-      for (const f of ['rotated', 'filter', 'blend', 'mask', 'clip-path', 'gradient-text']) if (i.flags.has(f)) return f;
+      for (const f of ['rotated', 'filter', 'blend', 'mask', 'clip-path', 'gradient-text']) {
+        if (f === 'clip-path') {
+          if (i.clips.length) { const rg = document.createRange(); rg.selectNodeContents(tn); if (clipCuts(el, Array.from(rg.getClientRects()))) return f; }
+        } else if (i.flags.has(f)) return f;
+      }
       const c = i.c;
       if (c.writingMode && c.writingMode !== 'horizontal-tb') return 'vertical text';
       if (px(c.webkitTextStrokeWidth) > 0) return 'text stroke';
@@ -666,6 +841,7 @@ export function installScx() {
       if (!cells.length) return null;
       const tableFlags = info(tbl);
       if (tableFlags.flags.size) return { reason: `table inside ${Array.from(tableFlags.flags)[0]}` };
+      if (tableFlags.clips.length && clipCuts(tbl, [tbl.getBoundingClientRect(), ...cells.map((x) => x.td.getBoundingClientRect())])) return { reason: 'table inside clip-path' };
       // complexity
       for (const { td } of cells) {
         for (const d of td.querySelectorAll('*')) {
@@ -679,7 +855,7 @@ export function installScx() {
             if (!isInlineDisplay(c.display)) return { reason: 'table cell contains a decorated block' };
             if (c.backgroundImage !== 'none') return { reason: 'table cell contains decorated inline content' };
           }
-          if (info(d).flags.size) return { reason: 'table cell content has effects' };
+          if (info(d).flags.size || (info(d).clips.length && clipCuts(d, [d.getBoundingClientRect()]))) return { reason: 'table cell content has effects' };
         }
       }
       const cl = (arr) => { const s = [...arr].sort((a, b) => a - b); const o = []; for (const v of s) { if (!o.length || v - o[o.length - 1] > 2.5) o.push(v); } return o; };
@@ -834,8 +1010,9 @@ export function installScx() {
       const leafPic = leaf || /^(input|textarea|select|audio)$/i.test(tag);
       const complexShadow = shadows.length > 1 || shadows.some((s) => s.inset || s.spread !== 0);
       const restoreText = restore.has(el);
-      const special = own.filter || own.blend || own.mask || own.clipPath;
-      let needsImage = leafPic || bgImg || special || complexShadow || outline || radDiffer || pseudo || restoreText || (hasPaint && (bi.rot || bi.flags.size > 0));
+      const clipCut = bi.clips.length > 0 && (shadows.length > 0 || outline || clipCuts(el, [br]));
+      const special = own.filter || own.blend || own.mask || (bi.c.clipPath !== 'none' && clipCut);
+      let needsImage = leafPic || bgImg || special || complexShadow || outline || radDiffer || pseudo || restoreText || (hasPaint && (bi.rot || bi.flags.size > 0 || clipCut));
       if (!hasPaint && !leafPic && !restoreText) return null;
       if (!needsImage) {
         // native shapes

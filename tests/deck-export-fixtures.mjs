@@ -229,3 +229,20 @@ export function deckJ() {
 ${J_STACKS.map(([t, stack]) => `<section class="slide"><p style="font-family:${stack.replace(/"/g, "'")}">${t}</p></section>`).join('\n')}
 ${PAGER}</body></html>`;
 }
+
+/** (k) clip-path: shapes that cut nothing (a finished reveal) keep the text editable; shapes that cut it keep it in the picture. */
+export const K_CLIPS = {
+  native: [
+    ['KInsetZero', 'inset(0 0 0 0)'], ['KInsetPercent', 'inset(0 0% 0 0)'], ['KInsetRound', 'inset(4px round 12px)'],
+    ['KPolygon', 'polygon(0 0, 100% 0, 100% 100%, 0 100%)'], ['KCircle', 'circle(75% at 50% 50%)'],
+  ],
+  picture: [['KCutInset', 'inset(0 0 70% 0)'], ['KCutPolygon', 'polygon(0 0, 8% 0, 0 100%)'], ['KPath', "path('M0 0H1600V160H0Z')"]],
+};
+export function deckK() {
+  const box = ([t, clip]) => `<div style="width:1600px;height:160px;box-sizing:border-box;padding:40px;clip-path:${clip}">${t}</div>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Deck K</title><style>${BASE_CSS}</style></head><body>
+<section class="slide">${K_CLIPS.native.map(box).join('')}</section>
+<section class="slide">${K_CLIPS.picture.map(box).join('')}</section>
+<section class="slide"><div style="clip-path:inset(0)"><table><tr><td>KCellOne</td><td>KCellTwo</td></tr><tr><td>KCellThree</td><td>KCellFour</td></tr></table></div></section>
+${PAGER}</body></html>`;
+}

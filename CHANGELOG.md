@@ -42,12 +42,19 @@ Found during review of the new exporter:
 - Unclear exit codes for a sandbox failure or a missing library.
 - `--json` not printing for option errors.
 - A race that left ghost text in hybrid backgrounds (6 of 21 runs before the fix, 0 of 20 after; regression test added).
+- Text under a `clip-path` that cuts nothing (a finished reveal) stayed in the picture; it is now editable text, or a native table. In the gallery this affected 6 templates: 2621 characters before, 3 after.
+- A test that compared the skills with the last commit and could only pass before v0.7.0 was committed (removed).
+
+### Development
+
+- `compose.dev.yml` and `docker/dev.mjs`: a container that rebuilds the site when a source file changes. A local `compose.yml` is now ignored by git.
 
 ### Verification
 
 - `npm run validate`: ok (52 templates).
 - `npm test`: 1303 passed, 6 skipped (Docker, opt-in; the Poppler `--run` test, because Poppler is not installed here).
 - 1 failure: `wheel.spec.mjs` terminal-green, a known flaky test unrelated to this change. It now fails on most full runs and is an open item.
+- After the `clip-path` fix: full suite 1303 passed, 6 skipped, 1 failed (the removed self-expiring test; `wheel.spec.mjs` passed this time); then `deck-export`, `kits` and `skills-pages` specs 107 passed. All 52 templates re-exported: same exit codes, no lost text, all valid against the XSDs.
 - All 52 gallery templates exported in hybrid mode with PDF: every slide exported. 50 exit 0; 2 exit 1 because their own text overflows the slide (guizang-editorial slide 3, stencil-tablet slide 6), which is a genuine report, not a tool bug. All 52 PDFs are vector.
 - Validated against the ISO/IEC 29500 transitional XSDs (pml, dml-main) with lxml: all outputs valid; a negative control with an injected bogus element was caught.
 - Read back with python-pptx: text, merged cells (4 in the acceptance table), native bullets, notes, alpha on faded elements (15%).

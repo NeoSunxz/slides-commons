@@ -10,11 +10,10 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { ROOT, SITE, makeTempDir, readZip, extractZip } from './helpers.mjs';
 import { writeZip } from './pptx-fixture.mjs';
-import { A_STRINGS as S, D_LOST, deckA, deckB, deckC, deckD, deckE, deckF, F_TOKENS, deckG, G_BG, deckH, deckJ, J_STACKS } from './deck-export-fixtures.mjs';
+import { A_STRINGS as S, D_LOST, deckA, deckB, deckC, deckD, deckE, deckF, F_TOKENS, deckG, G_BG, deckH, deckJ, J_STACKS, deckK, K_CLIPS } from './deck-export-fixtures.mjs';
 
 const TOOLS_DIR = path.join(ROOT, 'kits', 'convert', 'tools');
 const TOOL_FILES = ['deck-export.mjs', 'deck-export-page.mjs', 'deck-export-pptx.mjs', 'deck-export-pdf.mjs'];
@@ -287,7 +286,7 @@ test.describe('deck-export CLI', () => {
     fs.mkdirSync(path.join(work, 'my decks'));
     const eDeck = path.join(work, 'my decks', 'deck \u00e9 \u6d4b\u8bd5.html');
     fs.writeFileSync(eDeck, deckE()); decks.e = eDeck; hashes.e = sha(eDeck);
-    write('f.html', deckF()); write('g.html', deckG()); write('h.html', deckH()); write('j.html', deckJ());
+    write('f.html', deckF()); write('g.html', deckG()); write('h.html', deckH()); write('j.html', deckJ()); write('k.html', deckK());
     write('empty.html', '<!doctype html><html><body><h1>Not a deck</h1><p>one page</p></body></html>');
     const jobs = {
       aHybrid: ['a.html', '--mode', 'hybrid', '--out', out('a-hybrid.pptx'), '--pdf', out('a.pdf'), '--json'],
@@ -309,6 +308,7 @@ test.describe('deck-export CLI', () => {
       gImage: ['g.html', '--mode', 'image', '--scale', '1', '--out', out('g-image.pptx'), '--json'],
       h: ['h.html', '--out', out('h.pptx'), '--json'],
       j: ['j.html', '--out', out('j.pptx'), '--json'],
+      k: ['k.html', '--out', out('k.pptx'), '--json'],
       f: ['f.html', '--out', out('f.pptx'), '--json'],
       empty: ['empty.html', '--out', out('empty.pptx'), '--json'],
     };
@@ -409,6 +409,17 @@ test.describe('deck-export CLI', () => {
     expect(runOf(s2.xml, S.badLink), 'bad link run').not.toContain('hlinkClick');
     for (const [n, d] of pkg.files) if (/\.(xml|rels)$/.test(n)) expect(d.toString('utf8').toLowerCase(), n).not.toContain('javascript:');
     expect(results.aHybrid.json.counts.links).toBe(1);
+  });
+
+  test('clip-path: a shape that cuts nothing leaves text and tables native; a shape that cuts the text, or path(), keeps it in the picture', () => {
+    const r = results.k;
+    expect(r.status, why(r)).toBe(0);
+    const [native, cut, table] = readPptx(out('k.pptx')).slides;
+    for (const [t, clip] of K_CLIPS.native) expect(text(native), `${clip} cuts nothing`).toContain(t);
+    for (const [t, clip] of K_CLIPS.picture) expect(text(cut), `${clip} stays in the picture`).not.toContain(t);
+    expect(Object.keys(r.json.textLeftInPicture.byReason)).toEqual(['clip-path']);
+    expect(table.xml).toContain('<a:tbl>');
+    expect(text(table)).toBe('KCellOneKCellTwoKCellThreeKCellFour');
   });
 
   test('hybrid: merged table keeps gridSpan / hMerge / rowSpan / vMerge in the right cells', () => {
@@ -1020,23 +1031,6 @@ test.describe('slides-commons-deck-to-pptx skill folder', () => {
       expect(bad.status).toBe(2);
       const nob = spawnSync(process.execPath, [cli, cli, '--browser', path.join(dest, 'nope')], { encoding: 'utf8' });
       expect(nob.status, nob.stderr).toBe(3);
-    } finally { fs.rmSync(dest, { recursive: true, force: true }); }
-  });
-
-  test('the other five skills\' SKILL.md files are byte-identical to what the committed HEAD generates', async () => {
-    const dest = makeTempDir('sc-deckexp-head-');
-    try {
-      const r = spawnSync('git', ['archive', '--format=zip', 'HEAD', 'src'], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
-      expect(r.status, String(r.stderr)).toBe(0);
-      extractZip(readZip(r.stdout).entries, dest);
-      const head = await import(pathToFileURL(path.join(dest, 'src', 'kits.mjs')).href);
-      const z = skills();
-      const others = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-cjk-fonts'];
-      expect(head.SKILL_NAMES, 'HEAD knows exactly the five other skills').toEqual(others);
-      for (const n of others) {
-        expect(z.text(`${SKILLS}/${n}/SKILL.md`), `${n}/SKILL.md differs from HEAD`).toBe(head.skillMd(n, { siteUrl: null }));
-        // also the file set of the skill folder: new files in the other skills would be unreviewed scope creep
-      }
     } finally { fs.rmSync(dest, { recursive: true, force: true }); }
   });
 });
