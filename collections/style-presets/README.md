@@ -1,15 +1,16 @@
 # Style Presets collection
 
-Sixteen slide templates for slides-commons, in two groups:
+Twenty slide templates for slides-commons, in two groups:
 
 - **12 derived templates** built from the 12 style presets in
   [`STYLE_PRESETS.md`](https://github.com/zarazhangrui/frontend-slides/blob/main/STYLE_PRESETS.md)
   of **frontend-slides** by Zara Zhang (MIT). Each preset in that file is a
   short recipe (fonts, a few colors, some signature elements); this collection
   turns each one into a complete template.
-- **4 original templates**: white-background business decks designed from
-  scratch by slides-commons contributors. They are not based on Zara Zhang's
-  presets or on any other work.
+- **8 original templates** designed from scratch by slides-commons
+  contributors: four white-background business decks, two hand-drawn decks, a
+  ski-apparel brand handbook and an impact report. They are not based on Zara
+  Zhang's presets or on any other work.
 
 Every template has a demo deck (`template.html`), a full design system
 (`design.md`) and metadata (`template.json`), so a coding agent can build new
@@ -27,8 +28,9 @@ Applies to the 12 derived templates only (see the table below):
 - They are derivative works. They are not made, reviewed or endorsed by the
   frontend-slides author.
 
-The 4 original templates (`consulting-report`, `boardroom-quarterly`,
-`minimal-pitch`, `tech-blue-business`) are original works by slides-commons
+The 8 original templates (`consulting-report`, `boardroom-quarterly`,
+`minimal-pitch`, `tech-blue-business`, `crayon-club`, `chalk-talk`,
+`snowline-handbook`, `impact-report`) are original works by slides-commons
 contributors, MIT licensed (see `LICENSE`).
 
 Every download pack includes this collection's `LICENSE` and the
@@ -47,7 +49,7 @@ screenshots/<slug>-<n>.png       1920x1080 screenshots, three per template
 
 ## Templates
 
-All 16 are done.
+All 20 are done.
 
 ### Derived from frontend-slides STYLE_PRESETS.md
 
@@ -74,3 +76,7 @@ All 16 are done.
 | `boardroom-quarterly` | Boardroom Quarterly | High-density board / QBR deck: KPI cards with deltas, trend charts, RAG status, risk register | original |
 | `minimal-pitch` | Minimal Pitch | Quiet investor deck: white canvas, one green accent, very large type, one idea per slide | original |
 | `tech-blue-business` | Tech Blue Business | White corporate canvas, tech-blue accents, a sparing gradient band, inline SVG line icons | original |
+| `crayon-club` | Crayon Club | Thick wax crayon on saturated paper, a new colour every slide, one huge badly drawn thing with a face | original |
+| `chalk-talk` | Chalk Talk | A lecturer's blackboard: grainy chalk diagrams, sign-lettered titles, three coloured chalks with jobs | original |
+| `snowline-handbook` | Snowline Handbook | Bilingual ski-apparel brand handbook: an altimeter rail, bone and blue-black pages, vector mountain scenes, garment flats | original |
+| `impact-report` | Impact Report | Evidence-first sustainability report: every measure is a crossing from baseline to target, clickable section route | original |

@@ -1,0 +1,49 @@
+{
+  "slug": "impact-report",
+  "name": "Impact Report",
+  "tagline": "Sustainability report on a ferry route: every claim shows baseline, now, target and whether it is on time.",
+  "mood": [
+    "calm",
+    "honest",
+    "trustworthy",
+    "considered"
+  ],
+  "occasion": [
+    "sustainability report",
+    "annual report",
+    "impact report",
+    "ESG briefing",
+    "stakeholder meeting",
+    "grant or funder report"
+  ],
+  "tone": [
+    "evidence-led",
+    "transparent",
+    "clear",
+    "measured"
+  ],
+  "formality": "medium-high",
+  "density": "medium-high",
+  "palette": {
+    "night": "#0F2A35",
+    "ink": "#11303C",
+    "deep": "#1B4453",
+    "fog": "#E6EDEB",
+    "foam": "#FBFCFA",
+    "glass": "#BFD9D8",
+    "sea": "#2F7382",
+    "lead": "#B23521",
+    "buoy": "#F3BA3A",
+    "description": "harbour petrol for dark pages and text, cool fog for light pages, white and sea-glass cards, red-lead hull paint reserved for goals that are behind, and buoy yellow for the timetable marker and one card per slide"
+  },
+  "typography": {
+    "display": "Albert Sans",
+    "body": "Albert Sans",
+    "style": "one calm Scandinavian-flavoured grotesque: light (300) for large titles and figures, regular to semibold for body, tables and navigation, with tabular figures; Noto Sans SC for Chinese"
+  },
+  "scheme": "mixed",
+  "best_for": "Sustainability, impact and annual reports that will be read as well as presented: goals with a baseline and a target, emissions or resource charts, energy or material flows, one case story and a data appendix. Suits public bodies, transport, utilities, manufacturers, foundations and non-profits that want to show what is behind as plainly as what is achieved. Works in English and Chinese.",
+  "avoid_for": "Topics without measurable goals, short pitches, product launches and playful brands. The gauges need a baseline, a current value and a target; without them most cards lose their point. The ferry scenes are specific, so plan to swap in your own pictures.",
+  "slide_count": 14,
+  "navigation": "clickable section route at the top of every slide, clickable contents cards, plus inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
+}

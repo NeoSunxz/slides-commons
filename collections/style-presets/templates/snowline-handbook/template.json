@@ -1,0 +1,46 @@
+{
+  "slug": "snowline-handbook",
+  "name": "Snowline Handbook",
+  "tagline": "A ski-apparel brand handbook that climbs a mountain: an altimeter rail decides whether each page is rock-black or snow-white.",
+  "mood": [
+    "technical",
+    "restrained",
+    "confident",
+    "atmospheric"
+  ],
+  "occasion": [
+    "brand handbook",
+    "outdoor or sportswear lookbook",
+    "product line presentation",
+    "retail and dealer training",
+    "season launch",
+    "material and craft briefing"
+  ],
+  "tone": [
+    "precise",
+    "direct",
+    "editorial"
+  ],
+  "formality": "medium-high",
+  "density": "medium",
+  "palette": {
+    "rock": "#0c1218",
+    "snow": "#eceae4",
+    "glow": "#ff5c5c",
+    "glow-ink": "#b3202f",
+    "slate": "#33475a",
+    "glacier": "#93a8b6",
+    "description": "blue-black rock pages below 2,100 m and bone-white snow pages above it, cold slate and glacier greys for scenes, charts and garments, and one hot alpenglow coral for the altitude tag, the hero jacket and a single data point per chart"
+  },
+  "typography": {
+    "display": "Big Shoulders Display",
+    "body": "Barlow",
+    "cjk": "Noto Sans SC (Source Han Sans): 700 for subtitles and item titles, 400 for body",
+    "style": "tall condensed Big Shoulders Display 800 in uppercase for English headlines, product names and figures; Barlow 500/600 for tracked labels and all running digits; every headline carries a Chinese subtitle and the body copy is Chinese"
+  },
+  "scheme": "mixed",
+  "best_for": "Brand handbooks and lookbooks for ski, outdoor and technical apparel, season launches, retail training, and any product story told through terrain, materials and construction. Ready-made slides for a day-track contents page, stepped terrain images, a product table with range bars, a garment cutaway with callouts, a layering profile, fabric data, craft loupes, a field-test log and a repair loop. Written bilingually, with English headlines and Chinese body copy; all scenes are vector drawings that can be swapped for photographs.",
+  "avoid_for": "Text-heavy reports, finance reviews with many charts per slide, and warm, playful or handmade brands. The altitude system needs a story with stages, and the full-bleed scenes lose their effect if every slide has one.",
+  "slide_count": 15,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
+}

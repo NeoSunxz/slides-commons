@@ -89,6 +89,15 @@
     "palette_description": "9375c693ac8a",
     "typography_style": "2a4f21e24db5"
   },
+  "chalk-talk": {
+    "tagline": "d65d1c76592d",
+    "description": "ef27a3bfca8c",
+    "best_for": "b4ab00433f57",
+    "avoid_for": "2dfbbbc64783",
+    "occasion": "260745a60606",
+    "palette_description": "5df13e3b1ae0",
+    "typography_style": "1322f1c2d28d"
+  },
   "cobalt-grid": {
     "tagline": "c02f2acdb509",
     "description": "65e5e21602bc",
@@ -115,6 +124,15 @@
     "occasion": "3bcbe2f8ee5a",
     "palette_description": "fe69c6ae290d",
     "typography_style": "cbd4a6059a71"
+  },
+  "crayon-club": {
+    "tagline": "195f46aa02f3",
+    "description": "1b3af8db7477",
+    "best_for": "0075ead4c69d",
+    "avoid_for": "2ea39efd3161",
+    "occasion": "c6813ff68e42",
+    "palette_description": "2a2a50115115",
+    "typography_style": "100cbb6f98a1"
   },
   "creative-mode": {
     "tagline": "b99a54aacaa1",
@@ -214,6 +232,15 @@
     "occasion": "785be080b80e",
     "palette_description": "64ccee801317",
     "typography_style": "b4e600d18f76"
+  },
+  "impact-report": {
+    "tagline": "965113f7c72f",
+    "description": "1cc9d393fe52",
+    "best_for": "c01988b96f07",
+    "avoid_for": "ce254424b288",
+    "occasion": "57c24935d337",
+    "palette_description": "06c393695645",
+    "typography_style": "4b10a4732283"
   },
   "long-table": {
     "tagline": "6f8f216151e7",
@@ -385,6 +412,15 @@
     "occasion": "1d3019efef7e",
     "palette_description": "9a746511ff07",
     "typography_style": "dc36071d48dc"
+  },
+  "snowline-handbook": {
+    "tagline": "6eb68031ff89",
+    "description": "49ac0e3d36a4",
+    "best_for": "4fd12ed5a30e",
+    "avoid_for": "7a5fb4588f24",
+    "occasion": "3fc4bee07ac2",
+    "palette_description": "ed415311ae9c",
+    "typography_style": "7f1f4d25f33e"
   },
   "soft-editorial": {
     "tagline": "b5c58ad68a6d",

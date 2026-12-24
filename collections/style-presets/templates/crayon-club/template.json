@@ -1,0 +1,54 @@
+{
+  "slug": "crayon-club",
+  "name": "Crayon Club",
+  "tagline": "Thick wax crayon on saturated paper: a new page colour every slide, one huge badly drawn creature with a face, and deadpan jokes.",
+  "mood": [
+    "playful",
+    "messy-on-purpose",
+    "confident",
+    "loud",
+    "handmade"
+  ],
+  "occasion": [
+    "campaign idea",
+    "creative pitch",
+    "kids and education",
+    "community event",
+    "team culture",
+    "festival or museum programme",
+    "workshop kickoff"
+  ],
+  "tone": [
+    "naive",
+    "deadpan",
+    "bold",
+    "poster-like",
+    "childlike"
+  ],
+  "formality": "low",
+  "density": "low",
+  "palette": {
+    "cobalt": "#2138C9",
+    "sunshine": "#FFC81E",
+    "tomato": "#D42E17",
+    "bubblegum": "#FF93C4",
+    "sky": "#5DBBF2",
+    "tangerine": "#FF8524",
+    "grass": "#12803F",
+    "plum": "#4A1766",
+    "chalk": "#FFFDF7",
+    "wax-black": "#1B1620",
+    "description": "eight saturated page colours that change on every slide, drawn over with the other waxes; off-white text on cobalt, tomato, grass and plum, near-black text on sunshine, bubblegum, sky and tangerine"
+  },
+  "typography": {
+    "display": "Gochi Hand",
+    "body": "Nunito",
+    "cjk": "ZCOOL KuaiLe for Chinese headlines and subheads, Noto Sans SC 500 for Chinese body",
+    "style": "a round, clumsy print hand fattened into crayon lettering with paper specks showing through, set very large in sentence case; plain rounded sans at bold weight for body copy; crooked KuaiLe characters for Chinese headlines"
+  },
+  "scheme": "mixed",
+  "best_for": "Ideas that should be remembered and smiled at: brand and campaign concepts, creative pitches, children's and education programmes, community events, festival or museum plans, team-culture talks. Strong for one-line statements, three rules, a short process, before/after stories, one simple bar chart and a couple of big numbers, in English or Chinese.",
+  "avoid_for": "Board papers, finance, legal, medical or crisis topics, dense tables, long text and anything that must look neutral. The drawings are loud and silly by design, and new subjects need new drawings, so allow time to generate them with the kit in design.md.",
+  "slide_count": 12,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
+}

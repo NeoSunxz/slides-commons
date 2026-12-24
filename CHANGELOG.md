@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Four original templates in the Style Presets collection (now 20; 56 in the gallery), each with Chinese slides:
+  - `crayon-club`: thick wax crayon on saturated paper, for campaign ideas, education and community events.
+  - `chalk-talk`: a lecturer's blackboard with chalk diagrams, for teaching and explainers.
+  - `snowline-handbook`: a bilingual ski-apparel brand handbook organised by altitude, with vector mountain scenes that can be swapped for photos. The brand is fictional.
+  - `impact-report`: an evidence-first sustainability report with a clickable section route.
+- Latin fonts Architects Daughter, Cabin Sketch and Gochi Hand (Fontsource, OFL).
+
+### Changed
+
+- Very heavy gallery thumbnails (over 190 KB) are encoded with fewer tone levels, which saves 20-30%.
+- CREDITS: only the twelve derived Style Presets templates are described as derivative works.
+
+### Fixed
+
+- `wheel.spec.mjs`, flaky since v0.5.0 under load: the test waited for the renderer between the events of one gesture.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

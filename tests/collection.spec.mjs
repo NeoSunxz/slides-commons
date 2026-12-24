@@ -20,11 +20,11 @@ const ZH = {
   zh: { rel: (s) => ['zh', 't', s, 'index.html'] },
 };
 
-test('the collection is wired as expected: 16 templates, 12 derived, 4 original', () => {
+test('the collection is wired as expected: 20 templates, 12 derived, 8 original', () => {
   expect(COLLECTION, 'style-presets source in sources.json').toBeTruthy();
-  expect(COLLECTION_SLUGS).toHaveLength(16);
+  expect(COLLECTION_SLUGS).toHaveLength(20);
   expect(DERIVED_SLUGS).toHaveLength(12);
-  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'consulting-report', 'minimal-pitch', 'tech-blue-business']);
+  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'chalk-talk', 'consulting-report', 'crayon-club', 'impact-report', 'minimal-pitch', 'snowline-handbook', 'tech-blue-business']);
   expect(DERIVED_SLUGS.filter((s) => !COLLECTION_SLUGS.includes(s)), 'derivedFrom.slugs names unknown templates').toEqual([]);
   expect(COLLECTION.derivedFrom.url).toBe(STYLE_PRESETS_MD);
   for (const slug of COLLECTION_SLUGS) expect(dirUrl(slug)).toBe(REPO_DIR(slug));

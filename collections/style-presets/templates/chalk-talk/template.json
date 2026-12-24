@@ -1,0 +1,48 @@
+{
+  "slug": "chalk-talk",
+  "name": "Chalk Talk",
+  "tagline": "A lecturer's blackboard: grainy chalk diagrams, café-board lettering, three dusty colours with one job each, and faint traces of the last lesson.",
+  "mood": [
+    "thoughtful",
+    "witty",
+    "handmade",
+    "nocturnal"
+  ],
+  "occasion": [
+    "lecture",
+    "science explainer",
+    "engineering talk",
+    "training session",
+    "how it works demo",
+    "public talk",
+    "café menu or event board"
+  ],
+  "tone": [
+    "studious",
+    "conversational",
+    "clear",
+    "intelligent"
+  ],
+  "formality": "medium-low",
+  "density": "medium-low",
+  "palette": {
+    "board": "#1c2925",
+    "chalk": "#f3f0e6",
+    "dust": "#c5cbc0",
+    "blue": "#9ccbec",
+    "coral": "#f5a585",
+    "yellow": "#f4d87a",
+    "description": "a deep green-black slate lit from the upper left; white chalk for every outline and all body text; worn white for captions; blue and coral for the two things being compared; yellow for the source and the one point to remember"
+  },
+  "typography": {
+    "display": "Cabin Sketch",
+    "body": "Architects Daughter",
+    "cjk": "Long Cang for Chinese titles and headings (68-112px), Noto Sans SC 400 for Chinese body, labels and chrome",
+    "style": "sketched, hatched capitals and lowercase (Cabin Sketch 700) for titles, headings and big figures; a neat upright drafting hand (Architects Daughter) for body, labels and captions; Greek letters and signs the fonts lack are drawn as chalk strokes"
+  },
+  "scheme": "dark",
+  "best_for": "Teaching and explaining how something works: science and engineering lectures, training, conference talks, product how-it-works walk-throughs, and café-style menus or event boards. Strong for cutaway diagrams, labelled arrows, waves and orbits, equations, one hatched chart, small tables with chalk bars and bilingual English and Chinese slides.",
+  "avoid_for": "Board, finance, legal or compliance decks, dense tables, multi-series dashboards, photo-led stories and bright rooms where a dark background washes out. New drawings have to be generated with the chalk helper; there is no illustration library.",
+  "slide_count": 12,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
+}

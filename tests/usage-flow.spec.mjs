@@ -183,7 +183,7 @@ test.describe('3. Signature moves in prompts', () => {
     test(`[${root}] all ${COLLECTION_SLUGS.length} collection prompts (EN+ZH) have 1-5 signature bullets; EN and ZH agree`, () => {
       const base = root === 'local' ? SITE : urlOut;
       const bad = [];
-      expect(COLLECTION_SLUGS).toHaveLength(16);
+      expect(COLLECTION_SLUGS).toHaveLength(20);
       for (const slug of COLLECTION_SLUGS) {
         const en = movesOf(zipText(base, slug, 'PROMPT.md'), 'en');
         const zh = movesOf(zipText(base, slug, 'PROMPT.zh.md'), 'zh');

@@ -134,10 +134,10 @@ test.describe('builds with the example', () => {
     const defaults = readJson(path.join(SITE, 'manifest.json')).templates.length;
     const m = readJson(path.join(B.combined, 'manifest.json'));
     expect(m.templates.length).toBe(defaults + 1);
-    expect(m.templates.length, 'maintainer expects 53 templates').toBe(53);
+    expect(m.templates.length, 'maintainer expects 57 templates').toBe(57);
     for (const [rel, badge] of [[['gallery', 'index.html'], 'Internal'], [['zh', 'gallery', 'index.html'], '内部']]) {
       const html = read(B.combined, ...rel);
-      expect(cardCount(html)).toBe(53);
+      expect(cardCount(html)).toBe(57);
       const li = html.match(/<li data-source="acme"[^]*?<\/li>/)?.[0];
       expect(li, 'card of acme').toBeTruthy();
       expect(li).toMatch(new RegExp(`class="card" href="(\\.\\./)+${rel[0] === 'zh' ? 'zh/' : ''}t/${SLUG}/`));
