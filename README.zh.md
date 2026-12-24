@@ -46,9 +46,10 @@
 | 一份 `.pptx` | 同样的内容，变成可编辑的 HTML：文字、表格、图表、演讲者备注都在 | `pptx-to-deck` |
 | 截图、翻拍的照片或 PDF | 同样的幻灯片，重建成可编辑的 HTML | `images-to-deck` |
 | 一份很喜欢的幻灯片设计 | 可以反复使用的模板 | `convert` |
+| 一份 HTML 幻灯片，要用 PowerPoint 放或发给别人 | 同事能直接改字的 PowerPoint 文件，以及一份 PDF | `deck-to-pptx` |
 | 一份中文或日文幻灯片 | 嵌入字体，断网时也能正常显示 | `cjk-fonts` |
 
-把这段话粘贴给 agent，五个技能一次装好：
+把这段话粘贴给 agent，六个技能一次装好：
 
 ```text
 帮我安装 slides-commons 技能：下载 https://neosunxz.github.io/slides-commons/zip/slides-commons-skills.zip，

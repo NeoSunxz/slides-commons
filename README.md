@@ -46,9 +46,10 @@ Install the skills and tell your agent what you have:
 | A `.pptx` | The same slides as editable HTML: text, tables, charts and speaker notes | `pptx-to-deck` |
 | Screenshots, photos of slides or a PDF | The same slides, rebuilt as editable HTML | `images-to-deck` |
 | A deck whose look you love | A template you can reuse for other talks | `convert` |
+| An HTML deck to present or send | A PowerPoint file your colleagues can edit, and a PDF | `deck-to-pptx` |
 | A Chinese or Japanese deck | Its fonts embedded, so it looks right offline | `cjk-fonts` |
 
-To install all five, paste this into your agent:
+To install all six, paste this into your agent:
 
 ```text
 Install the slides-commons skills for me: download https://neosunxz.github.io/slides-commons/zip/slides-commons-skills.zip,
