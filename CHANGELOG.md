@@ -69,6 +69,14 @@ Found during review of the new exporter:
 
 ### Verification
 
+With the ten new templates:
+
+- `npm run validate`: ok (62 templates).
+- `npm test`: 1468 passed, 6 skipped, 0 failed. Only documentation changed after that run.
+- All ten exported in hybrid mode: exit code 0, no lost text. Not opened in PowerPoint.
+
+Before they were added:
+
 - `npm run validate`: ok (52 templates).
 - `npm test`: 1303 passed, 6 skipped (Docker, opt-in; the Poppler `--run` test, because Poppler is not installed here).
 - 1 failure: `wheel.spec.mjs` terminal-green, a known flaky test unrelated to this change. It now fails on most full runs and is an open item.
