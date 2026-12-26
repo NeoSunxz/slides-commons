@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test, expect } from './font-cache.mjs';
 import {
-  ROOT, SITE, TESTS, COLLECTION, COLLECTION_SLUGS, DERIVED_SLUGS, ORIGINAL_SLUGS, FONTSHARE_SLUGS, GOOGLE_FONT_SLUGS,
+  ROOT, SITE, TESTS, COLLECTION, COLLECTION_SLUGS, DERIVED_SLUGS, ORIGINAL_SLUGS, FONTSHARE_SLUGS, GOOGLE_FONT_SLUGS, CJK_ONLY_FONT_SLUGS,
   NO_WEBFONT_SLUGS, EXTERNAL_WHITELIST, dirUrl, upstreamDir, upstreamMeta, readSiteZip, readZip, makeTempDir,
   monitor, settled, hostOf,
   isCjkPackFile,
@@ -20,11 +20,11 @@ const ZH = {
   zh: { rel: (s) => ['zh', 't', s, 'index.html'] },
 };
 
-test('the collection is wired as expected: 16 templates, 12 derived, 4 original', () => {
+test('the collection is wired as expected: 26 templates, 12 derived, 14 original', () => {
   expect(COLLECTION, 'style-presets source in sources.json').toBeTruthy();
-  expect(COLLECTION_SLUGS).toHaveLength(16);
+  expect(COLLECTION_SLUGS).toHaveLength(26);
   expect(DERIVED_SLUGS).toHaveLength(12);
-  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'consulting-report', 'minimal-pitch', 'tech-blue-business']);
+  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'brick-by-brick', 'chalk-talk', 'consulting-report', 'crayon-club', 'daylight-studio', 'impact-report', 'minimal-pitch', 'nine-grid', 'same-room', 'snowline-handbook', 'tech-blue-business', 'toy-launch', 'yellow-line']);
   expect(DERIVED_SLUGS.filter((s) => !COLLECTION_SLUGS.includes(s)), 'derivedFrom.slugs names unknown templates').toEqual([]);
   expect(COLLECTION.derivedFrom.url).toBe(STYLE_PRESETS_MD);
   for (const slug of COLLECTION_SLUGS) expect(dirUrl(slug)).toBe(REPO_DIR(slug));
@@ -135,12 +135,14 @@ for (const slug of COLLECTION_SLUGS) {
     const { entries, problems } = readSiteZip(SITE, slug);
     expect(problems, 'zip integrity').toEqual([]);
     const all = entries.filter((e) => !e.isDir).map((e) => e.name).sort();
+    // Declared photos (template.json "photos") ship as photos/<file> plus one PHOTO-CREDITS.md; see photos.spec.mjs.
+    const photoFiles = (JSON.parse(fs.readFileSync(path.join(ROOT, 'collections', 'style-presets', 'templates', slug, 'template.json'), 'utf8')).photos ?? []).map((p) => p.file);
     const nonFont = all.filter((n) => !n.startsWith(`${slug}/fonts/`));
-    expect(nonFont).toEqual(['LICENSE', 'LICENSE-skill', 'PROMPT.md', 'PROMPT.zh.md', 'README.md', 'design.md', 'template.html', 'viewport-base.css'].map((f) => `${slug}/${f}`).sort());
+    expect(nonFont).toEqual(['LICENSE', 'LICENSE-skill', 'PROMPT.md', 'PROMPT.zh.md', 'README.md', 'design.md', 'template.html', 'viewport-base.css', ...(photoFiles.length ? ['PHOTO-CREDITS.md', ...photoFiles] : [])].map((f) => `${slug}/${f}`).sort());
     expect(all.some((n) => n.endsWith('LICENSE-templates')), 'LICENSE-templates must not be in a collection pack').toBe(false);
     expect(all.some((n) => n.endsWith('deck-stage.js')), 'deck-stage.js must not be in a collection pack').toBe(false);
     const hasFonts = all.some((n) => n.startsWith(`${slug}/fonts/`) && !isCjkPackFile(n)); // CJK tooling is covered by cjk-embed.spec.mjs
-    if (GOOGLE_FONT_SLUGS.includes(slug)) {
+    if (GOOGLE_FONT_SLUGS.includes(slug) && !CJK_ONLY_FONT_SLUGS.includes(slug)) {
       expect(all, `${slug}: fonts/fonts.css`).toContain(`${slug}/fonts/fonts.css`);
       expect(all.some((n) => n.endsWith('.woff2'))).toBe(true);
     } else {

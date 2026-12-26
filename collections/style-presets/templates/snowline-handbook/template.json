@@ -1,0 +1,182 @@
+{
+  "slug": "snowline-handbook",
+  "name": "Snowline Handbook",
+  "tagline": "A photo-led handbook for a technical outdoor brand: full-bleed mountain pictures, huge condensed capitals, square edges and thin ruled lists on ink or bone.",
+  "mood": [
+    "technical",
+    "atmospheric",
+    "restrained",
+    "confident"
+  ],
+  "occasion": [
+    "brand handbook",
+    "outdoor or sportswear lookbook",
+    "product line presentation",
+    "retail and dealer training",
+    "season launch",
+    "material and craft briefing"
+  ],
+  "tone": [
+    "direct",
+    "honest",
+    "precise"
+  ],
+  "formality": "medium-high",
+  "density": "medium-low",
+  "palette": {
+    "ink": "#0B0E11",
+    "bone": "#EFEDE7",
+    "white": "#FFFFFF",
+    "cold": "#8E989F",
+    "cold-deep": "#59636A",
+    "red": "#D5392B",
+    "description": "near-black ink and warm bone pages between full-bleed photographs in cold blues and greys; cold grey only for secondary text and hairlines; one signal red, used small and at most once per slide outside photographs and swatches"
+  },
+  "typography": {
+    "display": "Barlow Condensed",
+    "body": "Barlow",
+    "cjk": "not used in the English demo; add Noto Sans SC 400 / 500 / 700 for Chinese decks",
+    "style": "Barlow Condensed 600 in tight uppercase for headlines stacked in two or three lines, 500 for large numbers; Barlow 400 for text and 500 for tiny tracked labels"
+  },
+  "scheme": "mixed",
+  "best_for": "Brand handbooks, product line and material presentations, season launches and dealer training for outdoor, sports and technical brands that have strong photographs. Ready-made slides for a photo cover, a contents page with mosaic, photo and fact splits, a ruled product table, a construction close-up, fabric layers with leader lines, one enormous number, wear-test data, colour swatches, field notes, a repair page and a season timeline. Picture-free alternatives are described.",
+  "avoid_for": "Text-heavy reports, finance reviews with many charts, and warm, playful or handmade brands. Without good photographs the deck loses most of its colour and mood; use the picture-free layouts then, or pick another template.",
+  "slide_count": 16,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, clickable contents list)",
+  "photos": [
+    {
+      "file": "photos/range.jpg",
+      "title": "Southern Alps in Winter",
+      "author": "Lasse Holst Hansen",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Southern_Alps_in_Winter.jpg",
+      "note": "CC0: published on Pixabay in 2017, before its license changed in January 2019. Cropped and graded."
+    },
+    {
+      "file": "photos/treeline.jpg",
+      "title": "Snowy forest in Austria",
+      "author": "Emily Morter",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Snowy_forest_in_Austria_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2014-02-18, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/from-above.jpg",
+      "title": "Snowy Forest",
+      "author": "Cristian Grecu",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Snowy_Forest_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2017-05-21, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/summit.jpg",
+      "title": "Mountaineers on a snowy peak",
+      "author": "Erik Ringsmuth",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mountaineers_on_a_snowy_peak_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2017-02-12, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/cornice.jpg",
+      "title": "Ski dans le Queyras",
+      "author": "Nicolas Vigier",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ski_dans_le_Queyras.jpg",
+      "note": "CC0: released by the photographer on Flickr; checked by the Wikimedia Commons license review. Cropped and graded."
+    },
+    {
+      "file": "photos/powder.jpg",
+      "title": "Johannes Waibel 2014",
+      "author": "Johannes Waibel",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Johannes_Waibel_2014_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2014-12-15, before its license changed on 2017-06-05. Cropped and graded. A maker's name on the gear was retouched."
+    },
+    {
+      "file": "photos/ridgeline.jpg",
+      "title": "The Caucasus Mountains, Georgia",
+      "author": "lumoplank",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Caucasus_Mountains,_Georgia_-_CaucasusMts7984.jpg",
+      "note": "CC0: released by the photographer on Flickr; checked by the Wikimedia Commons license review. Cropped and graded."
+    },
+    {
+      "file": "photos/track.jpg",
+      "title": "Ski dans le Queyras (8606020840)",
+      "author": "Nicolas Vigier",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ski_dans_le_Queyras_-_8606020840.jpg",
+      "note": "CC0: released by the photographer on Flickr; checked by the Wikimedia Commons license review. Cropped and graded."
+    },
+    {
+      "file": "photos/hoar.jpg",
+      "title": "Hoar crystals",
+      "author": "Patrick Becker",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hoar_crystals.JPG",
+      "note": "CC0: released by the photographer on Wikimedia Commons. Cropped and graded."
+    },
+    {
+      "file": "photos/storm.jpg",
+      "title": "Storm in the Mountains",
+      "author": "William Bossen",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Storm_in_the_Mountains_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-08-06, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/spray.jpg",
+      "title": "Snowboarder at resort",
+      "author": "Joshua Reddekopp",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Snowboarder_at_resort_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2017-03-03, before its license changed on 2017-06-05. Cropped and graded. A maker's name on the gear was retouched."
+    },
+    {
+      "file": "photos/blue-ice.jpg",
+      "title": "Iceland",
+      "author": "Tj Holowaychuk",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Iceland_(Unsplash_OCD_7D8pUxg).jpg",
+      "note": "CC0: published on Unsplash on 2016-12-18, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/whiteout.jpg",
+      "title": "Blown",
+      "author": "Sime Basioli",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Blown_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-12-30, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/fabric-zip.jpg",
+      "title": "Waterproof zip with a red cord puller, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template"
+    },
+    {
+      "file": "photos/fabric-layers.jpg",
+      "title": "Layers of a three-layer shell fabric",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/fabric-drops.jpg",
+      "title": "Water beading on navy ripstop, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template"
+    },
+    {
+      "file": "photos/fabric-stack.jpg",
+      "title": "Shell fabric samples in five colours",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    }
+  ]
+}

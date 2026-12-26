@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<!--
+  Nine Grid: a slides-commons template.
+  Original design by slides-commons contributors (MIT). Not affiliated with any restaurant.
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+  Pictures are separate files in photos/, AI-generated for this template (see template.json).
+  Demo content in Chinese: an invented hotpot brand. All figures are invented.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九滚 品牌手册（示例）</title>
+
+<!-- Fonts: Noto Serif SC 900 (headlines, numbers), Noto Sans SC 500 (text), Ma Shan Zheng (single brush characters only) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   TOKENS
+   Chilli red, oil brown-black, rice paper. Amber appears a few times in the deck.
+   =========================================== */
+:root {
+    --chilli: #b5170f;
+    --oil: #1a110e;
+    --paper: #f4eadb;
+    --amber: #e2952b;
+    --bran: #6b5547;        /* secondary text on paper */
+
+    --stage-bg: #0d0807;
+    --slide-bg: var(--paper);
+
+    --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --brush: 'Ma Shan Zheng', 'Kaiti SC', 'KaiTi', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES
+   =========================================== */
+.slide { font: 500 30px/1.7 var(--sans); color: var(--oil); --line: rgba(26,17,14,0.3); -webkit-font-smoothing: antialiased; }
+.slide.oil { --slide-bg: var(--oil); color: var(--paper); --line: rgba(244,234,219,0.34); }
+.slide.red { --slide-bg: var(--chilli); color: var(--paper); --line: rgba(244,234,219,0.4); }
+.slide a { color: inherit; text-decoration: none; }
+.at { position: absolute; }
+
+/* ===========================================
+   TYPE
+   =========================================== */
+h1, h2, h3, .num { font-family: var(--serif); font-weight: 900; }
+h1, h2 { position: absolute; font-size: 112px; line-height: 1.26; white-space: nowrap; }
+.brush { font-family: var(--brush); font-weight: 400; line-height: 1; text-align: center; }
+.tight { letter-spacing: -0.42em; }
+.text { position: absolute; font-size: 32px; line-height: 1.75; }
+.mark { position: absolute; left: 112px; top: 84px; font: 900 60px/1.2 var(--serif); letter-spacing: 0.12em; }
+.folio { position: absolute; right: 112px; top: 64px; z-index: 5; display: flex; gap: 20px; font-size: 24px; line-height: 36px; }
+.folio:hover span { text-decoration: underline; text-underline-offset: 8px; }
+
+/* ===========================================
+   THE GRID: nine equal cells, hairlines shared, open or closed
+   =========================================== */
+.grid { position: absolute; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border: 3px solid var(--line); }
+.grid > * { position: relative; border: 0 solid var(--line); border-right-width: 3px; border-bottom-width: 3px; }
+.grid > :nth-child(3n) { border-right-width: 0; }
+.grid > :nth-child(n+7) { border-bottom-width: 0; }
+
+/* ===========================================
+   PICTURES: one per page, text on the empty side
+   =========================================== */
+img { display: block; max-width: none; max-height: none; }
+.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.shade { position: absolute; inset: 0; }
+
+/* ===========================================
+   MOTION: one quiet fade, resting state is final
+   =========================================== */
+@keyframes settle { from { opacity: 0; } }
+.slide.visible .full, .slide.visible .giant { animation: settle 0.6s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) { .slide.visible .full, .slide.visible .giant { animation: none; } }
+@media print { .slide .full, .slide .giant { animation: none; } }
+
+/* ===========================================
+   SLIDES
+   =========================================== */
+/* 3 Contents */
+.toc h3 { position: absolute; left: 24px; bottom: 16px; font: 500 28px/1.4 var(--sans); }
+.toc b { position: absolute; right: 24px; bottom: 16px; font: 500 28px/1.4 var(--sans); }
+.toc .brush { padding-top: 34px; font-size: 176px; }
+.toc a:hover { background: rgba(244,234,219,0.08); }
+.toc a.hot, .toc a.hot:hover { background: var(--chilli); }
+
+/* 6 Recipe */
+.recipe { position: absolute; left: 112px; top: 480px; }
+.recipe div { display: flex; align-items: center; height: 156px; }
+.recipe .num { width: 250px; font-size: 100px; line-height: 1; color: var(--chilli); }
+.recipe small { font-size: 48px; margin-left: 6px; }
+.recipe h3 { font-size: 40px; line-height: 1.4; }
+.recipe p { font-size: 28px; line-height: 1.5; color: var(--bran); }
+
+/* 8 Heat */
+.heat { position: absolute; left: 112px; top: 340px; width: 1720px; display: grid; grid-template-columns: 250px 270px 310px 390px 500px; }
+.heat .brush { height: 420px; display: flex; align-items: flex-end; }
+.heat h3 { font-size: 40px; line-height: 1.4; margin: 30px 0 8px; }
+.heat p { font-size: 28px; line-height: 1.6; }
+
+/* 9 Menu */
+.menu { position: absolute; left: 420px; top: 0; width: 1500px; height: 1080px; display: grid; grid-template: 540px 540px / repeat(3, 500px); }
+.menu > div { position: relative; overflow: hidden; border: 0 solid var(--oil); border-left-width: 3px; }
+.menu > :nth-child(n+4) { border-top-width: 3px; }
+.dish { position: absolute; left: 0; top: 0; width: 100%; height: 390px; overflow: hidden; }
+.dish img { position: absolute; filter: sepia(0.14) brightness(0.98); }  /* one filter for all six: warms the studio paper towards the page */
+.menu h3 { position: absolute; left: 32px; top: 402px; font-size: 42px; line-height: 1.4; }
+.menu p { position: absolute; left: 32px; top: 462px; font-size: 28px; line-height: 1.6; color: var(--bran); }
+.menu .num { position: absolute; right: 32px; bottom: 32px; font-size: 84px; line-height: 1; color: var(--chilli); }
+.menu .num small { font-size: 34px; margin-left: 6px; }
+
+/* 11 Dip: the page continues the picture. Stops sampled down the picture's left edge, after the filter */
+.dip { background: linear-gradient(to bottom, #700700, #740902 17%, #850c05 33%, #8a1009 50%, #700904 67%, #390500 83%, #3a0400); }
+.dip img { filter: hue-rotate(9deg) brightness(1.12); -webkit-mask-image: linear-gradient(to right, transparent, #000 240px); mask-image: linear-gradient(to right, transparent, #000 240px); }
+
+/* 13 Shops */
+.shops { position: absolute; left: 860px; top: 190px; width: 948px; border-top: 3px solid var(--line); }
+.shops > div { display: flex; align-items: center; height: 160px; border-bottom: 3px solid var(--line); }
+.shops h3 { width: 230px; font-size: 60px; line-height: 1.2; }
+.shops p { flex: 1; font-size: 30px; color: var(--bran); }
+.shops .num { font-size: 100px; line-height: 1; color: var(--chilli); }
+.shops small { font-size: 40px; margin-left: 10px; }
+
+/* 14 Nine numbers */
+.nine > div { padding: 40px 0 0 36px; }
+.nine p { font-size: 28px; line-height: 1.4; }
+.nine .num { font-size: 108px; line-height: 1.3; margin-top: 34px; letter-spacing: -0.01em; white-space: nowrap; }
+.nine small { font-size: 40px; margin-left: 10px; letter-spacing: 0; }
+.nine .hot { background: var(--paper); color: var(--chilli); }
+
+/* 16 Steps */
+.steps { position: absolute; left: 1128px; top: 452px; }
+.steps div { display: flex; height: 92px; align-items: baseline; font-size: 32px; }
+.steps b { width: 76px; font: 900 40px/1.4 var(--serif); color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover -->
+<section class="slide oil active visible" id="s1">
+    <img class="full" src="photos/pot.jpg" alt="九宫格铁锅，红油正滚" style="left: 40px">
+    <div class="shade" style="background: linear-gradient(to right, rgb(14,8,6) 40px, rgba(14,8,6,0.62) 200px, rgba(14,8,6,0) 920px)"></div>
+    <div class="mark">九滚</div>
+    <h1 style="left: 106px; top: 548px">吃牛油火锅，<br>就来九滚</h1>
+    <p class="text" style="left: 113px; top: 880px; line-height: 1.6">四川牛油火锅<br>品牌手册 2027</p>
+</section>
+
+<!-- 2 The name -->
+<section class="slide red" id="s2">
+    <div class="mark">九滚</div>
+    <div class="grid" style="left: 510px; top: 90px; width: 900px; height: 900px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="at brush giant" style="left: 510px; top: 90px; width: 900px; font-size: 860px; line-height: 900px">滚</div>
+    <p class="text" style="right: 112px; bottom: 82px">九宫格的牛油锅，<br>滚开了吃，所以叫九滚。</p>
+</section>
+
+<!-- 3 Contents -->
+<section class="slide oil" id="s3">
+    <h2 style="left: 96px; top: 76px">目录</h2>
+    <p class="text" style="left: 112px; bottom: 82px">点格子可以跳到那一页。</p>
+    <nav class="grid toc" style="left: 908px; top: 90px; width: 900px; height: 900px">
+        <a href="#s4" data-go="4"><div class="brush">来</div><h3>品牌由来</h3><b>4</b></a>
+        <a href="#s5" data-go="5"><div class="brush">锅</div><h3>锅底</h3><b>5</b></a>
+        <a href="#s8" data-go="8"><div class="brush">辣</div><h3>辣度</h3><b>8</b></a>
+        <a href="#s9" data-go="9"><div class="brush">鲜</div><h3>菜品</h3><b>9</b></a>
+        <a href="#s11" data-go="11" class="hot"><div class="brush">蘸</div><h3>蘸碟</h3><b>11</b></a>
+        <a href="#s12" data-go="12"><div class="brush">店</div><h3>门店</h3><b>12</b></a>
+        <a href="#s14" data-go="14"><div class="brush">账</div><h3>单店数据</h3><b>14</b></a>
+        <a href="#s15" data-go="15"><div class="brush">帮</div><h3>总部支持</h3><b>15</b></a>
+        <a href="#s16" data-go="16"><div class="brush">约</div><h3>加盟流程</h3><b>16</b></a>
+    </nav>
+</section>
+
+<!-- 4 Where we come from -->
+<section class="slide" id="s4">
+    <a class="folio" href="#s3" data-go="3"><span>品牌由来</span>4</a>
+    <div class="at brush giant" style="left: 60px; top: 130px; width: 820px; font-size: 820px; line-height: 820px; color: var(--chilli)">来</div>
+    <h2 style="left: 994px; top: 232px">2017 年在成都<br>开了第一家店</h2>
+    <p class="text" style="left: 1000px; top: 580px">店开在城西一条居民街上，只有四张桌子。<br>老板自己炒底料，老板娘管收银。</p>
+    <p class="text" style="left: 1000px; top: 724px">现在一家店有 22 张桌子，底料改在中央厨房炒，<br>方子还是当年那一张。</p>
+</section>
+
+<!-- 5 One chilli -->
+<section class="slide oil" id="s5">
+    <img class="full" src="photos/chilli.jpg" alt="一根干二荆条，尾巴带钩">
+    <a class="folio" href="#s3" data-go="3"><span>锅底</span>5</a>
+    <h2 style="left: 104px; top: 76px; font-size: 124px">底料的香味<br>来自二荆条</h2>
+    <p class="text" style="left: 112px; bottom: 82px">每年八九月收新椒，晒干去蒂，剪成段下锅炒。<br>想吃更辣的，再加子弹头。</p>
+</section>
+
+<!-- 6 The base -->
+<section class="slide" id="s6" style="--slide-bg: #f1e8da">
+    <div class="full" style="left: 560px; width: 1440px"><img src="photos/tallow.jpg" alt="一块牛油火锅底料，断面看得见辣椒和花椒" width="1440" height="1080">
+        <div class="shade" style="background: linear-gradient(to right, #f1e8da, rgba(241,232,218,0) 300px)"></div></div>
+    <a class="folio" href="#s3" data-go="3"><span>锅底</span>6</a>
+    <h2 style="left: 106px; top: 76px">一块底料里<br>六成是牛油</h2>
+    <div class="recipe">
+        <div><span class="num">60<small>%</small></span><span><h3>牛油</h3><p>不兑植物油</p></span></div>
+        <div><span class="num">28<small>%</small></span><span><h3>辣椒和豆瓣</h3><p>二荆条、子弹头、郫县豆瓣</p></span></div>
+        <div><span class="num">12<small>%</small></span><span><h3>花椒、姜蒜、香料</h3><p>花椒用汉源的</p></span></div>
+    </div>
+</section>
+
+<!-- 7 Boiling -->
+<section class="slide oil" id="s7">
+    <img class="full" src="photos/broth.jpg" alt="牛油红汤滚开，辣椒和花椒浮在上面" style="top: -150px; filter: brightness(1.15)">
+    <div class="shade" style="background: linear-gradient(to top, #1a110e 150px, rgba(26,17,14,0.8) 280px, rgba(26,17,14,0) 500px)"></div>
+    <a class="folio" href="#s3" data-go="3"><span>锅底</span>7</a>
+    <h2 style="left: 106px; bottom: 70px">锅底一桌一换<span class="tight">，</span>不回收</h2>
+</section>
+
+<!-- 8 Heat -->
+<section class="slide red" id="s8">
+    <a class="folio" href="#s3" data-go="3"><span>辣度</span>8</a>
+    <h2 style="left: 106px; top: 76px">第一次来<span class="tight">，</span>建议点微辣</h2>
+    <div class="heat">
+        <div><div class="brush" style="font-size: 110px">辣</div><h3>微微辣</h3><p>平时不吃辣<br>点这个</p></div>
+        <div><div class="brush" style="font-size: 170px">辣</div><h3>微辣</h3><p>外地客人<br>点得最多</p></div>
+        <div><div class="brush" style="font-size: 240px">辣</div><h3>中辣</h3><p>成都客人点得最多</p></div>
+        <div><div class="brush" style="font-size: 330px">辣</div><h3>特辣</h3><p>子弹头加一倍</p></div>
+        <div><div class="brush" style="font-size: 450px; color: var(--amber)">辣</div><h3>爆辣</h3><p>下单时，服务员会跟你确认一次</p></div>
+    </div>
+</section>
+
+<!-- 9 Menu -->
+<section class="slide" id="s9">
+    <div class="at" style="left: 0; top: 0; width: 420px; height: 1080px; background: var(--chilli); color: var(--paper)">
+        <h2 style="left: 68px; top: 70px; font-size: 76px; line-height: 1.32">先点<br>这六样</h2>
+        <p class="text" style="left: 72px; bottom: 82px; font-size: 30px">毛肚、鸭肠和牛肉<br>每天早上到店，<br>卖完就没有了。</p>
+    </div>
+    <div class="menu">
+        <div><div class="dish"><img src="photos/dish-tripe.jpg" alt="冰上的毛肚" style="width: 628px; left: -66px; top: -62px"></div><h3>鲜毛肚</h3><p>水牛毛肚，叶片厚</p><div class="num">15<small>秒</small></div></div>
+        <div><div class="dish"><img src="photos/dish-duck.jpg" alt="冰上的鸭肠" style="width: 522px; left: -14px; top: -1px"></div><h3>鲜鸭肠</h3><p>烫到打卷就捞</p><div class="num">15<small>秒</small></div></div>
+        <div><div class="dish"><img src="photos/dish-beef.jpg" alt="切片鲜牛肉" style="width: 604px; left: -50px; top: -27px"></div><h3>鲜切牛肉</h3><p>当天切，不冷冻</p><div class="num">20<small>秒</small></div></div>
+        <div><div class="dish"><img src="photos/dish-aorta.jpg" alt="切花刀的黄喉" style="width: 554px; left: -27px; top: -19px"></div><h3>牛黄喉</h3><p>切花刀，口感脆</p><div class="num">40<small>秒</small></div></div>
+        <div><div class="dish"><img src="photos/dish-lotus.jpg" alt="藕片" style="width: 595px; left: -48px; top: -25px"></div><h3>藕片</h3><p>喜欢面的多煮会儿</p><div class="num">3<small>分钟</small></div></div>
+        <div><div class="dish"><img src="photos/dish-jelly.jpg" alt="一碗红糖冰粉" style="width: 616px; left: -63px; top: -46px"></div><h3>红糖冰粉</h3><p>店里手搓，解辣</p><div class="num"><small>直接吃</small></div></div>
+    </div>
+</section>
+
+<!-- 10 Tripe -->
+<section class="slide oil" id="s10">
+    <img class="full" src="photos/tripe-lift.jpg" alt="筷子从红油锅里提起一片毛肚">
+    <div class="shade" style="background: linear-gradient(to right, rgba(20,12,9,0.7), rgba(20,12,9,0) 660px)"></div>
+    <a class="folio" href="#s3" data-go="3"><span>菜品</span>10</a>
+    <h2 style="left: 106px; top: 76px">鲜毛肚只卖<br>当天的</h2>
+    <p class="text" style="left: 112px; top: 400px">每天早上送到店里，<br>不卖隔夜的。<br><br>放中间那格，<br>七上八下，烫 15 秒。</p>
+</section>
+
+<!-- 11 Dip -->
+<section class="slide red dip" id="s11">
+    <div class="full" style="left: 480px; width: 1440px"><img src="photos/dip.jpg" alt="一碗油碟：香油、蒜泥、香菜" width="1440" height="1080"></div>
+    <div class="shade" style="background: linear-gradient(to right, rgba(58,4,0,0.75), rgba(58,4,0,0) 760px)"></div>
+    <a class="folio" href="#s3" data-go="3"><span>蘸碟</span>11</a>
+    <h2 style="left: 106px; top: 76px">四川火锅的蘸料<br>是香油加蒜泥</h2>
+    <p class="text" style="left: 112px; bottom: 82px">一人一罐香油，蒜泥自己加，<br>香菜、蚝油放在调料台。<br>刚捞出来的菜烫嘴，<br>先在香油里浸一下。</p>
+</section>
+
+<!-- 12 The room -->
+<section class="slide oil" id="s12">
+    <img class="full" src="photos/room.jpg" alt="还没上客的店堂：砖墙、方桌、长板凳" style="filter: brightness(1.55) contrast(.95)">
+    <div class="shade" style="background: linear-gradient(to right, rgba(16,10,8,0.72), rgba(16,10,8,0.45) 480px, rgba(16,10,8,0) 900px)"></div>
+    <a class="folio" href="#s3" data-go="3"><span>门店</span>12</a>
+    <h2 style="left: 106px; top: 76px">标准门店</h2>
+    <p class="text" style="left: 112px; bottom: 82px">前厅 180 平米，摆 22 张四人方桌，一共 88 个座。<br>过道留得宽，端锅和推菜车都走得开。</p>
+</section>
+
+<!-- 13 Where the shops are -->
+<section class="slide" id="s13">
+    <a class="folio" href="#s3" data-go="3"><span>门店</span>13</a>
+    <h2 style="left: 106px; top: 76px">现在一共<br>十四家店</h2>
+    <p class="text" style="left: 112px; bottom: 82px">最早那家还在城西，<br>只是从四张桌子<br>换成了 22 张。</p>
+    <div class="shops">
+        <div><h3>成都</h3><p>2017 年起，都是直营</p><div class="num">8<small>家</small></div></div>
+        <div><h3>重庆</h3><p>2021 年，南岸和江北</p><div class="num">2<small>家</small></div></div>
+        <div><h3>绵阳</h3><p>2022 年，第一家加盟店</p><div class="num">1<small>家</small></div></div>
+        <div><h3>西安</h3><p>2023 年，微辣卖得最多</p><div class="num">2<small>家</small></div></div>
+        <div><h3>武汉</h3><p>2025 年，最近开的一家</p><div class="num">1<small>家</small></div></div>
+    </div>
+</section>
+
+<!-- 14 Nine numbers -->
+<section class="slide red" id="s14">
+    <h2 style="left: 106px; top: 76px">一家店<br>怎么算账</h2>
+    <p class="text" style="left: 112px; bottom: 82px; font-size: 28px">按每桌 2.8 人推算。<br>示例数据，<br>不构成收益承诺。</p>
+    <div class="grid nine" style="left: 708px; top: 90px; width: 1100px; height: 900px">
+        <div><p>面积，含后厨</p><div class="num">260<small>平米</small></div></div>
+        <div><p>方桌</p><div class="num">22<small>桌</small></div></div>
+        <div><p>员工</p><div class="num">16<small>人</small></div></div>
+        <div><p>人均消费</p><div class="num">76<small>元</small></div></div>
+        <div class="hot"><p>日翻台</p><div class="num">3<small>轮</small></div></div>
+        <div><p>毛利</p><div class="num">61<small>%</small></div></div>
+        <div><p>开店投入</p><div class="num">128<small>万元</small></div></div>
+        <div><p>回本</p><div class="num">20<small>个月</small></div></div>
+        <div><p>签约到开业</p><div class="num">75<small>天</small></div></div>
+    </div>
+</section>
+
+<!-- 15 What we do for a shop -->
+<section class="slide" id="s15">
+    <img class="full" src="photos/pouch.jpg" alt="红色底料袋，旁边三根干辣椒" style="object-position: 0 55%">
+    <div class="at brush" style="left: 730px; top: 330px; width: 300px; font-size: 250px; color: var(--paper); transform: rotate(-1.5deg)">滚</div>
+    <a class="folio" href="#s3" data-go="3"><span>总部支持</span>15</a>
+    <h2 style="left: 1264px; top: 170px; font-size: 92px">底料每周由<br>总部送到店里</h2>
+    <p class="text" style="left: 1270px; top: 470px; font-size: 30px">开袋就能下锅，后厨不用请炒料师傅。<br>开业前，总部派人到店带班七天。</p>
+    <p class="text" style="left: 1270px; top: 600px; font-size: 30px">同款底料也做零售装：一袋 500 克，<br>加 2.5 升水，够四个人吃一顿。</p>
+</section>
+
+<!-- 16 Join -->
+<section class="slide oil" id="s16">
+    <a class="folio" href="#s3" data-go="3"><span>加盟流程</span>16</a>
+    <div class="grid" style="left: 112px; top: 90px; width: 900px; height: 900px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="at brush giant" style="left: 112px; top: 90px; width: 900px; font-size: 860px; line-height: 900px">约</div>
+    <h2 style="left: 1122px; top: 150px; font-size: 100px">加盟先到店里<br>吃一次火锅</h2>
+    <div class="steps">
+        <div><b>一</b>到成都的店里试吃，看后厨。</div>
+        <div><b>二</b>提交铺面资料：城市、面积、租金。</div>
+        <div><b>三</b>签合同，店长和厨师到总部培训。</div>
+        <div><b>四</b>装修、试营业，签约后约 75 天开业。</div>
+    </div>
+    <p class="text" style="left: 1128px; bottom: 82px; font-size: 28px; line-height: 1.6">hello@jiugun.example<br>示例内容，九滚是虚构品牌。</p>
+</section>
+
+</main>
+</div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, navigation links. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

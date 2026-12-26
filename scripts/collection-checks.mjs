@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { hasAiLabel } from './ai-label.mjs';
 
 // The one place that lists the licenses a contributed template may use.
 // Each entry: SPDX id -> regexes that all must match the LICENSE file text (loose check).
@@ -15,9 +16,15 @@ export const ALLOWED_LICENSES = {
   'CC0-1.0': [/CC0|Public Domain Dedication/i],
 };
 
+// Licenses a declared photo may carry. "MIT" means made for this template (by its author).
+export const PHOTO_LICENSES = ['CC0-1.0', 'Public Domain', 'MIT'];
+export const PHOTO_EXT = /\.(?:jpe?g|png|webp)$/i;
+
 export const LIMITS = {
   htmlBytes: 1.5 * 1024 * 1024,        // template.html
   rasterDataUriBytes: 200 * 1024,      // all raster data: URIs together (abstract shapes only)
+  photoBytes: 450 * 1024,              // each declared photo
+  photosTotalBytes: 3 * 1024 * 1024,   // all declared photos together
   screenshotBytes: 1.5 * 1024 * 1024,  // each screenshot
   screenshotCount: 3,
   screenshotSize: { width: 1920, height: 1080 },
@@ -30,6 +37,73 @@ const kb = (n) => `${Math.round(n / 1024)} KB`;
 
 // A heading line (any level) matching `re`.
 const hasHeading = (md, re) => md.split(/\r?\n/).some((l) => /^#{1,6}\s/.test(l) && re.test(l));
+
+// Raster files the html points at (src, srcset, url()), as paths relative to the template folder.
+function rasterRefs(bare) {
+  const refs = new Set();
+  const add = (raw) => {
+    let v = raw.trim();
+    if (!v || /^(?:data:|#)/i.test(v)) return;
+    if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(v)) { if (new RegExp(`\\.(?:${RASTER_EXT})(?:[?#]|$)`, 'i').test(v)) refs.add(v); return; }
+    v = v.replace(/[?#].*$/, '');
+    try { v = decodeURI(v); } catch { /* keep as written */ }
+    v = path.posix.normalize(v.replace(/\\/g, '/'));
+    if (new RegExp(`\\.(?:${RASTER_EXT})$`, 'i').test(v)) refs.add(v);
+  };
+  for (const m of bare.matchAll(/url\(\s*(["']?)([^"')]*)\1\s*\)/gi)) add(m[2]);
+  for (const m of bare.matchAll(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) add(m[1] ?? m[2] ?? m[3]);
+  for (const m of bare.matchAll(/\bsrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) for (const part of (m[1] ?? m[2]).split(',')) add(part.trim().split(/\s+/)[0] ?? '');
+  return refs;
+}
+
+// Templates that declare "photos" in template.json: real photographs are allowed, but only as
+// separate files under photos/, each declared with its credit and an open license.
+function checkPhotos(ctx, photos, bare, at) {
+  const { rel } = ctx;
+  const out = [];
+  const meta = rel(ctx.metaPath);
+  const dir = path.dirname(ctx.htmlPath);
+  const declared = new Map();
+  let total = 0;
+  photos.forEach((p, i) => {
+    const who = `${meta}: photos[${i}]${p.file ? ` (${p.file})` : ''}`;
+    if (!PHOTO_EXT.test(p.file) || !/^photos\/[^/]+$/.test(p.file)) out.push(`${at} ${who} must be a .jpg, .jpeg, .png or .webp file directly in photos/. Fix: move or convert it.`);
+    if (declared.has(p.file)) { out.push(`${at} ${who} is declared twice. Fix: remove the duplicate entry.`); return; }
+    declared.set(p.file, p);
+    if (!PHOTO_LICENSES.includes(p.license)) out.push(`${at} ${who}: license "${p.license}" is not allowed for photos. Fix: use a photo that is ${PHOTO_LICENSES.join(', ')} (no CC-BY, no stock-site licenses), or leave it out.`);
+    if (p.license !== 'MIT' && !/^https?:\/\//.test(p.source ?? '')) out.push(`${at} ${who}: "source" (URL of the page the photo came from) is required unless license is "MIT" (made for this template). Fix: add "source": "https://…".`);
+    if (/\b(?:unknown|anonymous|n\/a|various)\b/i.test(p.author ?? '')) out.push(`${at} ${who}: author "${p.author}" does not name a photographer, so the license cannot be verified. Fix: name the photographer, or use another photo.`);
+    if (p.license !== 'MIT' && !p.note?.trim()) out.push(`${at} ${who}: "note" must say how the license was verified (see the photo rule in CONTRIBUTING.md). Fix: add e.g. "note": "CC0: released by the photographer on Wikimedia Commons."`);
+    if (p.ai === true && !p.note?.trim()) out.push(`${at} ${who}: "ai": true requires "note" naming the AI model or tool that made the picture and confirming its terms allow redistribution. Fix: add e.g. "note": "AI-generated with <tool/model>; its terms allow redistribution."`);
+    if (p.ai !== true && /\bAI[- ]generated\b/i.test(p.note ?? '')) out.push(`${at} ${who}: "note" says the picture is AI-generated but "ai" is not true. Fix: set "ai": true so the site and the pack disclose it.`);
+    const abs = path.join(dir, ...p.file.split('/'));
+    if (!fs.existsSync(abs)) { out.push(`${at} ${who} does not exist (${rel(abs)}). Fix: add the file or remove the entry.`); return; }
+    if (p.ai === true && !hasAiLabel(fs.readFileSync(abs))) out.push(`${at} ${who} is AI-generated but the file's metadata does not say so (image tools drop it when they resize). Fix: run "node scripts/ai-label.mjs ${path.basename(dir)}".`);
+    const bytes = fs.statSync(abs).size;
+    total += bytes;
+    if (bytes > LIMITS.photoBytes) out.push(`${at} ${rel(abs)} is ${kb(bytes)}; the limit is ${kb(LIMITS.photoBytes)} per photo. Fix: downscale it (about 1600 px wide is plenty) or lower the JPEG quality.`);
+  });
+  if (total > LIMITS.photosTotalBytes) out.push(`${at} the photos total ${kb(total)}; the limit is ${kb(LIMITS.photosTotalBytes)} together. Fix: use fewer or smaller photos.`);
+
+  const refs = rasterRefs(bare);
+  for (const r of refs) {
+    if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(r)) out.push(`${at} ${rel(ctx.htmlPath)} references a remote raster image (${r}). Fix: photos are shipped as files under photos/ and declared in template.json; never hotlink.`);
+    else if (!declared.has(r)) out.push(`${at} ${rel(ctx.htmlPath)} references raster image ${r}, which is not declared in "photos" of ${meta}. Fix: declare it (file, title, author, license, source) or remove the reference.`);
+  }
+  for (const f of declared.keys()) {
+    if (!refs.has(f)) out.push(`${at} photo ${f} is declared in ${meta} but template.html does not use it. Fix: use it (<img src="${f}"> or url(${f})) or remove the file and its entry.`);
+  }
+  for (const a of ctx.assets) {
+    if (new RegExp(`\\.(?:${RASTER_EXT})$`, 'i').test(a) && !declared.has(a)) out.push(`${at} asset ${a} is a raster image that is not declared in "photos" of ${meta}. Fix: declare it (only photos/*.jpg|png|webp are allowed) or remove it.`);
+  }
+  for (const m of bare.matchAll(/<img\b[^>]*>/gi)) {
+    if (!/\balt\s*=/i.test(m[0])) out.push(`${at} ${rel(ctx.htmlPath)} has an <img> without an alt attribute (${m[0].slice(0, 60)}…). Fix: add alt="…" describing the photo (alt="" if purely decorative).`);
+  }
+  let rasterData = 0;
+  for (const m of bare.matchAll(/data:image\/(?:png|jpe?g|gif|webp|avif|bmp)[^"')\s]*/gi)) rasterData += m[0].length;
+  if (rasterData > LIMITS.rasterDataUriBytes) out.push(`${at} ${rel(ctx.htmlPath)} embeds ${kb(rasterData)} of raster data: URIs; the limit is ${kb(LIMITS.rasterDataUriBytes)} in total. Fix: ship photos as files under photos/ instead.`);
+  return out;
+}
 
 // Private (internal) sources: ctx.private. The quality rules stay (design.md sections, html size, screenshots,
 // no TODO); the open-source rules are relaxed: license list, author URL, LICENSE text and the
@@ -76,7 +150,9 @@ export function checkCollectionTemplate(ctx) {
   const htmlBytes = Buffer.byteLength(ctx.html);
   if (htmlBytes > LIMITS.htmlBytes) out.push(`${at} ${rel(ctx.htmlPath)} is ${kb(htmlBytes)}; the limit is ${kb(LIMITS.htmlBytes)}. Fix: remove embedded data or repeated markup.`);
   const bare = ctx.html.replace(/<!--[\s\S]*?-->/g, '');
-  if (!ctx.private) {
+  const photos = Array.isArray(t.photos) ? t.photos : [];
+  if (!ctx.private && photos.length) out.push(...checkPhotos(ctx, photos, bare, at));
+  else if (!ctx.private) {
   if (/<img\b/i.test(bare)) out.push(`${at} ${rel(ctx.htmlPath)} uses <img>. Fix: collection templates use abstract shapes only (CSS, inline SVG); no photos or raster images.`);
   const rasterRef = new RegExp(`(?:url\\(\\s*|\\bsrc\\s*=\\s*|\\bsrcset\\s*=\\s*)["']?(?!data:)[^"')\\s>]*\\.(?:${RASTER_EXT})\\b`, 'i');
   if (rasterRef.test(bare)) out.push(`${at} ${rel(ctx.htmlPath)} references a raster image file. Fix: draw it with CSS or inline SVG instead.`);

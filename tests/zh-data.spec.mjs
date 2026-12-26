@@ -143,7 +143,7 @@ test('zh detail pages (all templates): no run of 3+ English words outside lang="
   const jobs = ALL_SLUGS.map((slug) => ({ slug, html: fs.readFileSync(path.join(SITE, 'zh', 't', slug, 'index.html'), 'utf8') }));
   const texts = await page.evaluate((list) => list.map(({ slug, html }) => {
     const d = new DOMParser().parseFromString(html, 'text/html');
-    d.querySelectorAll('script,style,pre,code,.specimen,[lang="en"],a[hreflang="en"]').forEach((e) => e.remove());
+    d.querySelectorAll('script,style,pre,code,.specimen,.photo-credits li,[lang="en"],a[hreflang="en"]').forEach((e) => e.remove());
     return { slug, parts: [...d.querySelectorAll('main p, main li, main dd, main dt, main h1, main h2, main h3, main summary, main button, main a, footer p, header a, header span')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean) };
   }), jobs);
   const extra = zhNameTokens();

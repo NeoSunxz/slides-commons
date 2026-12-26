@@ -50,7 +50,7 @@ import { checkCollectionTemplate } from './collection-checks.mjs';
 import { overlayPreviewHtml, metaFileOf, screenshotsDirOf, inlineLocalAssets as inlineLocal } from './overlay.mjs';
 import { loadZh, checkZh, resolveZh, zhTerm } from './i18n.mjs';
 import { zhText } from '../src/zh-text.mjs';
-import { promptEn, promptZh, packReadme } from '../src/prompt.mjs';
+import { promptEn, promptZh, packReadme, photoCreditsMd } from '../src/prompt.mjs';
 import { indexPage, galleryPage, detailPage, creditsPage, setSources, setAutoDownload, pagePath, LANGS, SITE_NAME } from '../src/pages.mjs';
 import { convertPage, skillsPage } from '../src/kit-pages.mjs';
 import { buildKits } from './kits.mjs';
@@ -631,12 +631,13 @@ function loadTemplates(sources, schema, problems = null) {
 
 // Small (<= 640 px wide) copy of a screenshot for gallery cards and the detail page.
 // Cached by content hash under node_modules/.cache so only the first build pays for it.
+// Raise the number at the end of the key when png-thumb.mjs changes its output.
 const THUMB_WIDTH = 640;
 const THUMB_CACHE = path.join(ROOT, 'node_modules', '.cache', 'slides-commons', 'thumbs');
 function smallScreenshot(s) {
   if (!/\.png$/i.test(s.file)) return null;
   const buf = fs.readFileSync(s.path);
-  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}.png`;
+  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}-2.png`;
   const cached = path.join(THUMB_CACHE, key);
   let data = null;
   try { data = fs.readFileSync(cached); } catch { /* not cached yet */ }
@@ -830,6 +831,9 @@ ${zhText`仅限内部使用，请勿外传（不得在${whoZh}之外传播）。
 ${third.length ? `\n本素材包中的第三方文件遵循各自的许可证（viewport-base.css 见 LICENSE-skill；fonts/ 下的字体许可证在字体文件旁）。\n` : ''}`;
 }
 
+// Declared photos only count for public collection templates; private sources stay as they are.
+const photosOf = (t) => (t.src.collection && !t.src.private && Array.isArray(t.photos) ? t.photos : []);
+
 function buildContext(t) {
   const { src } = t;
   const L = src.layout;
@@ -971,7 +975,9 @@ function buildContext(t) {
     // Detected from the template itself, never from slugs:
     systemFontsOnly: fontLinks(fontText).length === 0 && !/@font-face/i.test(fontText),
     cdnScripts: [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["'](https?:\/\/[^"']+)["']/gi)].map((m) => m[1]),
-    assets,
+    // Declared photos (collection templates) are described by one prompt row, not one line per file.
+    photos: photosOf(t),
+    assets: photosOf(t).length ? assets.filter((a) => !photosOf(t).some((p) => p.file === a)) : assets,
     hasViewportBase: Boolean(viewportBasePath),
     licenses,
     // Overlay templates: the author's own docs replace design.md in the prompt (paths as in the pack).
@@ -1499,7 +1505,7 @@ function main() {
     const en = promptEn(ctx);
     const zh = promptZh(ctx);
     const credits = [{
-      what: `Template "${t.name}" (${[t.overlay?.keepPaths ? t.overlay.html : 'template.html', ...info.assets, ...(t.overlay ? t.overlay.docs.map((d) => d.path) : [])].map((f) => '`' + f + '`').join(', ')}${info.designFrom === 'template' ? ', `design.md`' : ''})`,
+      what: `Template "${t.name}" (${[t.overlay?.keepPaths ? t.overlay.html : 'template.html', ...ctx.assets, ...(ctx.photos.length ? ['photos/'] : []), ...(t.overlay ? t.overlay.docs.map((d) => d.path) : [])].map((f) => '`' + f + '`').join(', ')}${info.designFrom === 'template' ? ', `design.md`' : ''})`,
       author: t.authors.map((a) => a.name).join(', '),
       project: t.src.repo ? repoName(t.src.repo) : t.src.name,
       license: t.license,
@@ -1593,6 +1599,7 @@ function main() {
       { name: z },
       { name: z + (t.overlay?.keepPaths ? t.overlay.html : t.src.layout.htmlFile), data: fs.readFileSync(info.htmlPath) },
       ...info.assets.map((a) => ({ name: z + a, data: fs.readFileSync(path.join(t.dir, ...a.split('/'))) })),
+      ...(info.ctx.photos.length ? [{ name: z + 'PHOTO-CREDITS.md', data: Buffer.from(photoCreditsMd(info.ctx), 'utf8') }] : []),
       ...(info.designPath ? [{ name: z + 'design.md', data: fs.readFileSync(info.designPath) }] : []),
       ...(t.overlay ? t.overlay.docs.map((d) => ({ name: z + d.path, data: fs.readFileSync(path.join(t.dir, ...d.path.split('/'))) })) : []),
       ...(info.viewportBasePath ? [{ name: z + 'viewport-base.css', data: fs.readFileSync(info.viewportBasePath) }] : []),
@@ -1632,6 +1639,7 @@ function main() {
 
     const data = {
       ...t,
+      photos: ctx.photos,
       moodGroups: moodGroupsOf(t).ids,
       specimen: spec ? { css: `assets/specimen/${t.slug}.css`, roles: spec.roles } : null,
       htmlFile: t.src.layout.htmlFile,

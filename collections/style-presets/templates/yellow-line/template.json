@@ -1,0 +1,168 @@
+{
+  "slug": "yellow-line",
+  "name": "Yellow Line",
+  "tagline": "A factory introduction led by the yellow line on the workshop floor: it runs through every slide, dips into the paint tank, draws the visitor route and joins the real line in the last picture.",
+  "mood": [
+    "confident",
+    "graphic",
+    "workshop",
+    "clear"
+  ],
+  "occasion": [
+    "company introduction",
+    "factory tour",
+    "plant opening",
+    "supplier or customer visit",
+    "recruiting",
+    "sustainability goals"
+  ],
+  "tone": [
+    "factual",
+    "clear",
+    "direct"
+  ],
+  "formality": "medium",
+  "density": "medium",
+  "palette": {
+    "concrete": "#E9EAE8",
+    "ink": "#16191B",
+    "yellow": "#FFC400",
+    "steel": "#A5ABAB",
+    "steel-light": "#C9CCCA",
+    "slate": "#7D8587",
+    "description": "concrete grey and near-black pages with one safety yellow for the line and the part that matters; greys for the rest of a chart"
+  },
+  "typography": {
+    "display": "IBM Plex Sans Condensed",
+    "body": "IBM Plex Sans",
+    "cjk": "Noto Sans SC 400/700",
+    "style": "condensed semibold headlines at 88 to 184px and large figures with small units; plain IBM Plex Sans for text"
+  },
+  "scheme": "mixed",
+  "best_for": "Manufacturers, logistics, energy and other companies that show how something is made: company introductions, plant tours, customer visits and recruiting. Ready-made slides for key figures, two sites, a four-step process, one step in detail, make and buy, quality as countable squares, a visitor route and goals.",
+  "avoid_for": "Businesses without a process or a place to show, luxury and fashion brands, and long tables. The demo pictures are AI-generated and must be replaced with photographs of your own sites; design.md describes layouts without pictures.",
+  "slide_count": 16,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)",
+  "photos": [
+    {
+      "file": "photos/cover.jpg",
+      "title": "Factory wall in low sun",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/hand.jpg",
+      "title": "Hand holding a door striker",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/sky.jpg",
+      "title": "Factory roofs in morning fog",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/plant1.jpg",
+      "title": "Car plant from the air",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/plant2.jpg",
+      "title": "Car plant at dusk",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/stamping.jpg",
+      "title": "Worker checking a pressed panel",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/welding.jpg",
+      "title": "Robots welding a car body",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/painting.jpg",
+      "title": "Car body in the paint booth",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/assembly.jpg",
+      "title": "Workers fitting a door",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/coil.jpg",
+      "title": "Steel coils in store",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/motor.jpg",
+      "title": "Bolting an electric motor",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/press.jpg",
+      "title": "Open die in a press",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/battery.jpg",
+      "title": "Battery pack assembly",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/quality.jpg",
+      "title": "Paint inspection in a light tunnel",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/visitors.jpg",
+      "title": "Visitors following a yellow line",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    }
+  ]
+}

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<!--
+  Toy Launch: a slides-commons template.
+  Original design by slides-commons contributors (MIT). Not affiliated with any toy company.
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+  Pictures are separate files in photos/ (own 3D renders, credits in template.json).
+  Demo content: "Plonkit", an invented maker of building bricks. All figures and prices are invented.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toy Launch: Plonkit Spring 2027 (demo deck)</title>
+
+<!-- Font: Outfit 500 (small text), 700 (facts and lists), 800 (headlines and figures) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   TOKENS
+   One flat colour per product, each with its own dark text colour.
+   Red and yellow belong to the brand, not to a product.
+   =========================================== */
+:root {
+    --yellow: #ffc52d;      /* brand: cover, shelf, closing, margin column */
+    --red: #d2232c;         /* brand: quality and launch pages, white text */
+    --cream: #faf3e8;       /* neutral pages */
+    --white: #ffffff;       /* tables */
+    --ink: #1c1b2e;         /* text on yellow, cream and white */
+    --mute: #5f5d6e;        /* table heads and notes on white */
+    --rule: #e4dfd6;        /* table lines on white */
+
+    --pink: #ffa0c2;        /* T-Rex */
+    --plum: #4a0f2c;        /* text on pink */
+    --orange: #ff963d;      /* Truck */
+    --brown: #431f00;       /* text on orange */
+    --purple: #7455d2;      /* Rocket, white text */
+    --mint: #83dfc1;        /* House */
+    --forest: #083b2e;      /* text on mint */
+
+    --stage-bg: #1c1b2e;
+    --slide-bg: var(--cream);
+    --sans: 'Outfit', 'Avenir Next', 'Century Gothic', 'Segoe UI', Arial, sans-serif;
+}
+
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES AND TYPE
+   =========================================== */
+.slide { font: 500 30px/1.35 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.slide a:focus-visible { outline: 6px solid var(--ink); outline-offset: -14px; }
+*, *::before, *::after { box-sizing: border-box; }
+.at { position: absolute; }
+h1, h2, h3, p, table, dl, dd, dt { margin: 0; }
+
+h1, h2 { position: absolute; font-weight: 800; letter-spacing: -0.045em; word-spacing: 0.05em; line-height: 0.9; }
+.name { font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.wordmark { font-size: 64px; font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+.lead { font-size: 42px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.note { font-size: 24px; font-weight: 500; line-height: 1.4; }
+
+/* Picture: always the whole slide or a whole block, never a cut-out */
+.bg { position: absolute; display: block; max-width: none; max-height: none; left: 0; top: 0; width: 1920px; height: 1080px; }
+.crop { position: absolute; overflow: hidden; }
+.crop img { position: absolute; display: block; max-width: none; max-height: none; }
+
+/* Box-front facts: a huge figure with one or two small words under it */
+.facts { position: absolute; display: flex; gap: 60px; white-space: nowrap; }
+.facts.stack { flex-direction: column; gap: 40px; }
+.facts div { display: flex; flex-direction: column-reverse; }
+.facts dd { font-weight: 800; font-size: 112px; line-height: 0.92; letter-spacing: -0.045em; margin-left: -4px; }
+.facts dt { font-weight: 700; font-size: 28px; line-height: 1.2; margin-top: 8px; }
+
+/* Text colours per product page */
+.rex { color: var(--plum); --slide-bg: var(--pink); }
+.truck { color: var(--brown); --slide-bg: var(--orange); }
+.rocket { color: #fff; --slide-bg: var(--purple); }
+.house { color: var(--forest); --slide-bg: var(--mint); }
+.brand-red { color: #fff; --slide-bg: var(--red); }
+.brand-yellow { --slide-bg: var(--yellow); }
+.plain { --slide-bg: var(--white); }
+
+/* ===========================================
+   MOTION: headline and figures drop in like bricks; the resting CSS is the final state
+   =========================================== */
+@keyframes drop { from { transform: translateY(-36px); opacity: 0; } 70% { transform: translateY(5px); opacity: 1; } }
+.slide.visible h1, .slide.visible h2 { animation: drop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }
+.slide.visible .facts div { animation: drop 0.36s cubic-bezier(0.3, 0.7, 0.4, 1) 0.14s backwards; }
+.slide.visible .facts div:nth-child(2) { animation-delay: 0.22s; }
+.slide.visible .facts div:nth-child(3) { animation-delay: 0.3s; }
+.slide.visible .facts div:nth-child(4) { animation-delay: 0.38s; }
+@media (prefers-reduced-motion: reduce) { .slide.visible h1, .slide.visible h2, .slide.visible .facts div { animation: none; } }
+@media print { .slide h1, .slide h2, .slide .facts div { animation: none !important; } }
+
+/* ===========================================
+   SLIDES
+   =========================================== */
+/* 2 Contents: courses of flat blocks, seams offset like a brick wall */
+.wall { position: absolute; left: 0; top: 0; width: 1920px; }
+.course { display: flex; }
+.wall a, .wall .head { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 36px 34px 40px; }
+.wall .name { font-size: 72px; }
+.wall small { font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+.wall a:hover .name { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 8px; }
+
+/* 3 The range: four posters side by side */
+.poster { position: absolute; top: 0; width: 480px; height: 1080px; overflow: hidden; }
+.poster img { position: absolute; left: 0; top: 0; width: 480px; height: 1080px; max-width: none; max-height: none; }
+.poster h2 { left: 40px; top: 60px; font-size: 92px; line-height: 1; }
+.poster .price { position: absolute; left: 40px; bottom: 100px; font-size: 76px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.poster .what { position: absolute; left: 42px; bottom: 54px; font-size: 28px; font-weight: 700; line-height: 1.2; }
+
+/* 10 Quality: figure on the left, plain words on the right */
+.proof { position: absolute; border-collapse: collapse; }
+.proof th, .proof td { height: 150px; padding: 0; text-align: left; vertical-align: middle; border-top: 3px solid var(--ink); }
+.proof th { width: 330px; font-size: 76px; font-weight: 800; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; }
+.proof td { font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+
+/* 12 Launch dates on red */
+.dates { position: absolute; border-collapse: collapse; }
+.dates th, .dates td { height: 70px; padding: 0; text-align: left; vertical-align: middle; font-size: 34px; font-weight: 700; letter-spacing: -0.015em; border-top: 3px solid rgba(255,255,255,0.9); }
+.dates th { width: 200px; font-weight: 800; white-space: nowrap; }
+
+/* 13 Buyer's table */
+.prices { position: absolute; left: 96px; top: 226px; width: 1728px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.prices th, .prices td { text-align: right; padding: 0; border-bottom: 2px solid var(--rule); }
+.prices thead th { height: 72px; font-size: 26px; font-weight: 700; color: var(--mute); }
+.prices tbody th, .prices tbody td { height: 158px; font-size: 44px; font-weight: 700; letter-spacing: -0.025em; }
+.prices .pic { width: 156px; text-align: left; }
+.thumb { left: 96px; width: 126px; height: 126px; }
+.prices .retail { padding-right: 56px; }
+.prices .set { text-align: left; line-height: 1.1; }
+.prices tbody .set { font-weight: 800; }
+.prices small { display: block; font-size: 26px; font-weight: 500; letter-spacing: 0; color: var(--mute); margin-top: 6px; }
+.prices .margin { width: 236px; padding-right: 40px; background: var(--yellow); color: var(--ink); border-bottom-color: var(--ink); }
+.prices tbody .margin { font-size: 64px; font-weight: 800; letter-spacing: -0.045em; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover -->
+<section class="slide brand-yellow active visible" id="s1">
+    <img class="bg" src="photos/family.jpg" alt="Four brick models on yellow: a truck, a house, a green T-Rex and a rocket">
+    <div class="at wordmark" style="left: 94px; top: 74px">Plonkit</div>
+    <h1 style="left: 84px; top: 172px; font-size: 210px">Spring 2027</h1>
+    <p class="at lead" style="left: 98px; top: 408px">Four new building sets from €17.99<br>and retail margins of 45 to 46%</p>
+</section>
+
+<!-- 2 Contents -->
+<section class="slide" id="s2">
+    <nav class="wall" aria-label="Contents">
+        <div class="course" style="height: 420px">
+            <div class="head" style="width: 1200px; padding-left: 96px; background: var(--cream)"><h2 style="position: static; font-size: 220px">Contents</h2></div>
+            <a href="#s3" data-go="3" style="width: 720px; background: var(--yellow)"><small>All four sets</small><span class="name">The range</span></a>
+        </div>
+        <div class="course" style="height: 330px">
+            <a class="rex" href="#s4" data-go="4" style="width: 480px; padding-left: 96px; background: var(--pink)"><small>2704</small><span class="name">T-Rex</span></a>
+            <a class="truck" href="#s6" data-go="6" style="width: 480px; background: var(--orange)"><small>2705</small><span class="name">Truck</span></a>
+            <a class="rocket" href="#s7" data-go="7" style="width: 480px; background: var(--purple)"><small>2706</small><span class="name">Rocket</span></a>
+            <a class="house" href="#s8" data-go="8" style="width: 480px; background: var(--mint)"><small>2707</small><span class="name">House</span></a>
+        </div>
+        <div class="course" style="height: 330px">
+            <a href="#s10" data-go="10" style="width: 640px; padding-left: 96px; background: var(--red); color: #fff"><small>Bricks and testing</small><span class="name">Quality</span></a>
+            <a href="#s11" data-go="11" style="width: 640px; background: var(--white)"><small>Display and launch dates</small><span class="name">In store</span></a>
+            <a href="#s13" data-go="13" style="width: 640px; background: var(--ink); color: #fff"><small>Wholesale and margin</small><span class="name">Prices</span></a>
+        </div>
+    </nav>
+</section>
+
+<!-- 3 The range -->
+<section class="slide" id="s3" aria-label="The range: four sets">
+    <a class="poster rex" href="#s4" data-go="4" style="left: 0"><img src="photos/solo-rex.jpg" alt="Green T-Rex built from bricks, on pink"><h2>T-Rex</h2><span class="price">€24.99</span><span class="what">68 pieces, 6+</span></a>
+    <a class="poster truck" href="#s6" data-go="6" style="left: 480px"><img src="photos/solo-truck.jpg" alt="Red and blue truck loaded with loose bricks, on orange"><h2>Truck</h2><span class="price">€17.99</span><span class="what">51 pieces, 4+</span></a>
+    <a class="poster rocket" href="#s7" data-go="7" style="left: 960px"><img src="photos/solo-rocket.jpg" alt="White rocket with red fins, on purple"><h2>Rocket</h2><span class="price">€24.99</span><span class="what">53 pieces, 6+</span></a>
+    <a class="poster house" href="#s8" data-go="8" style="left: 1440px"><img src="photos/solo-house.jpg" alt="Small house with a red roof on a green plate, on mint"><h2>House</h2><span class="price">€29.99</span><span class="what">75 pieces, 6+</span></a>
+</section>
+
+<!-- 4 T-Rex: the box -->
+<section class="slide" id="s4">
+    <img class="bg" src="photos/box.jpg" alt="Pink Plonkit box, T-Rex, mostly friendly, with the finished model standing in front of it">
+    <h2 style="right: 72px; top: 84px; font-size: 120px">A 27 cm T-Rex</h2>
+    <dl class="facts" style="left: 278px; top: 838px">
+        <div><dt>years</dt><dd>6+</dd></div>
+        <div><dt>pieces</dt><dd>68</dd></div>
+        <div><dt>retail price</dt><dd>€24.99</dd></div>
+    </dl>
+</section>
+
+<!-- 5 T-Rex: the pieces -->
+<section class="slide rex" id="s5">
+    <img class="bg" src="photos/explode.jpg" alt="The T-Rex with all its bricks floating slightly apart">
+    <h2 style="left: 86px; top: 92px; font-size: 184px">Built from<br>68 pieces</h2>
+    <dl class="facts" style="left: 98px; top: 838px">
+        <div><dt>spikes</dt><dd>4</dd></div>
+        <div><dt>eyes</dt><dd>2</dd></div>
+        <div><dt>stickers</dt><dd>0</dd></div>
+    </dl>
+</section>
+
+<!-- 6 Truck: one line across the top, facts in a row -->
+<section class="slide truck" id="s6">
+    <img class="bg" src="photos/wide-truck.jpg" alt="Truck with a red cab and a blue flatbed carrying a pile of coloured bricks" style="left: -200px; top: 0; width: 2227px; height: 1253px">
+    <h2 style="left: 84px; top: 60px; font-size: 220px; white-space: nowrap">Truck starter set</h2>
+    <dl class="facts" style="left: 98px; top: 838px">
+        <div><dt>years</dt><dd>4+</dd></div>
+        <div><dt>pieces</dt><dd>51</dd></div>
+        <div><dt>retail price</dt><dd>€17.99</dd></div>
+    </dl>
+</section>
+
+<!-- 7 Rocket: three-line headline on the left, facts stacked on the right -->
+<section class="slide rocket" id="s7">
+    <img class="bg" src="photos/wide-rocket.jpg" alt="Tall white rocket with red fins and a yellow tip on a grey plate" style="left: -80px; top: 0; width: 2000px; height: 1125px">
+    <div class="at" style="left: 1400px; top: 0; width: 520px; height: 1080px; background: radial-gradient(ellipse 470px 620px at 460px 560px, rgba(56,30,140,0.32) 0%, rgba(56,30,140,0.27) 45%, rgba(56,30,140,0.16) 72%, rgba(56,30,140,0) 100%)"></div>
+    <h2 style="left: 84px; top: 210px; font-size: 236px; line-height: 0.88">Rocket,<br>in stores<br>1 March</h2>
+    <dl class="facts stack" style="left: 1590px; top: 330px">
+        <div><dt>years</dt><dd>6+</dd></div>
+        <div><dt>pieces</dt><dd>53</dd></div>
+        <div><dt>retail price</dt><dd style="font-size: 88px">€24.99</dd></div>
+    </dl>
+</section>
+
+<!-- 8 House: close crop, one giant figure -->
+<section class="slide house" id="s8">
+    <img class="bg" src="photos/wide-house.jpg" alt="House with a red tiled roof, a blue door and four flowers on a green plate" style="left: -190px; top: -140px; width: 2400px; height: 1350px">
+    <h2 style="left: 88px; top: 92px; font-size: 150px">House, our<br>largest set</h2>
+    <dl class="facts" style="left: 98px; top: 600px">
+        <div><dt style="font-size: 40px; letter-spacing: -0.02em; margin-top: 20px">pieces, age 6+, €29.99</dt><dd style="font-size: 420px; line-height: 0.8; margin-left: -16px">75</dd></div>
+    </dl>
+</section>
+
+<!-- 9 In the box -->
+<section class="slide" id="s9">
+    <img class="bg" src="photos/knoll.jpg" alt="Every part of the truck laid out in rows on a cream table: plates, bricks, windows and four wheels">
+    <h2 style="left: 1282px; top: 880px; font-size: 92px; white-space: nowrap">What’s in the<br>Truck box</h2>
+</section>
+
+<!-- 10 Quality and safety -->
+<section class="slide brand-red" id="s10">
+    <div class="crop" style="left: 0; top: 0; width: 960px; height: 1080px"><img src="photos/macro.jpg" alt="Close-up of glossy red, white and yellow bricks" style="left: 0; top: 0; width: 1920px; height: 1080px"></div>
+    <div class="at" style="left: 960px; top: 0; width: 960px; height: 1080px; background: var(--white)"></div>
+    <h2 style="left: 86px; top: 92px; font-size: 166px">Quality<br>and safety</h2>
+    <table class="proof" style="left: 1040px; top: 96px; width: 784px; color: var(--ink)">
+        <tbody>
+            <tr><th scope="row">0.01 mm</th><td>tolerance on every mould</td></tr>
+            <tr><th scope="row">10,000</th><td>clicks before a brick loosens</td></tr>
+            <tr><th scope="row">16 mm</th><td>brick width, easy for small hands to grip</td></tr>
+            <tr><th scope="row">4+</th><td>age for Truck, 6+ for the others</td></tr>
+            <tr><th scope="row">247</th><td>pieces in the four sets, all compatible with each other</td></tr>
+        </tbody>
+    </table>
+    <p class="at note" style="left: 1040px; top: 930px; width: 780px; color: var(--ink); font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em">Tested to the toy safety rules of each market.<br>We send the test reports with your first order.</p>
+</section>
+
+<!-- 11 On the shelf -->
+<section class="slide brand-yellow" id="s11">
+    <img class="bg" src="photos/shelf.jpg" alt="White shelf unit with eight Plonkit boxes in two rows, all four sets facing out">
+    <h2 style="left: 86px; top: 950px; font-size: 100px; white-space: nowrap">Eight boxes fit on two shelves</h2>
+    <p class="at lead" style="right: 98px; top: 948px; text-align: right; font-size: 38px">Shelf width 1.2 m<br>Box width 28 cm</p>
+</section>
+
+<!-- 12 Launch -->
+<section class="slide brand-red" id="s12">
+    <img class="bg" src="photos/shower.jpg" alt="Coloured bricks falling on red">
+    <h2 style="left: 84px; top: 92px; font-size: 196px">Launch<br>calendar</h2>
+    <table class="dates" style="left: 96px; top: 474px; width: 900px">
+        <tbody>
+            <tr><th scope="row">11 Jan</th><td>Demo models and posters arrive in stores</td></tr>
+            <tr><th scope="row">1 Feb</th><td>T-Rex and Truck on sale, film goes online</td></tr>
+            <tr><th scope="row">1 Mar</th><td>Rocket and House on sale</td></tr>
+            <tr><th scope="row">13 Mar</th><td>In-store build days, two weeks before Easter</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- 13 Prices -->
+<section class="slide plain" id="s13">
+    <h2 style="left: 90px; top: 76px; font-size: 124px">Prices and margins</h2>
+    <table class="prices">
+        <thead><tr><td class="pic"></td><th class="set" scope="col">Set</th><th scope="col">Pieces</th><th scope="col">In stores</th><th scope="col">Wholesale</th><th class="retail" scope="col">Retail</th><th class="margin" scope="col">Margin</th></tr></thead>
+        <tbody>
+            <tr><td class="pic"></td><th class="set" scope="row">T-Rex<small>2704, age 6+</small></th><td>68</td><td>1 Feb</td><td>€13.70</td><td class="retail">€24.99</td><td class="margin">45%</td></tr>
+            <tr><td class="pic"></td><th class="set" scope="row">Truck<small>2705, age 4+</small></th><td>51</td><td>1 Feb</td><td>€9.90</td><td class="retail">€17.99</td><td class="margin">45%</td></tr>
+            <tr><td class="pic"></td><th class="set" scope="row">Rocket<small>2706, age 6+</small></th><td>53</td><td>1 Mar</td><td>€13.70</td><td class="retail">€24.99</td><td class="margin">45%</td></tr>
+            <tr><td class="pic"></td><th class="set" scope="row">House<small>2707, age 6+</small></th><td>75</td><td>1 Mar</td><td>€16.20</td><td class="retail">€29.99</td><td class="margin">46%</td></tr>
+        </tbody>
+    </table>
+    <!-- Pictures sit over the empty first column, so the table stays a plain, exportable table -->
+    <div class="crop thumb" style="top: 314px"><img src="photos/solo-rex.jpg" alt="T-Rex" style="width: 190px; height: 428px; left: -48px; top: -142px"></div>
+    <div class="crop thumb" style="top: 472px"><img src="photos/solo-truck.jpg" alt="Truck" style="width: 150px; height: 338px; left: -13px; top: -112px"></div>
+    <div class="crop thumb" style="top: 630px"><img src="photos/solo-rocket.jpg" alt="Rocket" style="width: 200px; height: 450px; left: -37px; top: -100px"></div>
+    <div class="crop thumb" style="top: 788px"><img src="photos/solo-house.jpg" alt="House" style="width: 170px; height: 382px; left: -18px; top: -128px"></div>
+    <p class="at note" style="left: 98px; top: 984px; color: var(--mute)">Margin = (retail − wholesale) ÷ retail. All prices without VAT, 2027. Invented demo content.</p>
+</section>
+
+<!-- 14 Closing -->
+<section class="slide brand-yellow" id="s14">
+    <img class="bg" src="photos/back.jpg" alt="The T-Rex walking away, seen from behind">
+    <h2 style="left: 84px; top: 92px; font-size: 200px">Order by<br>15 January</h2>
+    <p class="at lead" style="left: 98px; top: 590px; font-size: 38px; line-height: 1.35">Your order then arrives in time for 1 February.<br>There are six boxes in a carton, and you can mix sets.</p>
+    <p class="at name" style="left: 95px; top: 756px; font-size: 72px"><a href="mailto:orders@plonkit.example">orders@plonkit.example</a></p>
+    <p class="at note" style="left: 98px; top: 984px">Demo content. Plonkit, its sets and all figures are invented.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, links between slides. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

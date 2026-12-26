@@ -732,8 +732,8 @@ test.describe('skill folder', () => {
     const readme = rd(path.dirname(skillDir), 'README.md');
     expect(readme.indexOf('slides-commons-images-to-deck')).toBeGreaterThan(readme.indexOf('slides-commons-pptx-to-deck'));
     expect(readme.indexOf('slides-commons-images-to-deck')).toBeLessThan(readme.indexOf('slides-commons-cjk-fonts'));
-    expect(readme).toMatch(/\bFive\b/);
-    expect(readme).toMatch(/五个/);
+    expect(readme).toMatch(/\bSix\b/);
+    expect(readme).toMatch(/六个/);
   });
 
   test('every tools/ spec/ fonts/ path SKILL.md mentions exists in the skill folder (except files the skill itself creates)', () => {

@@ -440,11 +440,11 @@ test.describe('skill folder', () => {
     expect(run(path.join(skillDir, 'fonts', 'embed-cjk.mjs'), [html]).status, 'embed-cjk: no CJK link').toBe(4);
   });
 
-  test('the skills README and every SKILL.md in the zip do not hard-code a stale count of skills (three / four)', () => {
+  test('the skills README and every SKILL.md in the zip do not hard-code a stale count of skills (three / four / five)', () => {
     const root = path.dirname(skillDir);
     const texts = [['README.md', rd(root, 'README.md')], ...fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'SKILL.md'))).map((d) => [`${d}/SKILL.md`, rd(root, d, 'SKILL.md')])];
-    for (const [n, t] of texts) expect(t, n).not.toMatch(/\b(three|3|four|4) (agent )?skills\b|三个技能|三项技能|四个技能|四项技能/i);
-    expect(rd(root, 'README.md')).toMatch(/\b(five|5)\b|五个/i);
-    expect(rd(root, 'README.md')).not.toMatch(/\bfour\b|四个/i);
+    for (const [n, t] of texts) expect(t, n).not.toMatch(/\b(three|3|four|4|five|5) (agent )?skills\b|三个技能|三项技能|四个技能|四项技能|五个技能|五项技能/i);
+    expect(rd(root, 'README.md')).toMatch(/\b(six|6)\b|六个/i);
+    expect(rd(root, 'README.md')).not.toMatch(/\b(four|five)\b|四个|五个/i);
   });
 });

@@ -55,8 +55,10 @@ for (const slug of DESIGN_SLUGS) { // (overlay packs have no design.md; see guiz
     const fromDesign = cjkSectionLinks(design);
     const expectedFams = new Set();
     for (const l of fromDesign) for (const f of famsOf(l)) if (CJK_INDEP.test(f)) expectedFams.add(f);
-    const tplLatin = new Set();
-    for (const m of upstreamHtml(slug).matchAll(GF)) for (const f of famsOf(m[0])) if (!CJK_INDEP.test(f)) tplLatin.add(f);
+    const tplLatin = new Set(), tplCjk = new Set();
+    for (const m of upstreamHtml(slug).matchAll(GF)) for (const f of famsOf(m[0])) (CJK_INDEP.test(f) ? tplCjk : tplLatin).add(f);
+    // A template whose own fonts are all CJK (nine-grid) has no Latin pack fonts, so the prompt quotes its CJK link.
+    if (!tplLatin.size) for (const f of tplCjk) expectedFams.add(f);
 
     for (const name of ['PROMPT.md', 'PROMPT.zh.md']) {
       const md = get(name);
@@ -77,7 +79,11 @@ for (const slug of DESIGN_SLUGS) { // (overlay packs have no design.md; see guiz
       expect([...quotedFams].sort(), `${slug} ${name}: CJK families quoted vs design.md CJK section`).toEqual([...expectedFams].sort());
       if (!expectedFams.size) expect(links, `${slug} ${name}: no link expected`).toEqual([]);
       // Links are only quoted in §4.
-      for (const l of links) expect(section(md, 4), `${slug} ${name}: link in §4`).toContain(l);
+      // (a CJK-only template has no separate Latin link, so its own link is also quoted in §2 as "the original link")
+      for (const l of links) {
+        const where = !tplLatin.size && tplCjk.size ? section(md, 2) + section(md, 4) : section(md, 4);
+        expect(where, `${slug} ${name}: link in §4`).toContain(l);
+      }
     }
 
     // C rules (only meaningful when the pack ships fonts/).
