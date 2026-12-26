@@ -289,6 +289,10 @@ pre.prompt { white-space: pre-wrap; word-break: break-word; max-height: min(420p
 .attr-facts dd { margin: 0; min-width: 0; }
 .attr-notes { margin: 0; padding-left: 1.1rem; color: var(--muted); }
 .attr-notes li { margin: 4px 0; }
+.photo-ai-note { margin: 10px 0 0; color: var(--muted); font-size: 0.9em; }
+.photo-credits { margin: 10px 0 0; color: var(--muted); font-size: 0.9em; }
+.photo-credits summary { cursor: pointer; }
+.photo-credits ul { margin: 6px 0 0; padding-left: 1.1rem; overflow-wrap: anywhere; }
 .attr-official { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); }
 
 .github-icon { flex: none; }

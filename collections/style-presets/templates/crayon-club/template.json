@@ -43,11 +43,11 @@
   "typography": {
     "display": "Gochi Hand",
     "body": "Nunito",
-    "cjk": "ZCOOL KuaiLe for Chinese headlines and subheads, Noto Sans SC 500 for Chinese body",
-    "style": "a round, clumsy print hand fattened into crayon lettering with paper specks showing through, set very large in sentence case; plain rounded sans at bold weight for body copy; crooked KuaiLe characters for Chinese headlines"
+    "cjk": "not used in the English demo; for a deck written in Chinese, add ZCOOL KuaiLe for headlines and subheads and Noto Sans SC 500 for body",
+    "style": "a round, clumsy print hand fattened into crayon lettering with paper specks showing through, set very large in sentence case; plain rounded sans at bold weight for body copy"
   },
   "scheme": "mixed",
-  "best_for": "Ideas that should be remembered and smiled at: brand and campaign concepts, creative pitches, children's and education programmes, community events, festival or museum plans, team-culture talks. Strong for one-line statements, three rules, a short process, before/after stories, one simple bar chart and a couple of big numbers, in English or Chinese.",
+  "best_for": "Ideas that should be remembered and smiled at: brand and campaign concepts, creative pitches, children's and education programmes, community events, festival or museum plans, team-culture talks. Strong for one-line statements, three rules, a short process, before/after stories, one simple bar chart and a couple of big numbers.",
   "avoid_for": "Board papers, finance, legal, medical or crisis topics, dense tables, long text and anything that must look neutral. The drawings are loud and silly by design, and new subjects need new drawings, so allow time to generate them with the kit in design.md.",
   "slide_count": 12,
   "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"

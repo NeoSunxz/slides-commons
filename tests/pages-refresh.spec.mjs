@@ -206,7 +206,7 @@ for (const lang of ['en', 'zh']) {
 
     test('author chips include Zara Zhang, NeoSun and Guizang; scheme counts add up to the catalog size', async ({ page }) => {
       await ensureMore(page);
-      for (const [name, n] of [['Zara Zhang', 34], ['NeoSun', 20], ['Guizang', 2]]) {
+      for (const [name, n] of [['Zara Zhang', 34], ['NeoSun', 25], ['Guizang', 2]]) {
         await expect(page.locator(`button.chip[data-group="author"][data-value="${name}"] .n`), name).toHaveText(String(n));
       }
       let sum = 0;

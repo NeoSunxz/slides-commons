@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Crayon Club
-description: A loud, childlike and completely confident system drawn with thick wax crayon on coloured paper. Every slide is one saturated page colour (cobalt, sunshine, tomato, bubblegum, sky, tangerine, grass or plum) and one enormous, badly drawn thing with a face, cut off by the slide edge. Shapes are filled with visible back-and-forth scribble and fat wobbly outlines; page-coloured specks (paper tooth) show through all of it, including the big headlines. Headlines are Gochi Hand fattened into crayon lettering, body copy is plain Nunito 700, Chinese is ZCOOL KuaiLe with Noto Sans SC. One idea per slide, stated as a joke you can act on. Original design by slides-commons.
+description: A loud, childlike and completely confident system drawn with thick wax crayon on coloured paper. Every slide is one saturated page colour (cobalt, sunshine, tomato, bubblegum, sky, tangerine, grass or plum) and one enormous, badly drawn thing with a face, cut off by the slide edge. Shapes are filled with visible back-and-forth scribble and fat wobbly outlines; page-coloured specks (paper tooth) show through all of it, including the big headlines. Headlines are Gochi Hand fattened into crayon lettering, body copy is plain Nunito 700. One idea per slide, in plain friendly words. Original design by slides-commons.
 source-note: "Original design by slides-commons (MIT). Not derived from another template, preset, artist or brand."
 
 colors:
@@ -34,42 +34,32 @@ text-on-page:
 
 typography:
   numeral-xl:
-    fontFamily: "Gochi Hand, ZCOOL KuaiLe, cursive"
+    fontFamily: "Gochi Hand, Comic Sans MS, cursive"
     fontSize: 560px
     lineHeight: 1.0
     fat: 0.032em
   hero:
-    fontFamily: "Gochi Hand, ZCOOL KuaiLe, cursive"
+    fontFamily: "Gochi Hand, Comic Sans MS, cursive"
     fontSize: 306px
     lineHeight: 0.9
     fat: 0.032em
   headline:
-    fontFamily: "Gochi Hand, ZCOOL KuaiLe, cursive"
-    fontSize: 150-216px
-    lineHeight: 0.92-0.98
+    fontFamily: "Gochi Hand, Comic Sans MS, cursive"
+    fontSize: 148-268px
+    lineHeight: 0.92-1.0
     fat: 0.032em
-  headline-zh:
-    fontFamily: "ZCOOL KuaiLe, Gochi Hand, cursive"
-    fontSize: 166-316px
-    lineHeight: 1.12-1.15
-    fat: 0.006em
   subhead:
-    fontFamily: "Gochi Hand, ZCOOL KuaiLe, cursive"
+    fontFamily: "Gochi Hand, Comic Sans MS, cursive"
     fontSize: 48-92px
     lineHeight: 1.1
     fat: 0.022em
   body:
-    fontFamily: "Nunito, Noto Sans SC, sans-serif"
+    fontFamily: "Nunito, sans-serif"
     fontSize: 29-42px
     fontWeight: 700
     lineHeight: 1.42
-  body-zh:
-    fontFamily: "Nunito, Noto Sans SC, sans-serif"
-    fontSize: 30-36px
-    fontWeight: 500
-    lineHeight: 1.7
   tag:
-    fontFamily: "Nunito, Noto Sans SC, sans-serif"
+    fontFamily: "Nunito, sans-serif"
     fontSize: 24px
     fontWeight: 700
 
@@ -132,7 +122,7 @@ Crayon Club looks like **a five-year-old was given the art budget and spent it w
 - **Scribble you can see.** Fills are back-and-forth strokes with gaps, spilling past a fat outline that does not quite close.
 - **Paper tooth everywhere.** Specks of the page colour break up drawings and big headlines alike, so type and drawing look made with the same crayon.
 - **Calm body copy.** Nunito 700 at 29px or more, on flat colour, never on texture.
-- **Deadpan jokes.** Short, concrete, delivered with a straight face.
+- **Plain, friendly copy.** The drawings are the funny part, so the words can be simple and useful.
 
 **Density philosophy: low.** One idea per slide: a headline, one drawing and at most four short texts. If a slide needs a table or a fifth bullet, this is the wrong style for that slide; split it.
 
@@ -169,18 +159,16 @@ Wax-black on chalk patches is about 17:1. **Never swap a text colour**: chalk on
 
 ### Font Family
 
-- **Gochi Hand** (Google Fonts, 400): Latin headlines, numerals, subheads. A round, slightly clumsy print hand.
-- **Nunito** (Google Fonts, 700): Latin body, tag, chart axis. Rounded, sturdy, neutral.
-- **ZCOOL KuaiLe** and **Noto Sans SC**: Chinese, see the CJK section.
+- **Gochi Hand** (Google Fonts, 400): headlines, numerals, subheads. A round, slightly clumsy print hand.
+- **Nunito** (Google Fonts, 700): body, tag, chart axis. Rounded, sturdy, neutral.
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500&display=swap" rel="stylesheet">
 ```
 
-A deck without Chinese can drop the second stylesheet.
+The deck needs no other fonts. A deck written in Chinese adds the link in the CJK section.
 
 ### Type Scale
 
@@ -188,7 +176,7 @@ A deck without Chinese can drop the second stylesheet.
 |---|---|---|---|
 | Numeral | `.h` | 560 / 1.0 | One giant number per deck |
 | Hero | `.h` | 306 / 0.9 | Cover title, two short lines |
-| Headline | `.h` | 150–216 / 0.92–0.98 | One per slide, 1–3 lines |
+| Headline | `.h` | 148–216 / 0.92–1.0 | One per slide, 1–3 lines; up to 268 for a one-word line |
 | Subhead | `.hh` | 48–92 / 1.1 | Point titles, step titles, "Part one" |
 | Body | `.b` | 29–42 / 1.42 | One or two short sentences |
 | Tag, axis | `.tag`, `.x` | 24–32 | Slide number, chart years |
@@ -462,20 +450,20 @@ The demo deck implements each of these.
 2. **Agenda** (sunshine): headline left; five crayons sliding in from the right edge, one per item, text on the wrappers.
 3. **Section opener** (tomato): a house bigger than the slide on the left, door as mouth; "Part one", headline and two lines on the right.
 4. **Statement** (bubblegum): the slide *is* a face; two cropped eyes above, a wax-black mouth holding a three-line sentence, one tooth.
-5. **Three points** (sky): three objects hanging on strings from the top edge, a point under each, the headline as the punchline along the bottom.
+5. **Three points** (sky): three objects hanging on strings from the top edge, a point under each, the headline along the bottom.
 6. **Process** (tangerine): a caterpillar across the full width; four numbered segments, a step under each, the head leaving the slide.
 7. **Comparison** (plum / sunshine): split page with a crayon seam; the same character twice, small and bored against huge and crowned; three parallel lines of text each.
 8. **Chart** (grass): headline and takeaway left; six scribble bars right, the last one pink and pleased with itself.
 9. **Big numbers** (bubblegum): one 560px numeral with a caption; a second number on the belly patch of a creature.
-10. **Chinese statement** (sunshine): two-line headline at 316px; a crying ruler bending down the right side.
-11. **Chinese map / timeline** (cobalt): a scribbled road rising across the slide; three landmarks for three days, a stop title and text below each.
+10. **Two-word statement** (sunshine): "Crooked? Correct.", one word per line at 268px; a crying ruler bending down the right side.
+11. **Map / timeline** (cobalt): a scribbled road rising across the slide; three landmarks for three days, a stop title and text below each.
 12. **Closing** (plum): three-line call to action; a sleepy sun setting off the bottom right corner; contact details.
 
 Other needs: **team** = each person a differently shaped blob on one page, name on a patch; **quote** = archetype 4 with a different mouth; **budget** = one shape cut into labelled pieces; **thank you** = one animal, seen from behind, leaving.
 
 ## Copy Voice
 
-Say the true thing, flatly, then stop. "Two cones and a polite sign. Mostly the cones." The joke comes from being specific (a pigeon, a parked van, the pink crayon), never from puns, exclamation marks or wackiness. Real information stays exact: dates, numbers and contact details are never jokes. For serious content in this style, keep the drawings and drop the jokes.
+Write what the reader needs to know or do, in plain sentences: where, when, how much, what to bring. Headings name their content. Do not build headlines from two clipped halves with a twist, and avoid lists of three, aphorisms and objects with opinions; repeated on every slide they read as machine-written. The drawings carry the humour, so one funny line in the whole deck is enough; the demo spends it on "Nobody asks a five-year-old for a portfolio." Before: "Two cones and a polite sign. Mostly the cones." After: "Cones and signs go out on Friday at 16:00." Before: "Crooked? Correct." After: "Crooked is fine", followed by the reason. Figures must agree across slides: 94 buckets for 1,480 people is about one bucket for every 16.
 
 ## Motion
 
@@ -512,11 +500,15 @@ Say the true thing, flatly, then stop. "Two cones and a polite sign. Mostly the 
 
 ## CJK & International Content
 
-Chinese is a first-class case: slides 10 and 11 of the demo are fully Chinese.
+The demo is entirely in English. A deck is written in one language: use this section only when the user's deck is in Chinese, Japanese or Korean, and then set every slide and the page chrome in it. Do not mix languages within a deck; only names, units and code stay in Latin. Add this font link to the `<head>`:
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500&display=swap" rel="stylesheet">
+```
 
 ### Exact families
 
-| Role | Latin | Chinese | Weight | `--fat` (Chinese) |
+| Role | Replaces | Chinese | Weight | `--fat` (Chinese) |
 |---|---|---|---|---|
 | Headlines, numerals (`.h`) | Gochi Hand | **ZCOOL KuaiLe** (站酷快乐体) | 400 | 0.006em |
 | Subheads (`.hh`), anything below 80px | Gochi Hand | **ZCOOL KuaiLe** | 400 | none (`text-shadow: none`) |
@@ -526,12 +518,14 @@ ZCOOL KuaiLe has crooked, blunt strokes like a child's marker, so it needs almos
 
 ### Setup
 
-- Whole deck in Chinese: `<html lang="zh-CN">`. Single slides: `lang="zh-CN"` on the `<section>`; single words: on the element. The `:lang(zh)` rules in `template.html` then switch the family order, `--fat`, body weight and line-height.
-- Mark Latin runs inside Chinese slides with `lang="en"` when they should stay in Gochi Hand; digits in Chinese headlines use KuaiLe's own figures, which have a clear 5, so `.five` is not needed there.
+- Set `<html lang="zh-CN">` and add the block below to the end of the type styles; `template.html` does not contain it. It switches the family order, `--fat`, body weight and line-height for the whole deck.
+- Extend the body stack so Chinese body copy finds its font: `--font-body: 'Nunito', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;`
+- Digits in Chinese headlines use KuaiLe's own figures, which have a clear 5, so `.five` is not needed there.
 
 ```css
-:lang(zh) .h, :lang(zh) .hh, .hh:lang(zh) { --fat: 0.006em; font-family: 'ZCOOL KuaiLe', 'Gochi Hand', cursive; letter-spacing: 0; }
-:lang(zh) .hh, .hh:lang(zh) { text-shadow: none; }          /* Chinese below 80px: no fattening, dense characters clog */
+:lang(zh) .slide { font-weight: 500; }
+:lang(zh) .h, :lang(zh) .hh { --fat: 0.006em; font-family: 'ZCOOL KuaiLe', 'Gochi Hand', cursive; letter-spacing: 0; }
+:lang(zh) .hh { text-shadow: none; }          /* Chinese below 80px: no fattening, dense characters clog */
 /* Full-width punctuation in display type: pull the empty part of the square in */
 .pz { margin-left: -0.08em; margin-right: -0.52em; }         /* ，、。：； inside a line */
 .pz.end { margin-right: -0.92em; }                           /* last mark of a line: hangs, takes no width */
@@ -562,12 +556,12 @@ ZCOOL KuaiLe has crooked, blunt strokes like a child's marker, so it needs almos
 4. Place the text first, then plot the creature in the space left, crossing an edge.
 5. Generate with the Drawing Kit, look, change the seed or the points, look again.
 6. Set `--page`, `--bleed` and `--round` for every headline that sits on a patch or a second colour; check for stray specks around it.
-7. Check numbers for the 5, headlines for closed-up letters, Chinese for filled-in characters.
+7. Check numbers for the 5 and headlines for closed-up letters; in a Chinese deck, check for filled-in characters.
 8. Verify all slides at 1920×1080, 1280×720 and on a phone.
 
 ## Known Gaps
 
-- The headline fattening is a text-shadow. After export to PowerPoint the text is editable but shows Gochi Hand or ZCOOL KuaiLe at normal weight, without specks, and those fonts must be installed.
+- The headline fattening is a text-shadow. After export to PowerPoint the text is editable but shows Gochi Hand at normal weight, without specks, and the fonts must be installed.
 - Chart value and year labels are SVG text; they become part of a picture on export.
 - Gochi Hand has one weight and Latin characters only; accented letters outside Western European fall back to the next family.
 - The grain tile repeats every 512px. It is not noticeable on drawings but would be on a full-page scribble; don't make one.

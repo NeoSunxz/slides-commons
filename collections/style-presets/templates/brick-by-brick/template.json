@@ -1,0 +1,60 @@
+{
+  "slug": "brick-by-brick",
+  "name": "Brick by Brick",
+  "tagline": "Toy bricks on candy-coloured pages: words in letter bricks, characters with faces, and little models built stud by stud.",
+  "mood": [
+    "playful",
+    "cheerful",
+    "sunny",
+    "wholesome",
+    "fun"
+  ],
+  "occasion": [
+    "kids and education",
+    "community event",
+    "team culture",
+    "workshop kickoff",
+    "festival or museum programme"
+  ],
+  "tone": [
+    "childlike",
+    "warm",
+    "winking",
+    "friendly",
+    "clean"
+  ],
+  "formality": "low",
+  "density": "low",
+  "palette": {
+    "sky": "#A6DCFF",
+    "peach": "#FFDDBB",
+    "cream": "#FFF0DB",
+    "mint": "#B5EED9",
+    "lilac": "#C6B4FF",
+    "ice": "#CFE8FF",
+    "sunny": "#FFE07D",
+    "pink": "#FFCDE0",
+    "tangerine": "#FFC08F",
+    "aqua": "#BDEEF0",
+    "dusk": "#5A49AE",
+    "ink": "#35305A",
+    "brick-red": "#F95F63",
+    "brick-orange": "#FF9447",
+    "brick-yellow": "#FFCB45",
+    "brick-green": "#4FC871",
+    "brick-blue": "#469FF9",
+    "brick-purple": "#9776F6",
+    "description": "a new pale candy colour on every page, with saturated toy bricks on top; each brick colour has five tones from light to edge; all text is dark violet ink, white only on the dusk page"
+  },
+  "typography": {
+    "display": "Fredoka One",
+    "body": "Quicksand",
+    "cjk": "not used in the English demo; for a deck written in Chinese, add ZCOOL KuaiLe for titles and letter bricks and Noto Sans SC 700 for body",
+    "style": "one very round, heavy display face for titles, numbers and letter bricks; Quicksand 700 for short lines of text at 30px and above"
+  },
+  "scheme": "light",
+  "best_for": "Talks that should make people smile and still land a point: children's and education programmes, libraries and museums, community events, workshop kickoffs, team introductions, simple project stories. Strong for a cover word, a small cast, three build steps, a parts list, one easy bar chart, a before/after pair, one big number and a route with stops.",
+  "avoid_for": "Finance, legal, medical or crisis topics, dense tables, long text and audiences that expect a neutral look. New subjects need new brick models, so allow time to design them with the parts library described in design.md.",
+  "slide_count": 12,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, contents links)"
+}

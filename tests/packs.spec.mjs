@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './font-cache.mjs';
 import {
-  SITE, ALL_SLUGS, isOverlay, UP_SLUGS, DECK_STAGE_SLUGS, CDN_SLUGS, NO_WEBFONT_SLUGS, FONTSHARE_SLUGS, EXTERNAL_WHITELIST, isCjkPackFile,
+  SITE, ALL_SLUGS, isOverlay, UP_SLUGS, DECK_STAGE_SLUGS, CDN_SLUGS, NO_WEBFONT_SLUGS, FONTSHARE_SLUGS, CJK_ONLY_FONT_SLUGS, EXTERNAL_WHITELIST, isCjkPackFile,
   UPSTREAM_TEMPLATES, UPSTREAM_SKILL, upstreamDir, skillDesign, readZip, readSiteZip, hostOf,
 } from './helpers.mjs';
 
@@ -113,7 +113,7 @@ test('prompts: templates without web fonts say system fonts are the design, no f
     }
   }
   // And the converse: every template that has web fonts ships them in fonts/ (detail in fonts.spec.mjs).
-  for (const slug of ALL_SLUGS.filter((s) => !NO_WEBFONT_SLUGS.includes(s) && !FONTSHARE_SLUGS.includes(s))) {
+  for (const slug of ALL_SLUGS.filter((s) => !NO_WEBFONT_SLUGS.includes(s) && !FONTSHARE_SLUGS.includes(s) && !CJK_ONLY_FONT_SLUGS.includes(s))) {
     const en = zipFile(readSiteZip(SITE, slug).entries, slug, 'PROMPT.md').toString();
     expect.soft(en, `${slug}: fonts/ in the prompt`).toMatch(/`fonts\/`/);
   }

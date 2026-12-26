@@ -25,6 +25,10 @@ Twelve templates of the Style Presets collection (`collections/style-presets`) a
 
 The convert kit (`convert-kit.zip`) and the skills pack (`slides-commons-skills.zip`) are for personal reuse: they run locally and upload nothing. Both carry `viewport-base.css` from [frontend-slides](https://github.com/zarazhangrui/frontend-slides) by [Zara Zhang](https://github.com/zarazhangrui) (MIT, © 2025 Zara Zhang), with its `LICENSE` included as `LICENSE-skill`. They also include the Minimal Pitch example (written by this project, MIT) and the CJK font tooling (`embed-cjk.mjs`, shard table and licenses), whose fonts are credited in the Web fonts section above.
 
+## Photographs
+
+The `impact-report` and `snowline-handbook` templates in `collections/style-presets/` ship photographs that are CC0. Each one is listed with its author and source page in the template's `template.json`, on its detail page and in the `PHOTO-CREDITS.md` of its pack. They were cropped and graded, and makers' names on two pieces of gear were retouched. The stool pictures and two fabric close-ups (zip, water drops) are 3D renders made by slides-commons, and the two pictures of fabric samples are AI-generated (Seedream 5.5 via RunningHub); the stool uses a CC0 wood texture from [Poly Haven](https://polyhaven.com/). The pictures in `toy-launch` are 3D renders made by slides-commons. The pictures in `nine-grid` are AI-generated (Seedream 5.5 via RunningHub) for that template, and so are the pictures in `same-room` and `yellow-line` (Seedream 5.5). The photographers are not affiliated with this project.
+
 ## Docker image
 
 The optional Docker image (`Dockerfile`) is built on the official [nginx](https://hub.docker.com/_/nginx) image (BSD-2-Clause) and copies the [Node.js](https://nodejs.org/) binary (MIT) from the official `node` image. Neither is modified. The image contains this repository and its upstream submodules, so the notices above apply to it as well.

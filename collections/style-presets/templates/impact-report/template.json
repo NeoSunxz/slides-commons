@@ -1,12 +1,12 @@
 {
   "slug": "impact-report",
   "name": "Impact Report",
-  "tagline": "Sustainability report on a ferry route: every claim shows baseline, now, target and whether it is on time.",
+  "tagline": "A calm, photo-led sustainability report: black and near-white pages, studio product shots, and one short sentence per card.",
   "mood": [
     "calm",
-    "honest",
-    "trustworthy",
-    "considered"
+    "premium",
+    "confident",
+    "restrained"
   ],
   "occasion": [
     "sustainability report",
@@ -17,33 +17,174 @@
     "grant or funder report"
   ],
   "tone": [
-    "evidence-led",
-    "transparent",
-    "clear",
-    "measured"
+    "direct",
+    "honest",
+    "clear"
   ],
   "formality": "medium-high",
-  "density": "medium-high",
+  "density": "medium-low",
   "palette": {
-    "night": "#0F2A35",
-    "ink": "#11303C",
-    "deep": "#1B4453",
-    "fog": "#E6EDEB",
-    "foam": "#FBFCFA",
-    "glass": "#BFD9D8",
-    "sea": "#2F7382",
-    "lead": "#B23521",
-    "buoy": "#F3BA3A",
-    "description": "harbour petrol for dark pages and text, cool fog for light pages, white and sea-glass cards, red-lead hull paint reserved for goals that are behind, and buoy yellow for the timetable marker and one card per slide"
+    "black": "#000000",
+    "paper": "#FFFFFF",
+    "snow": "#F5F5F3",
+    "stone": "#DCDAD5",
+    "graphite": "#66676A",
+    "ink": "#1D1D1F",
+    "pine": "#1F4332",
+    "amber": "#E9B32C",
+    "green": "#3CCB6C",
+    "clay": "#C4553B",
+    "description": "pure black or near-white pages with neutral snow, stone and graphite cards; one or two pine cards and a single amber card per deck; a small green accent for the active navigation item and one chart bar; muted clay only for goals that are behind"
   },
   "typography": {
-    "display": "Albert Sans",
-    "body": "Albert Sans",
-    "style": "one calm Scandinavian-flavoured grotesque: light (300) for large titles and figures, regular to semibold for body, tables and navigation, with tabular figures; Noto Sans SC for Chinese"
+    "display": "Inter",
+    "body": "Inter",
+    "mono": "DM Mono",
+    "cjk": "not used in the English demo; add Noto Sans SC 400 / 500 for Chinese decks",
+    "style": "one light grotesque at few sizes: Inter 400 for titles, 300 for large statements and numbers, 500 for card sentences, tight tracking on large type; DM Mono 400 uppercase only for navigation and tiny labels"
   },
   "scheme": "mixed",
-  "best_for": "Sustainability, impact and annual reports that will be read as well as presented: goals with a baseline and a target, emissions or resource charts, energy or material flows, one case story and a data appendix. Suits public bodies, transport, utilities, manufacturers, foundations and non-profits that want to show what is behind as plainly as what is achieved. Works in English and Chinese.",
-  "avoid_for": "Topics without measurable goals, short pitches, product launches and playful brands. The gauges need a baseline, a current value and a target; without them most cards lose their point. The ferry scenes are specific, so plan to swap in your own pictures.",
+  "best_for": "Sustainability, impact and annual reports, and product or material stories, for companies and institutions that have good photographs or clean product shots. Ready-made slides for an illustrated contents page, a highlights bento, full-bleed section openers, product pages on black, an emissions chart and a goals table that says plainly what is behind. Picture-free alternatives are described for decks without photographs.",
+  "avoid_for": "Dense data appendices, financial reviews with many charts per slide, text-heavy training material, and playful or handmade brands. With weak or mismatched pictures the pages look empty; use the picture-free layouts in that case.",
   "slide_count": 14,
-  "navigation": "clickable section route at the top of every slide, clickable contents cards, plus inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, clickable section links)",
+  "photos": [
+    {
+      "file": "photos/valley-fog.jpg",
+      "title": "Fog in the valley",
+      "author": "Ted Moravec",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fog_in_the_valley_(51915821904).jpg",
+      "note": "CC0: released by the photographer on Flickr; checked by the Wikimedia Commons license review. Cropped and graded."
+    },
+    {
+      "file": "photos/forest-edge.jpg",
+      "title": "Log pile by the woods",
+      "author": "Jace Grandinetti",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Log_pile_by_the_woods_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-07-21, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/ridge.jpg",
+      "title": "Misty mountains",
+      "author": "James Bloedel",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Misty_Mountains_(Unsplash_zR40wedS1aQ).jpg",
+      "note": "CC0: published on Unsplash on 2017-03-16, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/logs.jpg",
+      "title": "Log pile in close-up",
+      "author": "Sven Scheuermeier",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Log_pile_in_close-up_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-01-30, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/slope.jpg",
+      "title": "Misty coniferous forest on a slope",
+      "author": "Jon Flobrant",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-08-20, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/plane.jpg",
+      "title": "Shaving wood",
+      "author": "fireskystudios.com",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shaving_wood_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2014-10-28, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/solar.jpg",
+      "title": "Solar energy roof, solar power generation",
+      "author": "Roy Bury",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Solar_Energy_Roof_Solar_Power_Generation_2666770_CC0.jpg",
+      "note": "CC0: published on Pixabay in 2017, before its license changed in January 2019. Cropped and graded."
+    },
+    {
+      "file": "photos/bark.jpg",
+      "title": "Part of birch trunk in Norrkila",
+      "author": "W.carter",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Part_of_birch_trunk_in_Norrkila.jpg",
+      "note": "CC0: released by the photographer on Wikimedia Commons. Cropped and graded."
+    },
+    {
+      "file": "photos/moss.jpg",
+      "title": "Bilberry bush and moss in Gullmarsskogen ravine",
+      "author": "W.carter",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bilberry_bush_and_moss_in_Gullmarsskogen_ravine.jpg",
+      "note": "CC0: released by the photographer on Wikimedia Commons. Cropped and graded."
+    },
+    {
+      "file": "photos/canopy.jpg",
+      "title": "Aerial view of a forest",
+      "author": "Maria Mekht",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_a_forest_1_(Unsplash).jpg",
+      "note": "CC0: published on Unsplash on 2016-10-15, before its license changed on 2017-06-05. Cropped and graded."
+    },
+    {
+      "file": "photos/shavings.jpg",
+      "title": "Sawdust",
+      "author": "Андрей Перцев",
+      "license": "CC0-1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sawdust.jpg",
+      "note": "CC0: released by the photographer on Wikimedia Commons. Cropped and graded."
+    },
+    {
+      "file": "photos/stool-light.jpg",
+      "title": "Stool, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-dark.jpg",
+      "title": "Stool on black, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-parts.jpg",
+      "title": "Stool in twelve parts, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-trio.jpg",
+      "title": "Stool parts, stool and shavings, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-joint.jpg",
+      "title": "Stool joint, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-colours.jpg",
+      "title": "Stool in four colours, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    },
+    {
+      "file": "photos/stool-box.jpg",
+      "title": "Stool and box, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; wood texture: Poly Haven, CC0"
+    }
+  ]
 }

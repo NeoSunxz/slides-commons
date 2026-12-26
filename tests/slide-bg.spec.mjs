@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { SITE, ALL_SLUGS, DESIGN_SLUGS, OVERLAY_SLUGS, readZip } from './helpers.mjs';
 
-const GENERIC = ['broadside', 'editorial-tri-tone', 'pin-and-paper', 'pink-script', 'retro-windows', 'scatterbrain', 'signal', 'stencil-tablet', 'studio', 'crayon-club', 'snowline-handbook'];
+const GENERIC = ['broadside', 'editorial-tri-tone', 'pin-and-paper', 'pink-script', 'retro-windows', 'scatterbrain', 'signal', 'stencil-tablet', 'studio', 'crayon-club', 'snowline-handbook', 'impact-report', 'brick-by-brick', 'nine-grid', 'same-room', 'toy-launch', 'yellow-line'];
 const CONCRETE_EXPECTED = { 'neo-grid-bold': ['#ECECE8', 'bg'], vellum: ['#2A3870', 'navy'], 'swiss-modern': ['#ffffff', 'white'] };
 
 const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -46,7 +46,7 @@ test.describe('--slide-bg in prompts', () => {
     });
   }
 
-  test('every slug is concrete or generic, never both/neither; generic set is exactly the known eleven (EN+ZH agree)', () => {
+  test('every slug is concrete or generic, never both/neither; generic set is exactly the known fifteen (EN+ZH agree)', () => {
     const bad = [], generic = { en: [], zh: [] };
     for (const slug of DESIGN_SLUGS) for (const lang of ['en', 'zh']) {
       const { m, generic: g } = info(slug, lang);

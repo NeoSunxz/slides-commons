@@ -179,6 +179,12 @@ const STRINGS = {
     specimenSample: 'Aa Bb Cc 0123456789',
     shotJump: 'Jump the preview to this slide',
     shotsHint: 'Click a screenshot to jump the live preview to that slide.',
+    photoCredits: (n) => `Photo credits (${n})`,
+    photoCreditsNote: 'Openly licensed photographs; credits also ship in PHOTO-CREDITS.md in the download.',
+    photoMade: 'made for this template',
+    photoAiAll: 'All pictures in this template are AI-generated. Replace them with your own before you publish.',
+    photoAiSome: 'Some pictures in this template are AI-generated. Replace them with your own before you publish.',
+    photoAiTag: 'AI-generated',
     attrFacts: { author: 'Author', original: 'Original', license: 'License', source: 'Source' },
     attrTranslation: () => '',
     footerBy: (s, links, lang) => `Templates by ${srcAuthorLink(s, lang)} (${esc(s.license)}) · ${links}${s.derivedFrom ? ` · ${s.derivedFrom.slugs ? 'some ' : ''}based on ${derivedLink(s.derivedFrom)} by ${derivedAuthor(s.derivedFrom)}` : ''}`,
@@ -334,6 +340,12 @@ const STRINGS = {
     specimenSample: 'Aa Bb Cc 0123456789',
     shotJump: '把预览跳到这一页',
     shotsHint: '点击截图，实时预览会跳到对应的页面。',
+    photoCredits: (n) => `照片署名（${n}）`,
+    photoCreditsNote: '开放许可的照片；署名清单也随下载包附带（PHOTO-CREDITS.md）。',
+    photoMade: '为本模板制作',
+    photoAiAll: '本模板的图片全部由 AI 生成，正式使用前请换成你自己的图片。',
+    photoAiSome: '本模板的部分图片由 AI 生成，正式使用前请换成你自己的图片。',
+    photoAiTag: 'AI 生成',
     attrFacts: { author: '作者', original: '原始文件', license: '许可证', source: '来源' },
     attrTranslation: (t, enUrl) => t.src?.overlay
       ? `本站中文页面上的介绍文字由 ${SITE_NAME} 翻译自本站为该模板编写的${link(enUrl, '英文介绍')}；译文由本项目提供，以英文原文为准。`
@@ -721,13 +733,15 @@ ${(() => {
     ${t.sourceDirUrl ? `<dt>${S.attrFacts.original}</dt><dd><a href="${esc(t.sourceDirUrl)}">${esc(bare(t.sourceDirUrl))}</a></dd>` : `<dt>${S.attrFacts.source}</dt><dd>${esc(t.sourceName)}</dd>`}
     <dt>${S.attrFacts.license}</dt><dd>${esc(t.license)}</dd>
   </dl>
-  <ul class="attr-notes">
+${t.photos?.some((p) => p.ai === true) ? `  <p class="photo-ai-note">${t.photos.every((p) => p.ai === true) ? S.photoAiAll : S.photoAiSome}</p>
+` : ''}  <ul class="attr-notes">
     ${t.derived ? `<li>${S.attrDerived(t.derived)}</li>` : ''}
     ${t.sourceDerived ? `<li>${S.attrDerivedSource(t.sourceDerived, t)}</li>` : ''}
     ${t.companionInfo ? `<li>${S.attrCompanion(t.companionInfo)}</li>` : ''}
     ${S.attrTranslation(t, enUrl) && (lang !== 'zh' || hasZh) ? `<li>${S.attrTranslation(t, enUrl)}</li>` : ''}
   </ul>
-  <p class="attr-official">${t.internal ? S.attrInternal(t.sourceName) : S.attrNotOfficial}</p>
+${t.photos?.length ? `  <details class="photo-credits"><summary>${S.photoCredits(t.photos.length)}</summary><p class="muted small">${S.photoCreditsNote}</p><ul class="small">${t.photos.map((p) => `<li>${esc(p.title)}: ${esc(p.author)}, ${esc(p.license)}${p.ai === true ? ` · ${S.photoAiTag}` : ''}${p.source ? ` · ${link(p.source, bare(p.source))}` : ` · ${S.photoMade}`}</li>`).join('')}</ul></details>
+` : ''}  <p class="attr-official">${t.internal ? S.attrInternal(t.sourceName) : S.attrNotOfficial}</p>
 </section>
   </div>
 </div>`;

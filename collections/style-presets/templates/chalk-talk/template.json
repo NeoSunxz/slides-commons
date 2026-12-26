@@ -37,11 +37,11 @@
   "typography": {
     "display": "Cabin Sketch",
     "body": "Architects Daughter",
-    "cjk": "Long Cang for Chinese titles and headings (68-112px), Noto Sans SC 400 for Chinese body, labels and chrome",
+    "cjk": "not used in the English demo; for a deck written in Chinese, add Long Cang for titles and headings (68-112px) and Noto Sans SC 400 for body, labels and chrome",
     "style": "sketched, hatched capitals and lowercase (Cabin Sketch 700) for titles, headings and big figures; a neat upright drafting hand (Architects Daughter) for body, labels and captions; Greek letters and signs the fonts lack are drawn as chalk strokes"
   },
   "scheme": "dark",
-  "best_for": "Teaching and explaining how something works: science and engineering lectures, training, conference talks, product how-it-works walk-throughs, and café-style menus or event boards. Strong for cutaway diagrams, labelled arrows, waves and orbits, equations, one hatched chart, small tables with chalk bars and bilingual English and Chinese slides.",
+  "best_for": "Teaching and explaining how something works: science and engineering lectures, training, conference talks, product how-it-works walk-throughs, and café-style menus or event boards. Strong for cutaway diagrams, labelled arrows, waves and orbits, equations, one hatched chart and small tables with chalk bars.",
   "avoid_for": "Board, finance, legal or compliance decks, dense tables, multi-series dashboards, photo-led stories and bright rooms where a dark background washes out. New drawings have to be generated with the chalk helper; there is no illustration library.",
   "slide_count": 12,
   "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)"
