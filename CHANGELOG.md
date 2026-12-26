@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
 ### Added
 
 - Ten original templates in the Style Presets collection (now 26; 62 in the gallery). Each demo deck is in one language: English, or Chinese for `nine-grid`:
@@ -23,20 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Collection templates may ship photographs when each file is declared in `template.json` (`photos`) with title, author, source and an open license (CC0, public domain, or made for the template). Files stay separate from `template.html`, are limited in size, and the pack carries a generated `PHOTO-CREDITS.md`; the detail page lists the credits too. Packs of templates without photos are unchanged.
 - AI-generated pictures are allowed in templates when declared (`ai: true` with the tool named). The template's page, its pack and the prompt say so; the pictures carry no visible label. The label is written into each file's metadata (`node scripts/ai-label.mjs <slug>`), and validation requires it.
 - Fonts Architects Daughter, Cabin Sketch, Gochi Hand, IBM Plex Sans Condensed, Libre Caslon Display and Ma Shan Zheng (Fontsource, OFL).
-
-### Changed
-
-- Very heavy gallery thumbnails (over 190 KB) are encoded with fewer tone levels, which saves 20-30%.
-- CREDITS: only the twelve derived Style Presets templates are described as derivative works.
-
-### Fixed
-
-- `wheel.spec.mjs`, flaky since v0.5.0 under load: the test waited for the renderer between the events of one gesture.
-
-## [0.7.0] - 2026-12-24
-
-### Added
-
 - Agent skill `slides-commons-deck-to-pptx`: exports an HTML deck to a PowerPoint file and/or a vector PDF. Included in `slides-commons-skills.zip` (now six skills).
 - `deck-export.mjs` (with `deck-export-page.mjs`, `deck-export-pptx.mjs`, `deck-export-pdf.mjs`): zero-dependency exporter. Three .pptx modes: hybrid (default; page background as an image with editable text boxes and native tables on top), editable, and image. Optional vector PDF.
   - Chromium is driven over CDP; Playwright is only used to locate a binary, otherwise a system Chrome or Edge.
@@ -49,10 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Very heavy gallery thumbnails (over 190 KB) are encoded with fewer tone levels, which saves 20-30%.
+- CREDITS: only the twelve derived Style Presets templates are described as derivative works.
 - Skills page lists six skills in a 3x2 grid (English and Chinese).
 - README (English and Chinese): new "HTML deck to present or send" row and six skills.
 
 ### Fixed
+
+- `wheel.spec.mjs`, flaky since v0.5.0 under load: the test waited for the renderer between the events of one gesture.
 
 Found during review of the new exporter:
 

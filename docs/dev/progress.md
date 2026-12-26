@@ -257,3 +257,7 @@ zip（以 `<slug>/` 为根）：
     - Poppler `--run` 路径仍未实测；
     - `compose.yml`、`compose.dev.yml`、`docker/dev.mjs` 仍未跟踪，等维护者决定（未提交）。
   - 下一步：维护者审阅 → v0.7.0 PR（dev→main）。「转换技能扩展」计划三项已全部完成。
+- 2026-12-26：新模板并入 v0.7.0（维护者决定，不再另发 v0.8.0）：style-presets 集合新增 10 套原创模板（crayon-club、chalk-talk、snowline-handbook、impact-report、brick-by-brick、toy-launch、nine-grid、same-room、yellow-line、daylight-studio），集合共 26 套，画廊共 62 套。集合模板可附带声明过的照片（开放许可）；AI 生成图片须标 `ai: true`，并用 `scripts/ai-label.mjs` 把标识写进文件元数据，校验强制。新增项目内技能 brand-deck（不在网站发布）。`wheel.spec.mjs` 不稳定项已修。
+  - 验证：`npm run validate` 通过（62 模板、4 来源）；`npm test` 1468 通过、6 跳过、0 失败。10 套新模板都用 `deck-export.mjs` 混合模式导出，退出码全部为 0。
+  - 未验证：生成的 .pptx 仍未在 PowerPoint 中打开过；Seedream 图片能否以 MIT 再分发和商用，条款没有写明，待向灵知、RunningHub 或火山引擎确认。
+  - 下一步：维护者确认 → 本分支推到 `dev` → v0.7.0 PR（dev→main）→ 合并后在 `main` 打 tag。
