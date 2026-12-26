@@ -1,0 +1,151 @@
+{
+  "slug": "daylight-studio",
+  "name": "Daylight Studio",
+  "tagline": "A brand launch that looks like one day in a photo studio: bright portraits in front of one pale wall, very large light type and a lot of white.",
+  "mood": [
+    "calm",
+    "refined",
+    "minimal",
+    "airy",
+    "modern"
+  ],
+  "occasion": [
+    "brand launch",
+    "press day",
+    "collection preview",
+    "shop opening",
+    "lookbook",
+    "retail pitch"
+  ],
+  "tone": [
+    "quiet",
+    "clear",
+    "direct"
+  ],
+  "formality": "medium",
+  "density": "low",
+  "palette": {
+    "paper": "#FAFAFA",
+    "ink": "#23211E",
+    "plan": "#E9E6E0",
+    "water": "#C3CDD4",
+    "description": "near-white pages and near-black text; colour comes only from the clothes and the pale studio wall in the pictures"
+  },
+  "typography": {
+    "display": "Inter Tight",
+    "body": "Inter Tight",
+    "cjk": "Noto Sans SC 300/400/500",
+    "style": "one plain sans, tightly set: 116px titles, 196 to 420px statements, numbers and dates in a light weight, and 28px text"
+  },
+  "scheme": "light",
+  "best_for": "Clothing, homeware, cosmetics and other consumer brands with good photographs of people or products. Ready-made slides for an opening observation, one key number, a detail, the fabric, prices, a service, shop openings, a street map and a press page.",
+  "avoid_for": "Data-heavy reports, and brands without photographs in a consistent light. The demo pictures are AI-generated and must be replaced with photographs of your own products; design.md describes layouts without pictures.",
+  "slide_count": 12,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe)",
+  "photos": [
+    {
+      "file": "photos/back.jpg",
+      "title": "Black dress, from behind",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/back-front.webp",
+      "title": "Black dress, head and shoulders cut out",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/chair.jpg",
+      "title": "Navy cardigan, seated",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/set.jpg",
+      "title": "Pocket shirt and shorts",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/man.jpg",
+      "title": "Checked shirt and a grey notebook",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/tote.jpg",
+      "title": "Olive shirt and canvas bag",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/buttons.jpg",
+      "title": "Four buttons on linen",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/white.jpg",
+      "title": "White cotton shirt, close up",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dress.jpg",
+      "title": "Blue wrap dress",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/legs.jpg",
+      "title": "Black trousers and loafers",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/sage.jpg",
+      "title": "Grey-green shirt, from behind",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/shoes.jpg",
+      "title": "Black suede flats",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/bag.jpg",
+      "title": "Canvas bag, detail",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    }
+  ]
+}

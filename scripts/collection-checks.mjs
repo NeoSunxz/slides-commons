@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { hasAiLabel } from './ai-label.mjs';
 
 // The one place that lists the licenses a contributed template may use.
 // Each entry: SPDX id -> regexes that all must match the LICENSE file text (loose check).
@@ -77,6 +78,7 @@ function checkPhotos(ctx, photos, bare, at) {
     if (p.ai !== true && /\bAI[- ]generated\b/i.test(p.note ?? '')) out.push(`${at} ${who}: "note" says the picture is AI-generated but "ai" is not true. Fix: set "ai": true so the site and the pack disclose it.`);
     const abs = path.join(dir, ...p.file.split('/'));
     if (!fs.existsSync(abs)) { out.push(`${at} ${who} does not exist (${rel(abs)}). Fix: add the file or remove the entry.`); return; }
+    if (p.ai === true && !hasAiLabel(fs.readFileSync(abs))) out.push(`${at} ${who} is AI-generated but the file's metadata does not say so (image tools drop it when they resize). Fix: run "node scripts/ai-label.mjs ${path.basename(dir)}".`);
     const bytes = fs.statSync(abs).size;
     total += bytes;
     if (bytes > LIMITS.photoBytes) out.push(`${at} ${rel(abs)} is ${kb(bytes)}; the limit is ${kb(LIMITS.photoBytes)} per photo. Fix: downscale it (about 1600 px wide is plenty) or lower the JPEG quality.`);

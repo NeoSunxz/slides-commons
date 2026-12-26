@@ -20,11 +20,11 @@ const ZH = {
   zh: { rel: (s) => ['zh', 't', s, 'index.html'] },
 };
 
-test('the collection is wired as expected: 25 templates, 12 derived, 13 original', () => {
+test('the collection is wired as expected: 26 templates, 12 derived, 14 original', () => {
   expect(COLLECTION, 'style-presets source in sources.json').toBeTruthy();
-  expect(COLLECTION_SLUGS).toHaveLength(25);
+  expect(COLLECTION_SLUGS).toHaveLength(26);
   expect(DERIVED_SLUGS).toHaveLength(12);
-  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'brick-by-brick', 'chalk-talk', 'consulting-report', 'crayon-club', 'impact-report', 'minimal-pitch', 'nine-grid', 'same-room', 'snowline-handbook', 'tech-blue-business', 'toy-launch', 'yellow-line']);
+  expect(ORIGINAL_SLUGS.sort()).toEqual(['boardroom-quarterly', 'brick-by-brick', 'chalk-talk', 'consulting-report', 'crayon-club', 'daylight-studio', 'impact-report', 'minimal-pitch', 'nine-grid', 'same-room', 'snowline-handbook', 'tech-blue-business', 'toy-launch', 'yellow-line']);
   expect(DERIVED_SLUGS.filter((s) => !COLLECTION_SLUGS.includes(s)), 'derivedFrom.slugs names unknown templates').toEqual([]);
   expect(COLLECTION.derivedFrom.url).toBe(STYLE_PRESETS_MD);
   for (const slug of COLLECTION_SLUGS) expect(dirUrl(slug)).toBe(REPO_DIR(slug));

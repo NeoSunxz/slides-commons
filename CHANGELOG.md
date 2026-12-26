@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nine original templates in the Style Presets collection (now 25; 61 in the gallery). Each demo deck is in one language: English, or Chinese for `nine-grid`:
+- Ten original templates in the Style Presets collection (now 26; 62 in the gallery). Each demo deck is in one language: English, or Chinese for `nine-grid`:
   - `crayon-club`: thick wax crayon on saturated paper, for campaign ideas, education and community events.
   - `chalk-talk`: a lecturer's blackboard with chalk diagrams, for teaching and explainers.
   - `snowline-handbook`: a photo-led brand handbook for a fictional snow-wear maker: full-bleed mountain pictures, condensed capitals and fabric close-ups.
@@ -19,8 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `nine-grid`: a Sichuan hotpot brand book, demo deck in Chinese. The brand is fictional and its pictures are AI-generated.
   - `same-room`: options compared in one frame, shown as one flat in six interior styles. The studio is fictional and its pictures are AI-generated.
   - `yellow-line`: a factory introduction guided by the yellow line on the workshop floor. The company is fictional and its pictures are AI-generated.
+  - `daylight-studio`: a clothing brand launch with bright studio portraits, very large light type and a lot of white. The brand is fictional and its pictures are AI-generated.
 - Collection templates may ship photographs when each file is declared in `template.json` (`photos`) with title, author, source and an open license (CC0, public domain, or made for the template). Files stay separate from `template.html`, are limited in size, and the pack carries a generated `PHOTO-CREDITS.md`; the detail page lists the credits too. Packs of templates without photos are unchanged.
-- AI-generated pictures are allowed in templates when declared (`ai: true` with the tool named). The template's page, its pack and the prompt say so; the pictures carry no label.
+- AI-generated pictures are allowed in templates when declared (`ai: true` with the tool named). The template's page, its pack and the prompt say so; the pictures carry no visible label. The label is written into each file's metadata (`node scripts/ai-label.mjs <slug>`), and validation requires it.
 - Fonts Architects Daughter, Cabin Sketch, Gochi Hand, IBM Plex Sans Condensed, Libre Caslon Display and Ma Shan Zheng (Fontsource, OFL).
 
 ### Changed

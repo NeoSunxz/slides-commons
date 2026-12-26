@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ostley brand launch (sample)</title>
+<!--
+  Daylight Studio: original design by slides-commons (MIT).
+  Ostley is a fictional brand; prices, shops and dates are sample content.
+  The pictures are AI-generated demo material. Replace them with photographs of your own products.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+    --paper: #fafafa;      /* pages without a full picture */
+    --ink: #23211e;
+    --plan: #e9e6e0;       /* ground of the map, the colour of the studio wall */
+    --water: #c3cdd4;
+    --rule: rgba(35, 33, 30, .35);
+    --stage-bg: #dcdad6;
+    --slide-bg: var(--paper);
+    --sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES
+   Every element is placed with left / top / width in px at 1920x1080.
+   Side margin 88px. Headings start 6px further left so that their stems
+   line up with the text.
+   =========================================== */
+.slide { color: var(--ink); font: 400 28px/1.36 var(--sans); -webkit-font-smoothing: antialiased; }
+.slide.plan { --slide-bg: var(--plan); }
+.slide > * { position: absolute; }
+.slide img { display: block; max-width: none; max-height: none; object-fit: cover; }
+
+/* ---- Type: very large and tight, or small. Nothing in between ---- */
+h1, h2 { font-weight: 400; white-space: nowrap; }
+h2 { font-size: 116px; line-height: .98; letter-spacing: -.045em; }
+h2.xl { font-size: 196px; font-weight: 300; line-height: .92; }
+.giant { font-size: 420px; font-weight: 300; line-height: .86; letter-spacing: -.065em; white-space: nowrap; }
+.lead { font-size: 54px; line-height: 1.1; letter-spacing: -.03em; }
+strong { font-weight: 500; letter-spacing: -.01em; }
+.note { font-size: 24px; opacity: .85; }
+.brand, .num { top: 1008px; font-size: 24px; line-height: 1.4; }
+.brand { left: 88px; }
+.num { left: 1700px; width: 132px; text-align: right; }
+
+/* ---- Cover: one box per letter; the gap after the third is where the head goes ---- */
+.name { left: 0; top: 150px; width: 1920px; display: flex; justify-content: center; font-size: 290px; line-height: 1; }
+.name span { width: 262px; text-align: center; }
+.name span:nth-child(4) { margin-left: 90px; }
+
+/* ---- Lists: term left, value right, one hairline per row ---- */
+.list div { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); }
+.list dt { white-space: nowrap; }
+.counts { left: 1470px; top: 80px; width: 362px; }
+.counts div { height: 62px; }
+.prices { left: 88px; top: 350px; width: 1020px; }
+.prices div { height: 120px; }
+.cities { left: 848px; top: 500px; width: 984px; }
+.cities div { height: 116px; }
+.prices dt, .cities dt { font-size: 64px; line-height: 1; letter-spacing: -.035em; }
+.prices dd { font-size: 34px; }
+
+/* ---- Map ---- */
+.map { left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; font: 400 28px var(--sans); fill: var(--ink); }
+.map path { fill: none; }
+.street { stroke: #fff; stroke-width: 18; }
+.water { stroke: var(--water); stroke-width: 100; }
+.walk { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 14; }
+</style>
+</head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover: the model stands between the letters; back-front.webp is her head and shoulders, cut out -->
+<section class="slide active visible" id="s1">
+    <img src="photos/back.jpg" alt="Woman in a black sleeveless dress, seen from behind, in front of a pale wall" style="left: 0; top: 0; width: 1920px; height: 1080px">
+    <h1 class="name" aria-label="Ostley"><span>O</span><span>S</span><span>T</span><span>L</span><span>E</span><span>Y</span></h1>
+    <img src="photos/back-front.webp" alt="" style="left: 650px; top: 60px; width: 620px; height: 700px">
+    <p class="lead" style="left: 88px; top: 880px">Clothes for<br>most days</p>
+    <p style="left: 1330px; top: 956px">Brand launch</p>
+    <p style="left: 1600px; top: 918px">9 March 2027<br>Hangzhou</p>
+</section>
+
+<!-- 2 The observation: one large sentence, one portrait -->
+<section class="slide" id="s2">
+    <img src="photos/chair.jpg" alt="Man in a navy cardigan sitting on a wooden chair, looking to the side" style="left: 1112px; top: 0; width: 808px; height: 1080px; object-position: 60% 50%">
+    <h2 class="xl" style="left: 80px; top: 72px">Most<br>wardrobes<br>are full</h2>
+    <p style="left: 88px; top: 850px; width: 640px">The same few pieces get worn every week.<br>We make those few pieces.</p>
+    <p class="brand">Ostley</p>
+</section>
+
+<!-- 3 The brand in one number: figure, pictures, list -->
+<section class="slide" id="s3">
+    <h2 class="giant" style="left: 64px; top: 40px">120</h2>
+    <p style="left: 88px; top: 784px; width: 560px">styles for women and men,<br>in sizes XS to XXL</p>
+    <img src="photos/set.jpg" alt="Oatmeal shirt with two chest pockets and matching shorts" style="left: 860px; top: 88px; width: 520px; height: 780px; object-position: 50% 0%">
+    <dl class="list counts">
+        <div><dt>Shirts</dt><dd>28</dd></div>
+        <div><dt>Trousers</dt><dd>24</dd></div>
+        <div><dt>Knitwear</dt><dd>18</dd></div>
+        <div><dt>T-shirts</dt><dd>16</dd></div>
+        <div><dt>Dresses</dt><dd>14</dd></div>
+        <div><dt>Jackets</dt><dd>12</dd></div>
+        <div><dt>Shoes and bags</dt><dd>8</dd></div>
+    </dl>
+    <img src="photos/man.jpg" alt="Checked shirt over a black T-shirt" style="left: 1470px; top: 592px; width: 362px; height: 276px; object-position: 50% 30%">
+    <p class="brand">Ostley</p>
+    <p class="num">3</p>
+</section>
+
+<!-- 4 How the range works: full picture, text on the wall -->
+<section class="slide" id="s4">
+    <img src="photos/tote.jpg" alt="Olive shirt, black trousers and a large canvas bag, worn over the shoulder" style="left: 0; top: 0; width: 1920px; height: 1080px">
+    <h2 style="left: 1034px; top: 78px">Everything<br>goes with<br>everything</h2>
+    <p style="left: 1040px; top: 850px; width: 520px">We choose the colours first and design the clothes after that. Any shirt goes with any pair of trousers.</p>
+    <p class="num">4</p>
+</section>
+
+<!-- 5 One detail: the picture fills the right half -->
+<section class="slide" id="s5">
+    <h2 style="left: 82px; top: 78px">Sewn to<br>stay on</h2>
+    <p style="left: 88px; top: 850px; width: 640px">Four holes, sewn through twice.<br>A spare is sewn inside every shirt.</p>
+    <img src="photos/buttons.jpg" alt="Four brown buttons on washed linen" style="left: 960px; top: 0; width: 960px; height: 1080px; object-position: 50% 45%">
+    <p class="brand">Ostley</p>
+</section>
+
+<!-- 6 The fabric: headline and facts above, a band of picture below -->
+<section class="slide" id="s6">
+    <h2 style="left: 82px; top: 78px">It will not<br>shrink</h2>
+    <p style="left: 860px; top: 96px; width: 300px"><strong>Washed first</strong><br>We wash the cotton<br>before we cut it.</p>
+    <p style="left: 1220px; top: 96px; width: 300px"><strong>Midweight</strong><br>120 grams per<br>square metre.</p>
+    <p style="left: 1580px; top: 96px; width: 252px"><strong>Easy care</strong><br>Wash at 40&nbsp;°C.<br>Dry on a line.</p>
+    <img src="photos/white.jpg" alt="Collar and shoulder of a white cotton shirt" style="left: 0; top: 440px; width: 1920px; height: 640px; object-position: 50% 1.8%">
+</section>
+
+<!-- 7 Prices: a list and one picture -->
+<section class="slide" id="s7">
+    <h2 style="left: 82px; top: 78px">What things cost</h2>
+    <p style="left: 88px; top: 226px; width: 800px">We do not hold sales. The price is the same all season.</p>
+    <dl class="list prices">
+        <div><dt>T-shirts</dt><dd>from ¥79</dd></div>
+        <div><dt>Shirts</dt><dd>from ¥199</dd></div>
+        <div><dt>Trousers</dt><dd>from ¥259</dd></div>
+        <div><dt>Dresses</dt><dd>from ¥299</dd></div>
+        <div><dt>Cardigans</dt><dd>from ¥399</dd></div>
+    </dl>
+    <img src="photos/dress.jpg" alt="Woman in a blue wrap dress" style="left: 1240px; top: 0; width: 680px; height: 1080px; object-position: 60% 60%">
+    <p class="brand">Ostley</p>
+</section>
+
+<!-- 8 Service: picture in the middle, three steps on the right -->
+<section class="slide" id="s8">
+    <h2 style="left: 82px; top: 78px">Hemming<br>is free</h2>
+    <img src="photos/legs.jpg" alt="Black trousers and black loafers, legs crossed" style="left: 620px; top: 0; width: 720px; height: 1080px; object-position: 60% 60%">
+    <p style="left: 1428px; top: 96px; width: 404px"><strong>Bring them in</strong><br>Any Ostley trousers, in any shop.</p>
+    <p style="left: 1428px; top: 473px; width: 404px"><strong>Try them on</strong><br>We pin the length while you wear your own shoes.</p>
+    <p style="left: 1428px; top: 850px; width: 404px"><strong>Wait 30 minutes</strong><br>Or pick them up later that day.</p>
+    <p class="brand">Ostley</p>
+    <p class="num">8</p>
+</section>
+
+<!-- 9 Four shops: one picture and a list -->
+<section class="slide" id="s9">
+    <img src="photos/sage.jpg" alt="Woman with short dark hair in a grey-green shirt, from behind" style="left: 0; top: 0; width: 760px; height: 1080px; object-position: 50% 20%">
+    <h2 style="left: 842px; top: 78px">Four shops<br>in 2027</h2>
+    <dl class="list cities">
+        <div><dt>Hangzhou</dt><dd>20 March</dd></div>
+        <div><dt>Shanghai</dt><dd>June</dd></div>
+        <div><dt>Chengdu</dt><dd>September</dd></div>
+        <div><dt>Beijing</dt><dd>December</dd></div>
+    </dl>
+    <p class="num">9</p>
+</section>
+
+<!-- 10 The first shop, as a map -->
+<section class="slide plan" id="s10">
+    <svg class="map" viewBox="0 0 1920 1080" role="img" aria-label="Map: the shop is on Wutong Road, four minutes on foot from Canal Street metro station">
+        <path class="water" d="M-40 960C300 900 520 1010 900 960S1500 800 1980 860"/>
+        <path class="street" d="M-40 640H1980M1010 -40V930M1330 -40V880M1700 -40V850M700 640V960M1010 300H1980M1330 470H1980M260 640V930M700 800H1330"/>
+        <path class="walk" d="M1700 470V640H1180"/>
+        <circle cx="1180" cy="640" r="20"/><circle cx="1700" cy="470" r="11"/>
+        <text x="1672" y="450" text-anchor="end">Canal Street metro</text><text x="1180" y="706" text-anchor="middle">Ostley</text>
+        <text x="88" y="616">Wutong Road</text><text x="1470" y="915">Canal</text>
+    </svg>
+    <h2 style="left: 82px; top: 78px">18 Wutong<br>Road</h2>
+    <p style="left: 88px; top: 340px; width: 700px">Four minutes on foot from Canal Street metro.<br>Open every day from 10:00 to 21:00.</p>
+    <p class="brand">Ostley</p>
+    <p class="num">10</p>
+</section>
+
+<!-- 11 For the press: the samples on offer -->
+<section class="slide" id="s11">
+    <img src="photos/shoes.jpg" alt="Black suede flats on a stone floor" style="left: 88px; top: 88px; width: 860px; height: 707px">
+    <h2 style="left: 1034px; top: 78px">Borrow<br>anything for<br>two weeks</h2>
+    <img src="photos/bag.jpg" alt="Canvas bag" style="left: 1040px; top: 470px; width: 270px; height: 340px">
+    <img src="photos/dress.jpg" alt="Blue wrap dress" style="left: 1334px; top: 470px; width: 270px; height: 340px; object-position: 60% 28%">
+    <p style="left: 1040px; top: 850px; width: 600px">Samples go out for shoots and reviews.<br>press@ostley.example</p>
+    <p class="brand">Ostley</p>
+    <p class="num">11</p>
+</section>
+
+<!-- 12 Closing: the date as the largest line -->
+<section class="slide" id="s12">
+    <img src="photos/man.jpg" alt="Man in a checked shirt looking down at a grey notebook" style="left: 0; top: 0; width: 620px; height: 1080px; object-position: 50% 0%">
+    <h2 class="giant" style="left: 690px; top: 20px">20<br>March</h2>
+    <p style="left: 708px; top: 850px; width: 460px">18 Wutong Road, Hangzhou<br>Doors open at 10:00</p>
+    <p class="note" style="left: 1240px; top: 850px; width: 592px">Sample content. Ostley is a fictional brand. Prices, dates and addresses are made up, and the pictures are AI&#8209;generated.</p>
+</section>
+
+</main></div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, navigation links. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

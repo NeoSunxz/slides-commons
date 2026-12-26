@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { ROOT, SITE, readZip, monitor, normalizeEol } from './helpers.mjs';
 import { SCRIPTS, run, makeRoot, collectionSource, writeSources, scaffoldGood } from './fixture-factory.mjs';
+import { addAiLabel, hasAiLabel } from '../scripts/ai-label.mjs';
 
 const tmpDirs = [];
 const tmp = (p) => { const d = makeRoot(p); tmpDirs.push(d); return d; };
@@ -70,6 +71,7 @@ test.describe('photo checks (fixtures)', () => {
     ['"ai": true without a note', editMeta((m) => { m.photos[0].ai = true; delete m.photos[0].note; }), [/"ai": true requires "note" naming the AI model or tool/]],
     ['note says AI-generated but "ai" is not set', editMeta((m) => { m.photos[0].note = 'AI-generated with some tool; terms allow redistribution.'; }), [/"note" says the picture is AI-generated but "ai" is not true/]],
     ['note says "AI generated" (no hyphen), "ai": false', editMeta((m) => { m.photos[0].ai = false; m.photos[0].note = 'This is AI generated.'; }), [/"note" says the picture is AI-generated but "ai" is not true/]],
+    ['"ai": true but no AI label in the file', editMeta((m) => { m.photos[0].ai = true; m.photos[0].note = 'AI-generated with ToolX; its terms allow redistribution.'; }), [/photos\/a\.jpg\) is AI-generated but the file's metadata does not say so/, /node scripts\/ai-label\.mjs/]],
     ['remote raster image', editHtml((t) => t.replace('<body>', '<body><img src="https://example.org/x.jpg" alt="">')), [/references a remote raster image \(https:\/\/example\.org\/x\.jpg\)/, /never hotlink/]],
   ];
   for (const [title, mutate, patterns] of CASES) {
@@ -81,9 +83,42 @@ test.describe('photo checks (fixtures)', () => {
     });
   }
 
-  test('"ai": true with a note naming the tool passes', () => {
-    const r = validateCase(editMeta((m) => { m.photos[0].ai = true; m.photos[0].note = 'AI-generated with ToolX; its terms allow redistribution.'; }));
+  test('"ai": true with a note naming the tool and the label in the file passes', () => {
+    const r = validateCase(both(
+      editMeta((m) => { m.photos[0].ai = true; m.photos[0].note = 'AI-generated with ToolX; its terms allow redistribution.'; }),
+      ({ tdir }) => { const p = path.join(tdir, 'photos', 'a.jpg'); fs.writeFileSync(p, addAiLabel(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xda]), bytes(100)]), 'ToolX')); }));
     expect(r.status, r.out).toBe(0);
+  });
+
+  test('addAiLabel: one XMP segment after JFIF, pixels untouched, second run changes nothing', () => {
+    const jfif = Buffer.from([0xff, 0xe0, 0, 4, 1, 2]);
+    const rest = Buffer.from([0xff, 0xda, 9, 9, 9, 0xff, 0xd9]);
+    const src = Buffer.concat([Buffer.from([0xff, 0xd8]), jfif, rest]);
+    expect(hasAiLabel(src)).toBe(false);
+    const out = addAiLabel(src, 'Tool <X>');
+    expect(hasAiLabel(out)).toBe(true);
+    expect(out.subarray(0, 8)).toEqual(src.subarray(0, 8));
+    expect(out.readUInt16BE(8)).toBe(0xffe1);
+    expect(out.subarray(8 + 2 + out.readUInt16BE(10))).toEqual(rest);
+    expect(out.toString('utf8')).toContain('Tool &lt;X&gt;');
+    expect(addAiLabel(out, 'Tool <X>')).toBe(out);
+    expect(() => addAiLabel(Buffer.from('not a jpeg'), 'x')).toThrow(/not a JPEG or WebP/);
+  });
+
+  test('addAiLabel: WebP with transparency gets an XMP chunk, plain WebP is refused', () => {
+    const chunk = (id, body) => { const h = Buffer.alloc(8); h.write(id, 0, 'latin1'); h.writeUInt32LE(body.length, 4); return Buffer.concat([h, body]); };
+    const riff = (...chunks) => { const b = Buffer.concat([Buffer.from('WEBP'), ...chunks]); return chunkRiff(b); };
+    const chunkRiff = (b) => { const h = Buffer.alloc(8); h.write('RIFF', 0, 'latin1'); h.writeUInt32LE(b.length, 4); return Buffer.concat([h, b]); };
+    const src = riff(chunk('VP8X', Buffer.from([0x10, 0, 0, 0, 1, 0, 0, 1, 0, 0])), chunk('ALPH', bytes(10)), chunk('VP8 ', bytes(20)));
+    const out = addAiLabel(src, 'ToolX');
+    expect(hasAiLabel(out)).toBe(true);
+    expect(out[20]).toBe(0x14);
+    expect(out.readUInt32LE(4)).toBe(out.length - 8);
+    expect(out.length % 2).toBe(0);
+    expect(out.subarray(21, src.length)).toEqual(src.subarray(21));
+    expect(out.subarray(src.length, src.length + 4).toString()).toBe('XMP ');
+    expect(addAiLabel(out, 'ToolX')).toBe(out);
+    expect(() => addAiLabel(riff(chunk('VP8 ', bytes(20))), 'ToolX')).toThrow(/save it as JPEG/);
   });
 
   test('a template without "photos" still gets the old messages', () => {

@@ -1,17 +1,17 @@
 # Style Presets collection
 
-Twenty-five slide templates for slides-commons, in two groups:
+Twenty-six slide templates for slides-commons, in two groups:
 
 - **12 derived templates** built from the 12 style presets in
   [`STYLE_PRESETS.md`](https://github.com/zarazhangrui/frontend-slides/blob/main/STYLE_PRESETS.md)
   of **frontend-slides** by Zara Zhang (MIT). Each preset in that file is a
   short recipe (fonts, a few colors, some signature elements); this collection
   turns each one into a complete template.
-- **13 original templates** designed from scratch by slides-commons
+- **14 original templates** designed from scratch by slides-commons
   contributors: four white-background business decks, three drawn decks, a
   snow-wear brand handbook, an impact report, a toy company's product launch,
-  a Sichuan hotpot brand book, an interior design comparison and a factory
-  introduction. They are not based on Zara
+  a Sichuan hotpot brand book, an interior design comparison, a factory
+  introduction and a clothing brand launch. They are not based on Zara
   Zhang's presets or on any other work.
 
 Every template has a demo deck (`template.html`), a full design system
@@ -30,10 +30,10 @@ Applies to the 12 derived templates only (see the table below):
 - They are derivative works. They are not made, reviewed or endorsed by the
   frontend-slides author.
 
-The 13 original templates (`consulting-report`, `boardroom-quarterly`,
+The 14 original templates (`consulting-report`, `boardroom-quarterly`,
 `minimal-pitch`, `tech-blue-business`, `crayon-club`, `chalk-talk`,
 `snowline-handbook`, `impact-report`, `brick-by-brick`, `toy-launch`,
-`nine-grid`, `same-room`, `yellow-line`) are original works by slides-commons
+`nine-grid`, `same-room`, `yellow-line`, `daylight-studio`) are original works by slides-commons
 contributors, MIT licensed (see `LICENSE`).
 
 Every download pack includes this collection's `LICENSE` and the
@@ -52,7 +52,7 @@ screenshots/<slug>-<n>.png       1920x1080 screenshots, three per template
 
 ## Templates
 
-All 25 are done.
+All 26 are done.
 
 ### Derived from frontend-slides STYLE_PRESETS.md
 
@@ -88,3 +88,4 @@ All 25 are done.
 | `nine-grid` | Nine Grid | Sichuan hotpot brand book in Chinese: a three-by-three grid, one brush character, one dish per page | original |
 | `same-room` | Same Room | Options compared in one frame: the same room in six styles, one wall colour per option, strips that form one room | original |
 | `yellow-line` | Yellow Line | Factory introduction: a yellow floor line runs through every slide, dips, turns into a route and joins the real one | original |
+| `daylight-studio` | Daylight Studio | Brand launch: bright portraits in front of one pale wall, very large light type, near-white pages | original |

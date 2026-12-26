@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { SITE, ALL_SLUGS, DESIGN_SLUGS, OVERLAY_SLUGS, readZip } from './helpers.mjs';
 
-const GENERIC = ['broadside', 'editorial-tri-tone', 'pin-and-paper', 'pink-script', 'retro-windows', 'scatterbrain', 'signal', 'stencil-tablet', 'studio', 'crayon-club', 'snowline-handbook', 'impact-report', 'brick-by-brick', 'nine-grid', 'same-room', 'toy-launch', 'yellow-line'];
+const GENERIC = ['broadside', 'editorial-tri-tone', 'pin-and-paper', 'pink-script', 'retro-windows', 'scatterbrain', 'signal', 'stencil-tablet', 'studio', 'crayon-club', 'snowline-handbook', 'impact-report', 'brick-by-brick', 'nine-grid', 'daylight-studio', 'same-room', 'toy-launch', 'yellow-line'];
 const CONCRETE_EXPECTED = { 'neo-grid-bold': ['#ECECE8', 'bg'], vellum: ['#2A3870', 'navy'], 'swiss-modern': ['#ffffff', 'white'] };
 
 const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
