@@ -258,6 +258,9 @@ zip（以 `<slug>/` 为根）：
     - `compose.yml`、`compose.dev.yml`、`docker/dev.mjs` 仍未跟踪，等维护者决定（未提交）。
   - 下一步：维护者审阅 → v0.7.0 PR（dev→main）。「转换技能扩展」计划三项已全部完成。
 - 2026-12-26：新模板并入 v0.7.0（维护者决定，不再另发 v0.8.0）：style-presets 集合新增 10 套原创模板（crayon-club、chalk-talk、snowline-handbook、impact-report、brick-by-brick、toy-launch、nine-grid、same-room、yellow-line、daylight-studio），集合共 26 套，画廊共 62 套。集合模板可附带声明过的照片（开放许可）；AI 生成图片须标 `ai: true`，并用 `scripts/ai-label.mjs` 把标识写进文件元数据，校验强制。新增项目内技能 brand-deck（不在网站发布）。`wheel.spec.mjs` 不稳定项已修。
-  - 验证：`npm run validate` 通过（62 模板、4 来源）；`npm test` 1468 通过、6 跳过、0 失败。10 套新模板都用 `deck-export.mjs` 混合模式导出，退出码全部为 0。
-  - 未验证：生成的 .pptx 仍未在 PowerPoint 中打开过；Seedream 图片能否以 MIT 再分发和商用，条款没有写明，待向灵知、RunningHub 或火山引擎确认。
-  - 下一步：维护者确认 → 本分支推到 `dev` → v0.7.0 PR（dev→main）→ 合并后在 `main` 打 tag。
+  - 验证：`npm run validate` 通过（62 模板、4 来源）；`npm test` 1471 通过、6 跳过、1 失败（取 Google 字体的请求被网络中断，单独重跑 5 遍都通过）。
+  - 维护者确认：Seedream 图片可以随模板发布；可编辑模式的导出结果可以接受。
+  - PPT 导出默认改为可编辑模式（原为混合模式）；矢量图里的普通标注变成可编辑文字。62 套全部重新导出，并把 685 页从 .pptx 画回来与浏览器截图对比，修掉一批装饰丢失的问题（见 CHANGELOG `[0.7.0]` Fixed）。
+  - 经验：测试不能依赖本机字体，CI 的中文字体不同；改导出工具后要做全画廊对比，只看单套会漏。
+  - 未验证：修复后的导出结果未再用 PowerPoint 打开；Keynote、Google Slides、Windows、macOS 未测。
+  - 下一步：PR #10（dev→main）检查通过后由维护者合并 → 在 `main` 打 tag `v0.7.0`。

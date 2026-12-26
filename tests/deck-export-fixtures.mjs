@@ -20,6 +20,8 @@ export const A_STRINGS = {
   tableCells: ['CellOne', 'CellTwo', 'CellThree', 'CellFour'],
   chartTitle: 'ChartCaptionText',
   chartLabels: ['JanLabel', 'FebLabel', 'MarLabel'],
+  svgLines: ['NoteLineOne', 'NoteLineTwo'], // two tspans on two lines
+  svgKept: ['AxisTurned', 'CoveredWord'], // rotated / under a later shape: stay in the picture
   ghost: 'GhostWord',
   notes1: 'NotesForSlideOne speak slowly',
   notes3: 'NotesForSlideFour check the chart',
@@ -86,6 +88,9 @@ th{background:#ddd}
     <text x="150" y="495" font-size="30" text-anchor="middle" font-family="Arial">${S.chartLabels[0]}</text>
     <text x="400" y="495" font-size="30" text-anchor="middle" font-family="Arial">${S.chartLabels[1]}</text>
     <text x="650" y="495" font-size="30" text-anchor="middle" font-family="Arial">${S.chartLabels[2]}</text>
+    <g transform="translate(340 30) scale(0.5)" fill="#a04020"><text font-size="60" font-family="Arial"><tspan x="0" y="60">${S.svgLines[0]}</tspan><tspan x="0" y="140" font-weight="700">${S.svgLines[1]}</tspan></text></g>
+    <text transform="translate(40 400) rotate(-90)" font-size="30" font-family="Arial">${S.svgKept[0]}</text>
+    <text x="100" y="40" font-size="30" font-family="Arial">${S.svgKept[1]}</text><rect x="90" y="10" width="220" height="40" fill="#ffffff" fill-opacity="0.6"/>
   </svg>
   <p>${S.chartTitle}</p>
   <p class="ghost">${S.ghost}</p>
@@ -247,4 +252,43 @@ export function deckK() {
 <section class="slide">${K_CLIPS.picture.map(box).join('')}</section>
 <section class="slide"><div style="clip-path:inset(0)"><table><tr><td>KCellOne</td><td>KCellTwo</td></tr><tr><td>KCellThree</td><td>KCellFour</td></tr></table></div></section>
 ${PAGER}</body></html>`;
+}
+
+/** (l) decoration that is easy to lose when each element becomes an object of its own (editable mode). Two slides. */
+export function deckL() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Deck L</title><style>${BASE_CSS}
+body{background:#102030}
+.behind{position:fixed;inset:0;background:linear-gradient(90deg,#ff0000,#0000ff)}
+.slide{background:transparent;color:#fff}
+.arrow{position:absolute;left:200px;top:300px;width:0;height:0;border-top:20px solid transparent;border-bottom:20px solid transparent;border-left:30px solid #00ff00}
+.stem{position:absolute;left:600px;top:300px;width:0;height:200px}
+.stem::before{content:"";position:absolute;left:-2px;top:0;width:4px;height:200px;background:#ffff00}
+.stem::after{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:#ffff00}
+.wrap{position:absolute;left:900px;top:300px;width:420px;margin:0}
+.wrap mark{background:#000;color:#fff}
+.outline{position:absolute;left:1400px;top:300px;margin:0;font-size:120px;color:transparent;-webkit-text-stroke:3px #fff}
+.lead{position:absolute;left:200px;top:600px;width:520px;margin:0}
+.lead i{display:inline-block;width:40px;height:20px;background:#0f0;margin-right:10px}
+.cols{position:absolute;left:900px;top:600px;width:900px;height:200px;column-count:2;column-gap:60px;margin:0;column-fill:auto}
+.cols::first-letter{font-size:150px;float:left;line-height:.8}
+.two{background:#fff;color:#222}
+td{padding:10px 20px;border:0}
+td small{display:block;font-size:20px}
+.ring{box-shadow:inset 0 0 0 4px #cc0000}
+</style></head><body><div class="behind"></div>
+<section class="slide"><h1>PaintTitle</h1>
+  <div class="arrow"></div><div class="stem"></div>
+  <p class="wrap">Before <mark>this highlight runs over more than one line</mark> after</p>
+  <p class="outline">OUT</p>
+  <p class="lead"><i></i>LeadText stands behind an inline mark and wraps to a second line here</p>
+  <p class="cols">Dropped capital text fills the first column and then goes on at the top of the second column, where the reader finds the rest of it and also the end.</p>
+</section>
+<section class="slide two"><h2>Count <span id="n">0</span></h2>
+  <p style="position:absolute;left:300px;top:700px;margin:0;font-size:120px">8<span style="font-size:30px">unit</span></p>
+  <table><tr><td><small>SmallAbove</small>BigBelow</td><td class="ring">RingCell</td></tr></table>
+</section>
+${PAGER}<script>
+document.addEventListener('slidechange', (e) => { const n = document.getElementById('n'); if (e.detail !== 1) { n.textContent = '0'; return; }
+  const t0 = performance.now(); const tick = (t) => { const k = Math.min(1, (t - t0) / 1500); n.textContent = String(Math.max(0, Math.floor(k * 847))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+</script></body></html>`;
 }

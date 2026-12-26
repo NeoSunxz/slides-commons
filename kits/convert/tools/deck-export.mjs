@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // deck-export.mjs: export a single-file HTML slide deck to .pptx (PowerPoint, Keynote, Google Slides) and/or PDF.
 //
-//   node deck-export.mjs <deck.html> [--out file.pptx] [--mode hybrid|editable|image] [--pdf [file.pdf]]
+//   node deck-export.mjs <deck.html> [--out file.pptx] [--mode editable|hybrid|image] [--pdf [file.pdf]]
 //                        [--no-pptx] [--keep-screens <dir>] [--slides 1,3-5] [--scale 1|2] [--json] [--force] [--browser <path>]
 //
 // What it does: opens the deck in a real browser (headless Chrome, Edge or Chromium; Playwright's Chromium is used when
@@ -9,14 +9,16 @@
 // paging mechanisms the slides-commons preview knows (<deck-stage>, class-based .slide/.active, geometry / scroll-snap),
 // reads the RENDERED geometry and computed styles of each slide (never the source CSS) and writes:
 //
-//   hybrid    (default) one picture per slide as the background, with the text made transparent, plus native editable
-//             text boxes and native tables on top. Text that cannot be mapped faithfully stays in the picture (reported).
-//   editable  like hybrid, and additionally solid boxes, borders, rounded rectangles and simple shadows become native
-//             shapes and <img> becomes a picture; gradients, SVG, filters and other decoration are captured as images.
+//   editable  (default) native text boxes and tables; solid boxes, borders, rounded rectangles and simple shadows become
+//             native shapes, and each <img> is a picture of its own. Gradients, SVG drawings, filters and other decoration
+//             are captured as separate pictures. Text that cannot be mapped faithfully stays in a picture (reported).
+//   hybrid    one picture per slide as the background, with the text made transparent, plus the same native text boxes and
+//             tables on top: closest to the original, but the decoration is one picture.
 //   image     one picture per slide (looks identical, nothing editable); the slide's text is in the picture's alt text.
 //
 // In every mode <aside class="notes"> becomes the slide's speaker notes and http/https/mailto links stay links.
-// Canvas: 1 CSS px = 1 pt, 1920x1080 px = 24384000 x 13716000 EMU. Charts and SVG are pictures. Animations are not exported
+// Canvas: 1 CSS px = 1 pt, 1920x1080 px = 24384000 x 13716000 EMU. SVG drawings are pictures; their plain upright labels become text
+// boxes. Animations are not exported
 // (the final state of each slide is). Fonts are not embedded: the summary lists the fonts the recipient needs installed.
 //
 // Zero npm dependencies, Node 22+. The browser is driven over the DevTools protocol (127.0.0.1 only, temporary profile,
@@ -58,7 +60,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { installScx } from './deck-export-page.mjs';
-import { buildPptx, checkPptx, imageSize } from './deck-export-pptx.mjs';
+import { buildPptx, checkPptx, imageSize, pngSolidColor } from './deck-export-pptx.mjs';
 import { mergePdfs, imagePdf, pdfStats } from './deck-export-pdf.mjs';
 
 const EXIT = { OK: 0, LOST: 1, USAGE: 2, NO_BROWSER: 3, BROWSER: 4, EXISTS: 5, LIBS: 6 };
@@ -72,9 +74,10 @@ const USAGE = `usage: node deck-export.mjs <deck.html> [options]
 Options:
   --out <file.pptx>        where to write the .pptx (default: <deck name>.pptx in the current folder; a generic deck name such
                            as index / template / slides / deck / presentation uses the parent folder's name instead)
-  --mode hybrid|editable|image
-                           hybrid (default): picture background + editable text and tables; editable: also native shapes
-                           and pictures; image: one picture per slide, text only in the alt text
+  --mode editable|hybrid|image
+                           editable (default): editable text and tables, native shapes, separate pictures; hybrid: one
+                           picture per slide behind editable text and tables; image: one picture per slide, text only in
+                           the alt text
   --pdf [file.pdf]         also write a PDF (vector, selectable text; default name: <deck name>.pdf)
   --no-pptx                with --pdf: write only the PDF
   --keep-screens <dir>     also save reference pictures: slide-NN.png (the slide as the browser shows it, text visible) and, in
@@ -93,7 +96,7 @@ Exit codes: 0 done, every check passed | 1 done but a check failed (text lost, p
   2 usage error or unreadable input | 3 no browser found | 4 browser did not start, deck did not load, or slides could not be
   stepped through | 5 output file exists (use --force) | 6 a browser was found but a system library is missing`;
 function parseArgs(argv) {
-  const a = { deck: null, out: null, mode: 'hybrid', pdf: false, pdfOut: null, noPptx: false, keepScreens: null, slides: null, scale: 2, json: false, force: false, browser: null };
+  const a = { deck: null, out: null, mode: 'editable', pdf: false, pdfOut: null, noPptx: false, keepScreens: null, slides: null, scale: 2, json: false, force: false, browser: null };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
     const val = () => { if (i + 1 >= argv.length) throw new Fail(EXIT.USAGE, `${t} needs a value`); return argv[++i]; };
@@ -113,7 +116,7 @@ function parseArgs(argv) {
     else throw new Fail(EXIT.USAGE, `unexpected argument ${t}`);
   }
   if (!a.deck) throw new Fail(EXIT.USAGE, 'no deck file given');
-  if (!['hybrid', 'editable', 'image'].includes(a.mode)) throw new Fail(EXIT.USAGE, `--mode must be hybrid, editable or image (got ${a.mode})`);
+  if (!['hybrid', 'editable', 'image'].includes(a.mode)) throw new Fail(EXIT.USAGE, `--mode must be editable, hybrid or image (got ${a.mode})`);
   if (!(a.scale >= 1 && a.scale <= 3)) throw new Fail(EXIT.USAGE, '--scale must be between 1 and 3');
   if (a.noPptx && !a.pdf) throw new Fail(EXIT.USAGE, '--no-pptx needs --pdf (nothing to write otherwise)');
   return a;
@@ -537,7 +540,7 @@ async function run({ cdp, deckPath, deckDir, base, pptxOut, pdfOut, found, handl
       if (s2 !== sig) { sig = s2; stableSince = Date.now(); }
       else {
         // Nothing running and all text fully opaque: no entrance effect is waiting, so a short quiet period is enough.
-        const [, n, sum, anims] = sig.split(':').map(Number);
+        const [, n, sum, anims] = sig.split(':').map(Number); // index : texts : opacity sum : animations : text hash
         const idle = anims === 0 && sum === n * 20;
         if (Date.now() - stableSince >= (idle ? 240 : 600)) break;
       }
@@ -652,7 +655,22 @@ async function run({ cdp, deckPath, deckDir, base, pptxOut, pdfOut, found, handl
           if (buf.length > 2.5e6) { data = await png(clip, { format: 'jpeg', quality: 92 }); ext = 'jpg'; }
           slide.bgPic = { x: 0, y: 0, w: m.w, h: m.h, img: imgKey(data, ext), descr: `Slide ${idx + 1} background; its text is in the editable text boxes.` };
           rec.pictures = 1;
-        } else slide.bg = m.bg;
+        } else {
+          slide.bg = m.bg;
+          // What the deck paints behind the slide element (a page-level canvas, gradient or picture) becomes a background picture.
+          if (!m.covers) {
+            await ev('__scx.backdrop(true)');
+            try {
+              if (!pngSolidColor(await png(clip, { scale: 1 }))) {
+                let data = await png(clip), ext = 'png';
+                if (data.length > 2.5e6) { data = await png(clip, { format: 'jpeg', quality: 92 }); ext = 'jpg'; }
+                slide.bgPic = { x: 0, y: 0, w: m.w, h: m.h, img: imgKey(data, ext), descr: `Slide ${idx + 1} background` };
+                rec.pictures++;
+                warn('captured as a picture: page background behind the slide');
+              }
+            } finally { await ev('__scx.backdrop(false)'); }
+          }
+        }
         let n = 0;
         for (const it of m.items) {
           n++;
@@ -867,7 +885,7 @@ function printSummary(s) {
     if (inPic && s.mode !== 'image') L.push(`    ${inPic} character(s) are in the picture only (listed above), none lost`);
   }
   if (s.warnings.length) { L.push('  warnings:'); for (const w of s.warnings) L.push(`    - ${w}`); }
-  if (s.mode !== 'image' && s.pptx) L.push('  note: charts and SVG are pictures; animations and transitions are not exported; the .pptx has not been opened in PowerPoint by this tool.');
+  if (s.mode !== 'image' && s.pptx) L.push('  note: SVG drawings are pictures (their plain labels are text boxes); animations and transitions are not exported; the .pptx has not been opened in PowerPoint by this tool.');
   console.log(L.join('\n'));
 }
 

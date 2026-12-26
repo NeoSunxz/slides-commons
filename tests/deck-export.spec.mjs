@@ -13,7 +13,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 import { ROOT, SITE, makeTempDir, readZip, extractZip } from './helpers.mjs';
 import { writeZip } from './pptx-fixture.mjs';
-import { A_STRINGS as S, D_LOST, deckA, deckB, deckC, deckD, deckE, deckF, F_TOKENS, deckG, G_BG, deckH, deckJ, J_STACKS, deckK, K_CLIPS } from './deck-export-fixtures.mjs';
+import { A_STRINGS as S, D_LOST, deckA, deckB, deckC, deckD, deckE, deckF, F_TOKENS, deckG, G_BG, deckH, deckJ, J_STACKS, deckK, K_CLIPS, deckL } from './deck-export-fixtures.mjs';
 
 const TOOLS_DIR = path.join(ROOT, 'kits', 'convert', 'tools');
 const TOOL_FILES = ['deck-export.mjs', 'deck-export-page.mjs', 'deck-export-pptx.mjs', 'deck-export-pdf.mjs'];
@@ -286,11 +286,12 @@ test.describe('deck-export CLI', () => {
     fs.mkdirSync(path.join(work, 'my decks'));
     const eDeck = path.join(work, 'my decks', 'deck \u00e9 \u6d4b\u8bd5.html');
     fs.writeFileSync(eDeck, deckE()); decks.e = eDeck; hashes.e = sha(eDeck);
-    write('f.html', deckF()); write('g.html', deckG()); write('h.html', deckH()); write('j.html', deckJ()); write('k.html', deckK());
+    write('f.html', deckF()); write('g.html', deckG()); write('h.html', deckH()); write('j.html', deckJ()); write('k.html', deckK()); write('l.html', deckL());
     write('empty.html', '<!doctype html><html><body><h1>Not a deck</h1><p>one page</p></body></html>');
     const jobs = {
       aHybrid: ['a.html', '--mode', 'hybrid', '--out', out('a-hybrid.pptx'), '--pdf', out('a.pdf'), '--json'],
-      aHybrid2: ['a.html', '--out', out('a-hybrid-2.pptx'), '--json'],
+      aHybrid2: ['a.html', '--mode', 'hybrid', '--out', out('a-hybrid-2.pptx'), '--json'],
+      aDefault: ['a.html', '--out', out('a-default.pptx'), '--json'],
       aEditable: ['a.html', '--mode', 'editable', '--out', out('a-editable.pptx'), '--json'],
       aImage: ['a.html', '--mode', 'image', '--scale', '1', '--out', out('a-image.pptx'), '--json'],
       b: ['b.html', '--out', out('b.pptx'), '--json'],
@@ -300,15 +301,16 @@ test.describe('deck-export CLI', () => {
       cRange: ['c.html', '--slides', '9', '--out', out('c-range.pptx'), '--json'],
       d: ['d.html', '--out', out('d.pptx'), '--json'],
       e: ['@e', '--out', path.join(work, 'out dir', 'sub', 'e out.pptx'), '--json'],
-      g1: ['g.html', '--scale', '1', '--out', out('g1.pptx'), '--json'],
-      g2: ['g.html', '--scale', '1', '--out', out('g2.pptx'), '--json'],
-      g3: ['g.html', '--scale', '1', '--out', out('g3.pptx'), '--json'],
-      g4: ['g.html', '--scale', '1', '--out', out('g4.pptx'), '--json'],
-      g5: ['g.html', '--scale', '1', '--out', out('g5.pptx'), '--json'],
+      g1: ['g.html', '--mode', 'hybrid', '--scale', '1', '--out', out('g1.pptx'), '--json'],
+      g2: ['g.html', '--mode', 'hybrid', '--scale', '1', '--out', out('g2.pptx'), '--json'],
+      g3: ['g.html', '--mode', 'hybrid', '--scale', '1', '--out', out('g3.pptx'), '--json'],
+      g4: ['g.html', '--mode', 'hybrid', '--scale', '1', '--out', out('g4.pptx'), '--json'],
+      g5: ['g.html', '--mode', 'hybrid', '--scale', '1', '--out', out('g5.pptx'), '--json'],
       gImage: ['g.html', '--mode', 'image', '--scale', '1', '--out', out('g-image.pptx'), '--json'],
-      h: ['h.html', '--out', out('h.pptx'), '--json'],
+      h: ['h.html', '--mode', 'hybrid', '--out', out('h.pptx'), '--json'],
       j: ['j.html', '--out', out('j.pptx'), '--json'],
       k: ['k.html', '--out', out('k.pptx'), '--json'],
+      l: ['l.html', '--out', out('l.pptx'), '--json'],
       f: ['f.html', '--out', out('f.pptx'), '--json'],
       empty: ['empty.html', '--out', out('empty.pptx'), '--json'],
     };
@@ -321,7 +323,7 @@ test.describe('deck-export CLI', () => {
   test.afterAll(() => { if (work) fs.rmSync(work, { recursive: true, force: true }); });
 
   test('deck A (class-based) exits 0 with --json on stdout, 4 slides, no console errors, no check failures', () => {
-    for (const k of ['aHybrid', 'aHybrid2', 'aEditable', 'aImage']) {
+    for (const k of ['aHybrid', 'aHybrid2', 'aDefault', 'aEditable', 'aImage']) {
       const r = results[k];
       expect(r.status, `${k}: ${why(r)}`).toBe(0);
       expect(r.json, `${k}: stdout must be the JSON summary only`).toBeTruthy();
@@ -372,8 +374,9 @@ test.describe('deck-export CLI', () => {
     for (const str of [S.tableHead, S.tableLeft, ...S.tableCells, 'HeadThree']) expect(text(s3), `slide 3 has "${str}"`).toContain(nospace(str));
     for (const str of [S.chartTitle, S.ghost, 'Chart']) expect(text(s4), `slide 4 has "${str}"`).toContain(nospace(str));
     // SVG text is a picture by design: it is not lost, it is reported
-    for (const l of S.chartLabels) expect(text(s4), 'svg label is not text').not.toContain(l);
-    expect(results.aHybrid.json.textLeftInPicture.byReason.svg).toBe(S.chartLabels.join('').length);
+    for (const l of [...S.chartLabels, ...S.svgLines]) expect(text(s4), 'a plain svg label is text').toContain(l);
+    for (const l of S.svgKept) expect(text(s4), 'a rotated or covered svg label stays in the picture').not.toContain(l);
+    expect(results.aHybrid.json.textLeftInPicture.byReason).toEqual({ svg: S.svgKept.join('').length });
     // runs
     expect(runOf(s1.xml, S.bold), 'bold run').toMatch(/<a:rPr[^>]* b="1"/);
     expect(runOf(s1.xml, S.italic), 'italic run').toMatch(/<a:rPr[^>]* i="1"/);
@@ -485,7 +488,7 @@ test.describe('deck-export CLI', () => {
       [S.title, S.titleCjk, S.bold, S.italic, S.colour, S.sep, S.sepB, '·'],
       [...S.bullets, ...S.numbered, S.link, S.badLink],
       [S.tableHead, S.tableLeft, ...S.tableCells],
-      [S.chartTitle, S.ghost, ...S.chartLabels],
+      [S.chartTitle, S.ghost, ...S.chartLabels, ...S.svgLines, ...S.svgKept],
     ];
     pkg.slides.forEach((sl, i) => {
       expect(sl.texts, `${sl.name}: image mode has no text boxes`).toEqual([]);
@@ -512,7 +515,8 @@ test.describe('deck-export CLI', () => {
     expect(text(s4)).toContain(S.chartTitle);
     expect(s3.xml).toContain('<a:tbl>');
     expect(s4.xml, 'chart is a picture').toContain('<p:pic>');
-    for (const l of S.chartLabels) expect(text(s4)).not.toContain(l);
+    for (const l of [...S.chartLabels, ...S.svgLines]) expect(text(s4)).toContain(l);
+    for (const l of S.svgKept) expect(text(s4)).not.toContain(l);
     const c = results.aEditable.json.counts;
     expect(c.shapes, 'solid slide backgrounds / table cells as shapes').toBeGreaterThan(0);
     expect(c.tables).toBe(1);
@@ -520,6 +524,64 @@ test.describe('deck-export CLI', () => {
     for (const sl of pkg.slides) expect(sl.xml).not.toMatch(/<a:buSzPct val="100000"\/>/);
     const info = imageInfo(firstPicture(pkg, s4));
     expect(info.error).toBeUndefined();
+  });
+
+  test('editable is the default mode: the same bytes as --mode editable', () => {
+    expect(results.aDefault.json.mode).toBe('editable');
+    expect(fs.readFileSync(out('a-default.pptx')).equals(fs.readFileSync(out('a-editable.pptx')))).toBe(true);
+  });
+
+  test('svg labels: placed where the browser draws them, with size, colour and weight, one box per line', () => {
+    const s4 = readPptx(out('a-editable.pptx')).slides[3];
+    const boxPx = (l) => Object.fromEntries(Object.entries(geom(boxOf(s4.xml, l))).map(([k, v]) => [k, v / 12700]));
+    const [jan, feb, mar] = S.chartLabels.map((l) => boxPx(l));
+    const mid = (g) => g.x + g.w / 2;
+    expect(Math.abs(mid(feb) - mid(jan) - 250), 'centred on x=150 and x=400').toBeLessThan(1.5);
+    expect(Math.abs(mid(mar) - mid(feb) - 250)).toBeLessThan(1.5);
+    expect(Math.abs(jan.y - feb.y)).toBeLessThan(0.5);
+    const [one, two] = S.svgLines.map((l) => boxPx(l));
+    expect(Math.abs(two.y - one.y - 40), '80 units apart, scaled by 0.5').toBeLessThan(1.5);
+    const run = runOf(s4.xml, S.svgLines[0]);
+    expect(run, '60 units scaled by 0.5').toMatch(/<a:rPr[^>]* sz="3000"/);
+    expect(run).toContain('<a:srgbClr val="A04020"/>');
+    expect(run).not.toMatch(/ b="1"/);
+    expect(runOf(s4.xml, S.svgLines[1])).toMatch(/<a:rPr[^>]* b="1"/);
+  });
+
+  test('editable mode keeps decoration that is not inside the box of its element: page background, border arrows, wrapped highlights, pseudo-elements, outlined text', () => {
+    const r = results.l;
+    expect(r.status, why(r)).toBe(0);
+    const pkg = readPptx(out('l.pptx'));
+    expect(packageProblems(pkg, { slides: 2 })).toEqual([]);
+    const s1 = pkg.slides[0];
+    const pics = (s1.xml.match(/<p:pic>[\s\S]*?<\/p:pic>/g) ?? []).map((p) => Object.fromEntries(Object.entries(geom(p)).map(([k, v]) => [k, v / 12700])));
+    const covers = (l, t, w, h) => pics.slice(1).some((p) => p.x <= l + 1 && p.y <= t + 1 && p.x + p.w >= l + w - 1 && p.y + p.h >= t + h - 1 && p.w < 1000);
+    expect(pics[0], 'the gradient behind the slide is the first picture').toMatchObject({ x: 0, y: 0, w: 1920, h: 1080 });
+    expect(covers(200, 300, 30, 40), 'arrow drawn with borders').toBe(true);
+    expect(covers(585, 285, 30, 215), 'stem and dot of a zero-width element').toBe(true);
+    const warn = r.json.warnings.join('\n');
+    expect(warn).toMatch(/page background behind the slide/);
+    expect(warn).toMatch(/shape drawn with borders/);
+    expect(warn).toMatch(/highlight over several lines/);
+    expect(r.json.textLeftInPicture.byReason, 'outlined text with a transparent fill is kept, as a picture').toEqual({ 'text stroke': 3 });
+    // room for the inline mark at the start of the line
+    expect(boxOf(s1.xml, 'LeadText stands behind an inline mark and wraps to a second line here')).toMatch(/<a:pPr[^>]* indent="6\d{5}"/);
+    // the drop cap stays part of its word, and the second column is a text box of its own, beside the first
+    const cols = (s1.xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g) ?? []).filter((sp) => /Dropped|the end\./.test(sp));
+    expect(cols).toHaveLength(2);
+    expect(cols[0]).toContain('Dropped capital');
+    expect(geom(cols[1]).x - geom(cols[0]).x).toBeGreaterThan(400 * 12700);
+  });
+
+  test('a number that counts up is exported with its final value; table cells keep the visual order and an inset ring', () => {
+    const s2 = readPptx(out('l.pptx')).slides[1];
+    expect(text(s2)).toContain('847');
+    const fig = geom(boxOf(s2.xml, '8unit'));
+    expect(Math.abs(fig.x / 12700 - 300), 'a big figure with a small unit is not a drop cap: the box starts at the figure').toBeLessThan(1.5);
+    expect(s2.xml.indexOf('SmallAbove')).toBeGreaterThan(0);
+    expect(s2.xml.indexOf('SmallAbove')).toBeLessThan(s2.xml.indexOf('BigBelow'));
+    const ring = (s2.xml.match(/<a:tc>[\s\S]*?<\/a:tc>/g) ?? []).find((c) => c.includes('RingCell'));
+    expect((ring.match(/<a:ln[LRTB] w="50800">\s*<a:solidFill><a:srgbClr val="CC0000"/g) ?? []).length).toBe(4);
   });
 
   test('deck B (opacity-0 [data-anim] revealed by staggered timers): complete both with and without prefers-reduced-motion support', () => {

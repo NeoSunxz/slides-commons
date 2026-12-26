@@ -464,6 +464,36 @@ function resolveTarget(source, target) {
   return base.join('/');
 }
 
+/** 'RRGGBB' when every pixel of an 8-bit RGB / RGBA PNG has the same colour, else null. */
+export function pngSolidColor(data) {
+  if (data.length < 33 || data.readUInt32BE(0) !== 0x89504e47 || data[24] !== 8 || data[28] !== 0) return null;
+  const n = data[25] === 2 ? 3 : data[25] === 6 ? 4 : 0;
+  if (!n) return null;
+  const w = data.readUInt32BE(16), h = data.readUInt32BE(20), parts = [];
+  for (let p = 8; p + 8 <= data.length;) {
+    const len = data.readUInt32BE(p);
+    if (data.toString('latin1', p + 4, p + 8) === 'IDAT') parts.push(data.subarray(p + 8, p + 8 + len));
+    p += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(parts)), stride = w * n;
+  let prev = Buffer.alloc(stride);
+  let first = null;
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], row = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
+    for (let i = 0; i < stride; i++) {
+      const a = i >= n ? row[i - n] : 0, b = prev[i], c = i >= n ? prev[i - n] : 0;
+      let add = 0;
+      if (f === 1) add = a; else if (f === 2) add = b; else if (f === 3) add = (a + b) >> 1;
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      row[i] = (row[i] + add) & 255;
+    }
+    first ??= Buffer.from(row.subarray(0, n));
+    for (let i = 0; i < stride; i++) if (row[i] !== first[i % n]) return null;
+    prev = row;
+  }
+  return first ? first.toString('hex', 0, 3).toUpperCase() : null;
+}
+
 export function imageSize(data, ext) {
   if (ext === 'png' || (data[0] === 0x89 && data[1] === 0x50)) {
     if (data.length < 33 || data.readUInt32BE(0) !== 0x89504e47 || data.toString('latin1', 12, 16) !== 'IHDR') return null;

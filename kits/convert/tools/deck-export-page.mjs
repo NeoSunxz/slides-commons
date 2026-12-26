@@ -133,15 +133,16 @@ export function installScx() {
     const st = S.state();
     if (!st) return '';
     const root = S.slideEl(st.index);
-    let n = 0, sum = 0;
+    let n = 0, sum = 0, h = 0; // h: hash of the text, so a number that is still counting up is not 'settled'
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let t = tw.nextNode(); t; t = tw.nextNode()) {
       if (!/\S/.test(t.data) || !t.parentElement) continue;
       let op = 1;
       for (let e = t.parentElement; e && e !== root.parentElement; e = e.parentElement) op *= parseFloat(gcs(e).opacity) || 0;
       n++; sum += Math.round(op * 20);
+      for (let i = 0; i < t.data.length; i++) h = (h * 31 + t.data.charCodeAt(i)) | 0;
     }
-    return `${st.index}:${n}:${sum}:${document.getAnimations().length}`;
+    return `${st.index}:${n}:${sum}:${document.getAnimations().length}:${h}`;
   };
   S.pending = function (el) {
     const imgs = Array.from(el.querySelectorAll('img')).filter((i) => !i.complete);
@@ -424,7 +425,7 @@ export function installScx() {
     return { forced };
   };
   S.extract = function (cfg) {
-    const mode = cfg.mode || 'hybrid';
+    const mode = cfg.mode || 'editable';
     const revealInfo = S.reveal();
     infoCache.clear();
     const st = S.state();
@@ -518,6 +519,7 @@ export function installScx() {
 
     // container paragraphs ------------------------------------------------------------------------------
     // Walks the inline content of `box` (not entering other blocks), returns paragraphs [{ runs, chars }].
+    const hasDropCap = (box) => { const f = gcs(box, '::first-letter').float; return f === 'left' || f === 'right'; }; // not a big figure with a small unit (8%)
     function inlineParagraphs(box, bi) {
       const paras = [];
       let cur = null;
@@ -545,7 +547,8 @@ export function installScx() {
         if (!rg.getClientRects().length && /\S/.test(data)) { hide('no layout box (clipped to nothing)', data.replace(/\s+/g, '')); return; }
         const reason = blockReason(par, tn);
         const fillC = parseColor(pc.webkitTextFillColor || pc.color);
-        const invisible = fillC.a * pi.opEff < 0.01 && reason !== 'gradient-text';
+        const outlined = reason === 'text stroke' && parseColor(pc.webkitTextStrokeColor).a > 0.01 && pi.opEff >= 0.01;
+        const invisible = fillC.a * pi.opEff < 0.01 && reason !== 'gradient-text' && !outlined;
         if (invisible) { hide('transparent text colour', data.replace(/\s+/g, '')); return; }
         const fs = px(pc.fontSize) * pi.scale;
         if (fs < 1) return;
@@ -594,6 +597,9 @@ export function installScx() {
           const t = TT(ch, tt, prevLetter);
           prevLetter = isLetter(ch);
           if (outside) { hide(par.closest('[data-sc-amb]') ? 'moved out of view by an ambient animation (marquee / ticker)' : 'outside the slide or clipped by an ancestor', ch); continue; }
+          // the text goes on in the next column: a text box of its own
+          const lc = cur.chars[cur.chars.length - 1];
+          if (rd && lc && rd.b <= lc.t + 1 && rd.l > lc.r) { endPara(); newPara(); }
           const sp = pend && cur.chars.length && !stay && cur.lastRun;
           pend = false;
           addChar(t, rd, runBase, stay, pc, tn, sp);
@@ -620,7 +626,8 @@ export function installScx() {
         if (rd && cur.chars.length && !/justify/.test(bi.c.textAlign)) {
           const pc2 = cur.chars[cur.chars.length - 1];
           const ov = Math.min(pc2.b, rd.b) - Math.max(pc2.t, rd.t);
-          if (ov >= 0.5 * Math.min(pc2.b - pc2.t, rd.b - rd.t) && rd.l >= pc2.r - 1) {
+          const afterDropCap = cur.chars.length === 1 && hasDropCap(box) && pc2.b - pc2.t > 1.7 * (rd.b - rd.t); // T|his: no space inside the word
+          if (!afterDropCap && ov >= 0.5 * Math.min(pc2.b - pc2.t, rd.b - rd.t) && rd.l >= pc2.r - 1) {
             const sp = base.sz * 0.28;
             const excess = (rd.l - pc2.r) - (spaceBefore ? sp : 0);
             const host = spaceBefore ? spaceRun : (fresh ? last : run);
@@ -670,7 +677,10 @@ export function installScx() {
     function layoutPara(p, bi, box, bullet) {
       const lines = [];
       let prev = null;
-      for (const ch of p.chars) {
+      // a drop cap (::first-letter) spans several lines: it must not count for the line pitch
+      const [c0, c1] = p.chars;
+      p.dropCap = !!(c1 && hasDropCap(box) && c0.b - c0.t > 1.7 * (c1.b - c1.t));
+      for (const ch of p.dropCap ? p.chars.slice(1) : p.chars) {
         const l = lines[lines.length - 1];
         const h = ch.b - ch.t;
         if (l) {
@@ -800,6 +810,8 @@ export function installScx() {
           if (align === 'left' || align === 'justify') x1 += slack; else if (align === 'right') x0 -= slack; else { x0 -= slack / 2; x1 += slack / 2; }
         }
         let marL = 0, indent = 0;
+        // something else (an inline icon or dot) stands at the start of the first line: keep that room free
+        if (!bullet && !p.dropCap && n > 1 && align === 'left') { const lead = first.l - Math.min(...lines.slice(1).map((l) => l.l)); if (lead > 3) indent = lead; }
         if (bullet) { const hang = Math.max(12, Math.round(maxSz * 1.1)); x0 -= hang; marL = hang; indent = -hang; }
         const para = {
           align, lnPts: n > 1 ? Math.round(pitch * 100) / 100 : 0, spcBefPts: 0, marL, indent, bullet,
@@ -894,6 +906,18 @@ export function installScx() {
         if (col.a < 0.01) return null;
         return { w, color: hex(col), alpha: col.a, style: sty };
       };
+      // the cell's borders; a hard inset shadow (a ring, or a bar along one side) or an outline is drawn as a border too
+      const cellBorders = (cc) => {
+        const b = { l: side(cc, 'Left'), r: side(cc, 'Right'), t: side(cc, 'Top'), b: side(cc, 'Bottom') };
+        for (const q of parseShadows(cc.boxShadow)) {
+          if (!q.inset || q.blur > 0.5 || q.alpha < 0.01) continue;
+          const w = { l: q.spread + q.x, r: q.spread - q.x, t: q.spread + q.y, b: q.spread - q.y };
+          for (const k of ['l', 'r', 't', 'b']) if (w[k] > 0.4) b[k] = { w: w[k], color: q.color, alpha: q.alpha, style: 'solid' };
+        }
+        const oc = parseColor(cc.outlineColor);
+        if (cc.outlineStyle !== 'none' && px(cc.outlineWidth) > 0 && oc.a > 0.01) for (const k of ['l', 'r', 't', 'b']) b[k] = { w: px(cc.outlineWidth), color: hex(oc), alpha: oc.a, style: cc.outlineStyle };
+        return b;
+      };
       for (let r = 0; r < nrow; r++) {
         const row = { h: rowH[r], cells: [] };
         for (let c = 0; c < ncol; c++) {
@@ -902,9 +926,8 @@ export function installScx() {
           if (g.r !== r || g.c !== c) { row.cells.push({ hMerge: g.c !== c, vMerge: g.r !== r && g.c === c }); if (g.r !== r && g.c !== c) row.cells[row.cells.length - 1].vMerge = true; continue; }
           const td = g.td;
           const cc = gcs(td);
-          const paras = [];
+          const found = []; // { para, top, bot }, put in the order they stand on the page below
           const boxes = [td, ...Array.from(td.querySelectorAll('*')).filter((d) => !isInlineDisplay(gcs(d).display) && gcs(d).display !== 'none' && !LEAF.has(d.tagName))];
-          let prevBottom = null;
           for (const bx of boxes) {
             if (noteEls.has(bx)) continue;
             const bi = info(bx);
@@ -924,20 +947,21 @@ export function installScx() {
               const bullet = bulletFor(bx, bi, pi);
               const hang = bullet ? Math.max(12, Math.round(Math.max(...rr2.map((q) => q.sz)) * 1.1)) : 0;
               const txt = rr2.map((q) => q.t).join('');
-              paras.push({
-                align: alignOf(bi.c), lnPts: pitch > 0 ? Math.round(pitch * 100) / 100 : 0, spcBefPts: prevBottom === null ? 0 : Math.max(0, Math.round((top - prevBottom) * 10) / 10), marL: hang, indent: -hang, bullet,
+              found.push({ top, bot, para: {
+                align: alignOf(bi.c), lnPts: pitch > 0 ? Math.round(pitch * 100) / 100 : 0, spcBefPts: 0, marL: hang, indent: -hang, bullet,
                 runs: rr2.map((q) => ({ el: q.el, t: q.t, sz: q.sz, b: q.b, i: q.i, u: q.u, strike: q.strike, color: q.color, alpha: q.alpha, spc: q.spc, lang: q.lang, href: q.href, family: q.family })), text: txt,
-              });
-              prevBottom = bot;
+              } });
             });
           }
+          found.sort((a, b) => a.top - b.top);
+          const paras = found.map((f, i) => { if (i) f.para.spcBefPts = Math.max(0, Math.round((f.top - found[i - 1].bot) * 10) / 10); return f.para; });
           const va = cc.verticalAlign;
           const fill = cfg.mode === 'editable' ? bgOf(td) : null;
           const bw = (s) => px(cc[`border${s}Width`]);
           row.cells.push({
             cs: g.cs, rs: g.rs, paras, anchor: va === 'middle' ? 'ctr' : va === 'bottom' ? 'b' : 't', fill,
             mar: { l: px(cc.paddingLeft) + bw('Left') / 2, r: px(cc.paddingRight) + bw('Right') / 2, t: px(cc.paddingTop) + bw('Top') / 2, b: px(cc.paddingBottom) + bw('Bottom') / 2 },
-            borders: cfg.mode === 'editable' ? { l: side(cc, 'Left'), r: side(cc, 'Right'), t: side(cc, 'Top'), b: side(cc, 'Bottom') } : null,
+            borders: cfg.mode === 'editable' ? cellBorders(cc) : null,
           });
         }
         out.rows.push(row);
@@ -963,12 +987,58 @@ export function installScx() {
         return { x: nums[0] || 0, y: nums[1] || 0, blur: nums[2] || 0, spread: nums[3] || 0, inset, color: hex(col), alpha: col.a };
       });
     }
+    const makesContext = (e) => {
+      const c = gcs(e), par = e.parentElement ? gcs(e.parentElement) : null;
+      return (c.zIndex !== 'auto' && (c.position !== 'static' || (par && /flex|grid/.test(par.display)))) || parseFloat(c.opacity) < 1 || c.transform !== 'none' || c.filter !== 'none' || c.isolation === 'isolate'
+        || c.mixBlendMode !== 'normal' || c.position === 'fixed' || c.position === 'sticky' || c.clipPath !== 'none' || (c.maskImage && c.maskImage !== 'none');
+    };
+    // A ::before / ::after with a negative z-index sinks behind the background of a plain ancestor: the browser does not show
+    // it, so a capture of the element on its own must not show it either.
+    const sunk = (el, ps) => {
+      if (!(ps.position !== 'static' && Number(ps.zIndex) < 0) || makesContext(el)) return false;
+      for (let e = el.parentElement; e && e !== document.body && e !== document.documentElement && !makesContext(e); e = e.parentElement) if (parseColor(gcs(e).backgroundColor).a > 0.99) return true;
+      return false;
+    };
+    // Viewport box of an absolutely positioned ::before / ::after that may paint outside its element, else null.
+    const pseudoBox = (el, ps) => {
+      if (ps.position !== 'absolute' || !(parseFloat(ps.width) >= 0) || !(parseFloat(ps.height) >= 0)) return null;
+      let cb = el;
+      while (cb && cb !== root && gcs(cb).position === 'static' && gcs(cb).transform === 'none') cb = cb.parentElement;
+      if (!cb) return null;
+      const k = info(cb).scale, q = cb.getBoundingClientRect(), cc = gcs(cb);
+      const add = ps.boxSizing === 'border-box' ? [0, 0] : [px(ps.paddingLeft) + px(ps.paddingRight) + px(ps.borderLeftWidth) + px(ps.borderRightWidth), px(ps.paddingTop) + px(ps.paddingBottom) + px(ps.borderTopWidth) + px(ps.borderBottomWidth)];
+      const w = px(ps.width) + add[0], h = px(ps.height) + add[1];
+      const l = px(cc.borderLeftWidth) + px(ps.left) + px(ps.marginLeft), t = px(cc.borderTopWidth) + px(ps.top) + px(ps.marginTop);
+      let pts = [[0, 0], [w, 0], [0, h], [w, h]];
+      if (ps.transform !== 'none') {
+        const mt = new DOMMatrix(ps.transform), [ox, oy] = ps.transformOrigin.split(' ').map(px);
+        pts = pts.map(([x, y]) => { const z = mt.transformPoint(new DOMPoint(x - ox, y - oy)); return [z.x + ox, z.y + oy]; });
+      }
+      let e = 0;
+      for (const sh of parseShadows(ps.boxShadow)) if (!sh.inset) e = Math.max(e, Math.max(Math.abs(sh.x), Math.abs(sh.y)) + sh.blur * 1.5 + Math.max(0, sh.spread));
+      for (const b of String(ps.filter).matchAll(/blur\(([\d.]+)px\)/g)) e += 3 * Number(b[1]);
+      const xs = pts.map((z) => z[0]), ys = pts.map((z) => z[1]);
+      return { l: q.left + (l + Math.min(...xs) - e) * k, t: q.top + (t + Math.min(...ys) - e) * k, r: q.left + (l + Math.max(...xs) + e) * k, b: q.top + (t + Math.max(...ys) + e) * k };
+    };
+    // How far a filter paints outside the box it is applied to (its own, or one of an ancestor inside the slide).
+    const filterSpread = (el) => {
+      let m = 0;
+      for (let e = el; e && e !== root.parentElement; e = e.parentElement) {
+        const f = gcs(e).filter;
+        if (!f || f === 'none') continue;
+        const k = info(e).scale;
+        for (const b of f.matchAll(/blur\(([\d.]+)px\)/g)) m += 3 * Number(b[1]) * k;
+        for (const d of f.matchAll(/drop-shadow\(((?:[^()]|\([^()]*\))*)\)/g)) { const n = (d[1].replace(/[a-z]+\([^)]*\)/gi, '').match(/-?[\d.]+(?=px)/g) || []).map(Number); m += (Math.max(Math.abs(n[0] || 0), Math.abs(n[1] || 0)) + 3 * (n[2] || 0)) * k; }
+      }
+      return m;
+    };
     function paintOf(el, bi, key) {
       const c = bi.c;
       const tag = el.tagName;
       const br = el.getBoundingClientRect();
-      if (br.width < 0.5 || br.height < 0.5) return null;
-      if (br.right < X0 - 1 || br.left > X0 + W + 1 || br.bottom < Y0 - 1 || br.top > Y0 + H + 1) return null;
+      const empty = br.width < 0.5 || br.height < 0.5; // may still carry a ::before / ::after with a size of its own
+      const pseudoBoxes = [];
+      if (!empty && (br.right < X0 - 1 || br.left > X0 + W + 1 || br.bottom < Y0 - 1 || br.top > Y0 + H + 1)) return null;
       if (c.visibility !== 'visible' || bi.opEff < 0.01) return null;
       const leaf = /^(svg|canvas|img|video|iframe|object|embed)$/i.test(tag);
       const bg = parseColor(c.backgroundColor);
@@ -990,12 +1060,15 @@ export function installScx() {
         if (pe === '::before' && dotLis.has(el)) continue; // the CSS bullet became a native bullet
         const ps = gcs(el, pe);
         if (!ps || ps.content === 'none' || ps.content === 'normal' || ps.display === 'none') continue;
+        if (sunk(el, ps)) { hideRules.push(`[data-sc-i="${idOf(el)}"]${pe}{visibility:hidden!important}`); continue; }
         const pbg = parseColor(ps.backgroundColor).a > 0.01 || ps.backgroundImage !== 'none';
         const pbd = px(ps.borderTopWidth) + px(ps.borderBottomWidth) + px(ps.borderLeftWidth) + px(ps.borderRightWidth) > 0;
         const str = ps.content.replace(/^"|"$/g, '');
         const ptext = ps.content !== '""' && /\S/.test(str.replace(/\\[0-9a-f]+\s?/gi, 'x'));
         if (pbg || pbd || ptext || ps.content.startsWith('url(') || /counter|attr/.test(ps.content)) {
           pseudo = true;
+          const pb = pseudoBox(el, ps);
+          if (pb) pseudoBoxes.push(pb);
           if (ptext || /counter|attr/.test(ps.content)) {
             gen.push(str);
             const id = idOf(el);
@@ -1004,6 +1077,7 @@ export function installScx() {
           }
         }
       }
+      if (empty && !pseudoBoxes.length) return null;
       const own = bi.own;
       const hasPaint = bg.a > 0.01 || bgImg || sides.length || shadows.length || outline || pseudo;
       if (tag.toLowerCase() === 'img' && !(el.complete && el.naturalWidth > 0)) { warnings.push('an image did not load and was skipped'); return null; }
@@ -1012,8 +1086,12 @@ export function installScx() {
       const restoreText = restore.has(el);
       const clipCut = bi.clips.length > 0 && (shadows.length > 0 || outline || clipCuts(el, [br]));
       const special = own.filter || own.blend || own.mask || (bi.c.clipPath !== 'none' && clipCut);
-      let needsImage = leafPic || bgImg || special || complexShadow || outline || radDiffer || pseudo || restoreText || (hasPaint && (bi.rot || bi.flags.size > 0 || clipCut));
-      if (!hasPaint && !leafPic && !restoreText) return null;
+      // sides of different colours that meet in a mitre (a triangle or arrow drawn with borders)
+      const colRule = c.columnRuleStyle !== 'none' && px(c.columnRuleWidth) > 0 && (c.columnCount !== 'auto' || c.columnWidth !== 'auto');
+      const mitred = [['t', 'r'], ['r', 'b'], ['b', 'l'], ['l', 't']].some(([a, b]) => bw[a] > 2 && bw[b] > 2 && (sides.includes(a) || sides.includes(b)) && (sides.includes(a) !== sides.includes(b) || hex(bcol[a]) !== hex(bcol[b])));
+      const broken = hasPaint && isInlineDisplay(c.display) && !leafPic && el.getClientRects().length > 1; // an inline highlight that wraps
+      let needsImage = mitred || broken || colRule || leafPic || bgImg || special || complexShadow || outline || radDiffer || pseudo || restoreText || (hasPaint && (bi.rot || bi.flags.size > 0 || clipCut));
+      if (!hasPaint && !leafPic && !restoreText && !colRule) return null;
       if (!needsImage) {
         // native shapes
         const res = [];
@@ -1052,12 +1130,32 @@ export function installScx() {
       let m = 0;
       for (const s of shadows) m = Math.max(m, Math.abs(s.x) + Math.abs(s.y) + s.blur * 1.5 + Math.max(0, s.spread));
       if (outline) m = Math.max(m, px(c.outlineWidth) + px(c.outlineOffset));
-      const x0 = Math.max(X0, br.left - m), y0 = Math.max(Y0, br.top - m), x1 = Math.min(X0 + W, br.right + m), y1 = Math.min(Y0 + H, br.bottom + m);
+      m += filterSpread(el);
+      if (restoreText) m = Math.max(m, px(c.fontSize) * bi.scale * 0.15 + px(c.webkitTextStrokeWidth)); // glyphs may reach past the box
+      let box = { l: br.left, t: br.top, r: br.right, b: br.bottom };
+      // in perspective a plane can pass the viewer, and then its reported box is wrong: take all it may paint on
+      if (/^matrix3d/.test(c.transform) && el.parentElement && gcs(el.parentElement).perspective !== 'none') { const q = info(el.parentElement).clip; box = q ? { l: q.l, t: q.t, r: q.r, b: q.b } : { l: X0, t: Y0, r: X0 + W, b: Y0 + H }; }
+      for (const q of pseudoBoxes) box = { l: Math.min(box.l, q.l), t: Math.min(box.t, q.t), r: Math.max(box.r, q.r), b: Math.max(box.b, q.b) };
+      if (/^svg$/i.test(tag) && c.overflowX === 'visible') {
+        // a drawing may paint outside its own box
+        for (const d of el.querySelectorAll('path,rect,circle,ellipse,line,polygon,polyline,text,image,use')) {
+          if (d.closest('defs,symbol,clipPath,mask,pattern,marker')) continue;
+          const dc = gcs(d), q = d.getBoundingClientRect();
+          if (dc.display === 'none' || dc.visibility !== 'visible' || (!q.width && !q.height)) continue;
+          const mt = d.getScreenCTM && d.getScreenCTM();
+          const sw = dc.stroke === 'none' ? 0 : px(dc.strokeWidth) / 2 * (mt ? Math.hypot(mt.a, mt.b) : 1);
+          box = { l: Math.min(box.l, q.left - sw), t: Math.min(box.t, q.top - sw), r: Math.max(box.r, q.right + sw), b: Math.max(box.b, q.bottom + sw) };
+        }
+      }
+      const x0 = Math.max(X0, box.l - m), y0 = Math.max(Y0, box.t - m), x1 = Math.min(X0 + W, box.r + m), y1 = Math.min(Y0 + H, box.b + m);
       if (x1 - x0 < 1 || y1 - y0 < 1) return null;
       const reasons = [];
       if (leafPic) reasons.push(tag.toLowerCase());
       if (bgImg) reasons.push('background image / gradient');
       if (special) reasons.push('filter / mask / blend');
+      if (colRule) reasons.push('column rule');
+      if (mitred) reasons.push('shape drawn with borders');
+      if (broken) reasons.push('highlight over several lines');
       if (complexShadow) reasons.push('complex shadow');
       if (radDiffer) reasons.push('unequal corner radii');
       if (pseudo) reasons.push('::before/::after');
@@ -1065,6 +1163,80 @@ export function installScx() {
       if (restoreText) reasons.push('text kept as image');
       return [{ kind: 'pic', key, x: x0 - X0, y: y0 - Y0, w: x1 - x0, h: y1 - y0, iso: id, deep: !!leafPic, reasons, name: `${tag.toLowerCase()} image`, descr: leafPic && (el.getAttribute('alt') || el.getAttribute('aria-label') || (el.querySelector && el.querySelector('title') && el.querySelector('title').textContent)) || '' }];
     }
+
+    // ---- text inside an inline SVG ------------------------------------------------------------------
+    // A plain <text> (upright, one solid fill, nothing painted over it) becomes text boxes, one per line and per separately
+    // placed piece, and is hidden from the picture. Returns null when the element has to stay in the picture.
+    const svgItems = [];
+    function svgText(el, svg, key) {
+      const parts = [el, ...el.querySelectorAll('*')];
+      if (parts.some((e) => !/^(text|tspan|a|title|desc)$/i.test(e.tagName) || e.hasAttribute('rotate') || e.hasAttribute('textLength'))) return null;
+      const m = el.getScreenCTM && el.getScreenCTM();
+      if (!m || !(m.a > 0) || Math.abs(m.b) > 0.001 || Math.abs(m.c) > 0.001 || Math.abs(m.a - m.d) > 0.01 * m.a) return null;
+      const scale = m.a;
+      const segs = [];
+      let cur = null, space = false;
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let tn = tw.nextNode(); tn; tn = tw.nextNode()) {
+        const par = tn.parentElement;
+        if (/^(title|desc)$/i.test(par.tagName)) continue;
+        if (!/\S/.test(tn.data)) { space = true; continue; }
+        const pi = info(par), c = pi.c;
+        if (c.display === 'none' || c.visibility !== 'visible' || pi.opEff < 0.01) return null;
+        if (Array.from(pi.flags).some((f) => f !== 'rotated')) return null;
+        if (c.writingMode && c.writingMode !== 'horizontal-tb') return null;
+        if (!/^(rgb|color\()/.test(c.fill) || (c.stroke !== 'none' && parseColor(c.stroke).a > 0.01 && px(c.strokeWidth) > 0)) return null;
+        const fill = parseColor(c.fill);
+        const alpha = fill.a * parseFloat(c.fillOpacity || '1') * pi.opEff;
+        const sz = px(c.fontSize) * scale;
+        if (alpha < 0.01 || sz < 1) return null;
+        const deco = decoOf(par);
+        const base = {
+          el: idOf(par), sz, b: Number(c.fontWeight) >= 600, i: /italic|oblique/.test(c.fontStyle), u: deco.u, strike: deco.s, color: hex(fill), alpha: Math.round(alpha * 1000) / 1000,
+          spc: c.letterSpacing === 'normal' ? 0 : px(c.letterSpacing) * scale, lang: langOf(par), href: hrefOf(par), family: c.fontFamily,
+        };
+        const anchor = c.textAnchor === 'middle' ? 'center' : c.textAnchor === 'end' ? 'right' : 'left';
+        const rects = [];
+        let off = 0, prevLetter = false, fresh = true;
+        for (const ch of Array.from(tn.data)) {
+          const o = off; off += ch.length;
+          if (isWs(ch)) { space = true; prevLetter = false; continue; }
+          const rg = document.createRange();
+          rg.setStart(tn, o); rg.setEnd(tn, o + ch.length);
+          const q = Array.from(rg.getClientRects()).find((r) => r.width > 0 && r.height > 0);
+          if (!q) { if (cur && !fresh) { cur.runs[cur.runs.length - 1].t += ch; continue; } return null; }
+          const cxm = (q.left + q.right) / 2, cym = (q.top + q.bottom) / 2;
+          if (cxm < slideBox.l || cxm > slideBox.r || cym < slideBox.t || cym > slideBox.b) return null;
+          if (pi.clip && (cxm < pi.clip.l - 1 || cxm > pi.clip.r + 1 || cym < pi.clip.t - 1 || cym > pi.clip.b + 1)) return null;
+          rects.push(q);
+          const gap = cur ? q.left - cur.r : 0;
+          const joins = cur && Math.min(cur.b, q.bottom) - Math.max(cur.t, q.top) >= 0.5 * Math.min(cur.b - cur.t, q.height) && gap > -0.5 * sz && gap < 0.8 * sz + Math.abs(base.spc);
+          if (!joins) { cur = { l: q.left, r: q.right, t: q.top, b: q.bottom, anchor, runs: [] }; segs.push(cur); fresh = true; } else if (space) cur.runs[cur.runs.length - 1].t += ' ';
+          if (fresh) { cur.runs.push({ ...base, t: '' }); fresh = false; }
+          cur.runs[cur.runs.length - 1].t += TT(ch, c.textTransform, prevLetter);
+          prevLetter = isLetter(ch); space = false;
+          cur.l = Math.min(cur.l, q.left); cur.r = Math.max(cur.r, q.right); cur.t = Math.min(cur.t, q.top); cur.b = Math.max(cur.b, q.bottom);
+        }
+        if (clipCuts(par, rects)) return null;
+      }
+      if (!segs.length) return null;
+      // a shape painted later that may lie over the words: a text box on top would look different
+      for (const o of svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,image,use,foreignObject')) {
+        if (!(el.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING) || o.closest('defs,symbol,clipPath,mask,pattern,marker')) continue;
+        const oc = gcs(o);
+        if (oc.display === 'none' || oc.visibility !== 'visible' || parseFloat(oc.opacity) < 0.01) continue;
+        if (!/^(image|use|foreignObject)$/i.test(o.tagName) && (oc.fill === 'none' || (/^rgb/.test(oc.fill) && parseColor(oc.fill).a * parseFloat(oc.fillOpacity || '1') < 0.01))) continue;
+        const r = o.getBoundingClientRect();
+        if (segs.some((g) => Math.min(g.r, r.right) - Math.max(g.l, r.left) > 1 && Math.min(g.b, r.bottom) - Math.max(g.t, r.top) > 1)) return null;
+      }
+      const id = idOf(el);
+      hideRules.push(`[data-sc-i="${id}"],[data-sc-i="${id}"] *{fill:transparent!important;stroke:transparent!important;text-decoration-color:transparent!important}`);
+      return segs.map((g, gi) => ({
+        kind: 'text', key: [...key, [0, segN++], [0, gi]], x: g.l - X0, y: g.t - Y0, w: g.r - g.l, h: g.b - g.t, anchor: 'ctr', wrap: 'none', lines: 1, tag: 'text', text: g.runs.map((r) => r.t).join(''),
+        paras: [{ align: g.anchor, lnPts: 0, spcBefPts: 0, marL: 0, indent: 0, bullet: null, runs: g.runs }],
+      }));
+    }
+    let segN = 0;
 
     // ---- main walk -----------------------------------------------------------------------------------
     const tag0 = (e) => e.tagName;
@@ -1098,7 +1270,11 @@ export function installScx() {
       list.push({ kind: 'el', el, bi, cx, order });
       if (isLeaf) {
         if (/^svg$/i.test(tag) && c.visibility === 'visible' && bi.opEff >= 0.01) {
-          const tx = Array.from(el.querySelectorAll('text')).map((t) => t.textContent || '').join('').replace(/\s+/g, '');
+          let tx = '';
+          for (const t of el.querySelectorAll('text')) {
+            const its = svgText(t, el, [...cx.key, [0.25, order]]);
+            if (its) svgItems.push(...its); else tx += (t.textContent || '').replace(/\s+/g, '');
+          }
           if (tx) picText.push({ ch: tx, reason: 'svg' });
         }
         return;
@@ -1114,6 +1290,7 @@ export function installScx() {
       if (e.kind !== 'container') continue;
       outItems.push(...emitText(e.el, e.bi, [...e.cx.key, [0.25, e.order]]));
     }
+    outItems.push(...svgItems);
     // elements whose own text stays visible in the picture keep their glyph paint
     const picChars = {};
     for (const p of picText) { picChars[p.reason] = (picChars[p.reason] || '') + p.ch; }
@@ -1158,11 +1335,15 @@ export function installScx() {
       for (let e = root; e; e = e.parentElement) { const c = parseColor(gcs(e).backgroundColor); if (c.a > 0.01) return { color: hex(c), alpha: c.a }; }
       return { color: 'FFFFFF', alpha: 1 };
     })();
+    // a slide with its own opaque, full-size background colour hides whatever lies behind it
+    const rootInfo = info(root), rootR = root.getBoundingClientRect();
+    const covers = parseColor(rootInfo.c.backgroundColor).a > 0.995 && rootInfo.opEff > 0.995 && !rootInfo.flags.size && !rootInfo.clips.length && !(parseFloat(rootInfo.c.borderTopLeftRadius) > 0)
+      && rootR.left <= X0 + 1 && rootR.top <= Y0 + 1 && rootR.right >= X0 + W - 1 && rootR.bottom >= Y0 + H - 1;
     for (const it of outItems) { if (it.kind === 'text') stats.text++; else if (it.kind === 'table') stats.tables++; else if (it.kind === 'pic') stats.pictures++; else stats.shapes++; }
     const picTextOut = Object.entries(picChars).map(([reason, text]) => ({ reason, text }));
     return {
       index: st.index, total: st.total, via: st.via, w: W, h: H, rect: { x: X0, y: Y0, w: W, h: H }, scroll: { x: window.scrollX, y: window.scrollY },
-      inner: root.innerText || '', notes: collectNotes(), title: document.title, htmlLang: lang0, bg: bgc, items: outItems,
+      inner: root.innerText || '', notes: collectNotes(), title: document.title, htmlLang: lang0, bg: bgc, covers, items: outItems,
       picText: picTextOut, hiddenText: Object.values(hiddenBy).join(''), hidden: Object.entries(hiddenBy).map(([why, text]) => ({ why, text })), displayNone, revealed: revealInfo.forced, generated: gen, warnings, stats, fontEls: Array.from(fontEls),
     };
   };
@@ -1200,6 +1381,19 @@ export function installScx() {
     const el = document.querySelector(`[data-sc-i="${id}"]`);
     if (el) el.setAttribute('data-sc-iso', deep ? 'deep' : '');
     return !!el;
+  };
+  // Shows only what lies behind the slide (a page-level canvas, gradient or picture outside the slide element).
+  S.backdrop = function (on) {
+    const root = S.slideEl(S.state().index);
+    let st = document.getElementById('sc-backdrop');
+    if (st) st.remove();
+    root.removeAttribute('data-sc-root');
+    if (!on) return;
+    root.setAttribute('data-sc-root', '');
+    st = document.createElement('style');
+    st.id = 'sc-backdrop';
+    st.textContent = '[data-sc-root],[data-sc-root] *,[data-sc-root]::before,[data-sc-root]::after,[data-sc-root] *::before,[data-sc-root] *::after{visibility:hidden!important}';
+    document.documentElement.appendChild(st);
   };
   S.isoOff = function () {
     document.documentElement.classList.remove('sc-iso');
