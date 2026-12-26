@@ -133,13 +133,15 @@ h1{font-size:96px;margin:0 0 40px}p{font-size:40px}
 </style></head><body>${sec(1)}${sec(2)}${sec(3)}</body></html>`;
 }
 
-/** (d) text that runs past the bottom of a clipped slide: some words can reach neither the picture nor a text box. */
+/** (d) text that runs past the bottom of a clipped slide: some words can reach neither the picture nor a text box.
+ *  Its GapLeft/GapRight line has an 80px inline margin: a gap that needs letter-spacing whatever fonts the machine has. */
 export const D_LOST = 'OverflowLostWord';
 export function deckD() {
   const lines = Array.from({ length: 6 }, (_, k) => `<p style="margin:0">VisibleLine${k + 1}</p>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Deck D</title><style>${BASE_CSS}</style></head><body>
 <section class="slide">
   <h1>OverflowTitle</h1>${lines}
+  <p style="margin:0">GapLeft<span style="margin-left:80px">GapRight</span></p>
   <p style="position:absolute;left:120px;top:1300px;margin:0">${D_LOST} AnotherLostWord below the slide edge</p>
 </section>
 ${PAGER}</body></html>`;

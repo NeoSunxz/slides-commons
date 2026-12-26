@@ -607,7 +607,11 @@ test.describe('deck-export CLI', () => {
     expect(JSON.stringify(r.json.fonts), 'the local fallback face is not what the .pptx names').not.toMatch(/"family":\s*"(DejaVu|Noto Sans CJK)/);
     const body = runOf(pkg.slides[0].xml, 'FontFallbackBody');
     expect(body, 'Latin run').toContain('<a:latin typeface="Ghost Font"/>');
-    expect(runOf(pkg.slides[0].xml, '正文') ?? runOf(pkg.slides[0].xml, '字体回退'), 'CJK run takes the first CJK family of the stack').toContain('<a:ea typeface="Noto Sans SC"/>');
+    // Whether the CJK words get a run of their own depends on the machine's fallback fonts (a run is split where a gap needs
+    // letter-spacing), so look at every run that contains CJK text instead of one that starts with it.
+    const cjkRuns = (pkg.slides[0].xml.match(/<a:r>[\s\S]*?<\/a:r>/g) ?? []).filter((r) => /<a:t>[^<]*[\u4e00-\u9fff]/.test(r));
+    expect(cjkRuns.length, 'runs with CJK text').toBeGreaterThan(0);
+    for (const run of cjkRuns) expect(run, 'CJK text takes the first CJK family of the stack').toContain('<a:ea typeface="Noto Sans SC"/>');
     const warn = r.json.warnings.find((w) => /web font "Ghost Font" did not load here/.test(w));
     expect(warn, `warnings: ${r.json.warnings.join(' / ')}`).toBeTruthy();
     expect(warn).toMatch(/^slide 1:/);
@@ -798,7 +802,7 @@ test.describe('deck-export CLI', () => {
         }
       }
     }
-    expect(spaced, 'the fixtures do produce gap-spacing runs (the title has spaces in a 96px heading)').toBeGreaterThan(0);
+    expect(spaced, 'the fixtures do produce gap-spacing runs (deck D has an 80px inline margin)').toBeGreaterThan(0);
   });
 
   test('exit 4 and cleanup: a page without slides fails with a clear message and writes nothing', () => {
