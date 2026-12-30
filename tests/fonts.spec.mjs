@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test as base, expect } from '@playwright/test';
-import { SITE, ALL_SLUGS, NO_WEBFONT_SLUGS, FONTSHARE_SLUGS, isCjkPackFile, cjkFamiliesRequested, upstreamHtml, readSiteZip, hostOf, EXTERNAL_WHITELIST } from './helpers.mjs';
+import { SITE, ALL_SLUGS, NO_WEBFONT_SLUGS, FONTSHARE_SLUGS, CJK_ONLY_FONT_SLUGS, isCjkPackFile, cjkFamiliesRequested, upstreamHtml, readSiteZip, hostOf, EXTERNAL_WHITELIST } from './helpers.mjs';
 
 // NOTE: deliberately the plain Playwright test (no Google font cache): Google must be unreachable.
 const test = base;
@@ -109,7 +109,7 @@ for (const slug of ALL_SLUGS) {
     const names = entries.filter((e) => !e.isDir && !e.isDirectory).map((e) => e.name);
     // fonts/embed-cjk.mjs, cjk-ranges.json and cjk-licenses/ are CJK tooling (see cjk-embed.spec.mjs), not bundled fonts.
     const fontFiles = names.filter((n) => n.startsWith(`${slug}/fonts/`) && !isCjkPackFile(n));
-    if (NO_WEBFONT_SLUGS.includes(slug) || FONTSHARE_SLUGS.includes(slug)) {
+    if (NO_WEBFONT_SLUGS.includes(slug) || FONTSHARE_SLUGS.includes(slug) || CJK_ONLY_FONT_SLUGS.includes(slug)) {
       // System-font templates and Fontshare-only templates (Fontshare is not in Fontsource) ship no fonts/.
       expect(fontFiles, `${slug} must have no fonts/`).toEqual([]);
       return;
@@ -154,7 +154,7 @@ test('[fonts prompt] Latin-font templates mention fonts/ and base64 (EN+ZH); raw
     const { entries } = readSiteZip(SITE, slug);
     const en = entries.find((e) => e.name === `${slug}/PROMPT.md`).data.toString();
     const zh = entries.find((e) => e.name === `${slug}/PROMPT.zh.md`).data.toString();
-    if (NO_WEBFONT_SLUGS.includes(slug) || FONTSHARE_SLUGS.includes(slug)) {
+    if (NO_WEBFONT_SLUGS.includes(slug) || FONTSHARE_SLUGS.includes(slug) || CJK_ONLY_FONT_SLUGS.includes(slug)) {
       // Only the CJK embed tooling (fonts/embed-cjk.mjs ...) may be mentioned; no bundled Latin fonts folder.
       const latinFonts = /`fonts\/`|fonts\/fonts\.css|woff2|fonts\/(?!embed-cjk\.mjs|cjk-ranges\.json|cjk-licenses\/)/;
       if (!cjkFamiliesRequested(entries, slug).length) {

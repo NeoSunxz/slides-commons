@@ -7,6 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
+### Added
+
+- Ten original templates in the Style Presets collection (now 26; 62 in the gallery). Each demo deck is in one language: English, or Chinese for `nine-grid`:
+  - `crayon-club`: thick wax crayon on saturated paper, for campaign ideas, education and community events.
+  - `chalk-talk`: a lecturer's blackboard with chalk diagrams, for teaching and explainers.
+  - `snowline-handbook`: a photo-led brand handbook for a fictional snow-wear maker: full-bleed mountain pictures, condensed capitals and fabric close-ups.
+  - `impact-report`: a calm, photo-led sustainability report with black and near-white pages and studio product shots.
+  - `brick-by-brick`: cartoon toy bricks for children's programmes and light project stories. The models are lists of real modules, and a checker makes sure they could be built.
+  - `toy-launch`: a toy company's new-product deck for retail buyers, with own 3D renders. The company is fictional.
+  - `nine-grid`: a Sichuan hotpot brand book, demo deck in Chinese. The brand is fictional and its pictures are AI-generated.
+  - `same-room`: options compared in one frame, shown as one flat in six interior styles. The studio is fictional and its pictures are AI-generated.
+  - `yellow-line`: a factory introduction guided by the yellow line on the workshop floor. The company is fictional and its pictures are AI-generated.
+  - `daylight-studio`: a clothing brand launch with bright studio portraits, very large light type and a lot of white. The brand is fictional and its pictures are AI-generated.
+- Collection templates may ship photographs when each file is declared in `template.json` (`photos`) with title, author, source and an open license (CC0, public domain, or made for the template). Files stay separate from `template.html`, are limited in size, and the pack carries a generated `PHOTO-CREDITS.md`; the detail page lists the credits too. Packs of templates without photos are unchanged.
+- AI-generated pictures are allowed in templates when declared (`ai: true` with the tool named). The template's page, its pack and the prompt say so; the pictures carry no visible label. The label is written into each file's metadata (`node scripts/ai-label.mjs <slug>`), and validation requires it.
+- Fonts Architects Daughter, Cabin Sketch, Gochi Hand, IBM Plex Sans Condensed, Libre Caslon Display and Ma Shan Zheng (Fontsource, OFL).
+- Agent skill `slides-commons-deck-to-pptx`: exports an HTML deck to a PowerPoint file and/or a vector PDF. Included in `slides-commons-skills.zip` (now six skills).
+- `deck-export.mjs` (with `deck-export-page.mjs`, `deck-export-pptx.mjs`, `deck-export-pdf.mjs`): zero-dependency exporter. Three .pptx modes: editable (default; editable text, native tables and shapes, each photo a picture of its own), hybrid (one background picture per slide with editable text boxes and native tables on top), and image. Optional vector PDF.
+  - Chromium is driven over CDP; Playwright is only used to locate a binary, otherwise a system Chrome or Edge.
+  - Own deterministic OOXML/zip writer with a built-in package self-check.
+  - Plain upright labels inside an inline SVG become editable text; rotated or covered ones stay in the picture and are reported.
+  - Text is checked against the browser's innerText; lost text exits 1. The hybrid background is captured twice to detect ghost text.
+  - Reduced-motion emulation with settling, reveal handling, native tables with merged cells, native bullets, notes slides, hyperlinks, a font naming rule and a separate East Asian font slot.
+  - Exit codes 0-6, plus `--json`, `--keep-screens`, `--slides`, `--scale`, `--no-pptx` and `--force`.
+  - Ships only in the new skill folder, not in `convert-kit.zip`.
+- Tests: `deck-export.spec.mjs` (44) and `deck-export-fixtures.mjs`.
+
+### Changed
+
+- Very heavy gallery thumbnails (over 190 KB) are encoded with fewer tone levels, which saves 20-30%.
+- CREDITS: only the twelve derived Style Presets templates are described as derivative works.
+- Skills page lists six skills in a 3x2 grid (English and Chinese).
+- README (English and Chinese): new "HTML deck to present or send" row and six skills.
+
+### Fixed
+
+- `wheel.spec.mjs`, flaky since v0.5.0 under load: the test waited for the renderer between the events of one gesture.
+
+Found during review of the new exporter:
+
+- Text silently lost on decks with JS entrance animations (guizang).
+- An `a:buSzPct` schema violation.
+- Lost gaps around separators.
+- Forced reveal overriding an intentionally faded design.
+- Scroll-snap decks capturing one slide twice.
+- A leftover 12 s timer.
+- Fonts named after the export machine's fallback.
+- A Latin font placed in the East Asian slot.
+- Letter-spacing placed on letters.
+- Unclear exit codes for a sandbox failure or a missing library.
+- `--json` not printing for option errors.
+- A race that left ghost text in hybrid backgrounds (6 of 21 runs before the fix, 0 of 20 after; regression test added).
+- Text under a `clip-path` that cuts nothing (a finished reveal) stayed in the picture; it is now editable text, or a native table. In the gallery this affected 6 templates: 2621 characters before, 3 after.
+- Decoration lost or wrong in editable mode, found by drawing all 685 gallery slides back from the .pptx and comparing them with the browser: backgrounds painted outside the slide element, `::before`/`::after` outside their element's box, triangles drawn with borders, highlights that wrap, blur cut off at the edge, SVG drawings that paint outside their box, planes in perspective, column rules, and inset rings on table cells.
+- Numbers that count up were exported before they reached their final value.
+- Outlined text with a transparent fill was missing from the .pptx.
+- Table cells whose label is a block came out in the wrong order; text in several columns and drop caps got a wrong line pitch; text after an inline mark at the start of a line lay under the mark.
+- A test that compared the skills with the last commit and could only pass before v0.7.0 was committed (removed).
+
+### Development
+
+- `compose.dev.yml` and `docker/dev.mjs`: a container that rebuilds the site when a source file changes. A local `compose.yml` is now ignored by git.
+
+### Verification
+
+With the ten new templates:
+
+- `npm run validate`: ok (62 templates).
+- `npm test`: 1471 passed, 6 skipped, 1 failed: a Google Fonts request of `nine-grid` was aborted by the network. That test passed in 5 of 5 re-runs. Only documentation changed after that run.
+- `deck-export.spec.mjs` also passes with the fonts of a stock Ubuntu CI machine (48 tests).
+- All 62 templates exported in editable mode: 60 exit 0; the 2 others (guizang-editorial, stencil-tablet) report their own text that overflows the slide, as before.
+- The maintainer opened exports made with an earlier build of the editable mode and accepted them; the fixes listed above came later and have not been opened in PowerPoint.
+
+Before they were added:
+
+- `npm run validate`: ok (52 templates).
+- `npm test`: 1303 passed, 6 skipped (Docker, opt-in; the Poppler `--run` test, because Poppler is not installed here).
+- 1 failure: `wheel.spec.mjs` terminal-green, a known flaky test unrelated to this change. It now fails on most full runs and is an open item.
+- After the `clip-path` fix: full suite 1303 passed, 6 skipped, 1 failed (the removed self-expiring test; `wheel.spec.mjs` passed this time); then `deck-export`, `kits` and `skills-pages` specs 107 passed. All 52 templates re-exported: same exit codes, no lost text, all valid against the XSDs.
+- All 52 gallery templates exported in hybrid mode with PDF: every slide exported. 50 exit 0; 2 exit 1 because their own text overflows the slide (guizang-editorial slide 3, stencil-tablet slide 6), which is a genuine report, not a tool bug. All 52 PDFs are vector.
+- Validated against the ISO/IEC 29500 transitional XSDs (pml, dml-main) with lxml: all outputs valid; a negative control with an injected bogus element was caught.
+- Read back with python-pptx: text, merged cells (4 in the acceptance table), native bullets, notes, alpha on faded elements (15%).
+- Two fresh-agent acceptance runs given only the skills zip, a Chinese report deck and the raw-grid template. The second was clean: all 137 text-box areas in the backgrounds checked pixel by pixel, no residue. Exports took 6.7 s for 4 slides with PDF and 13 s for 10 slides.
+- Not verified: Keynote and Google Slides, and nothing has run on Windows or macOS.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

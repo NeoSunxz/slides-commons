@@ -19,6 +19,8 @@ const crc32 = zlib.crc32 ?? (() => {
   };
 })();
 
+const HEAVY_BYTES = 190 * 1024; // thumbnails above this get fewer tone levels
+
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function chunk(type, data) {
@@ -149,5 +151,12 @@ export function thumbnail(buf, maxWidth = 640) {
   const tw = Math.min(img.w, maxWidth);
   const th = Math.max(1, Math.round((img.h * tw) / img.w));
   if (tw === img.w) return null; // already small enough: use the original
-  return { data: encode(resize(img, tw, th), tw, th, img.bpp), width: tw, height: th };
+  const px = resize(img, tw, th);
+  let data = encode(px, tw, th, img.bpp);
+  if (data.length > HEAVY_BYTES) {
+    // Grainy pictures (chalk, crayon) barely compress. Six bits per channel is invisible in the grain and saves 20-30%.
+    for (let i = 0; i < px.length; i++) if (img.bpp === 3 || i % 4 !== 3) px[i] = Math.round(px[i] / 255 * 63) * 255 / 63;
+    data = encode(px, tw, th, img.bpp);
+  }
+  return { data, width: tw, height: th };
 }

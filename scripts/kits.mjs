@@ -71,7 +71,7 @@ export function buildKits({ root, site, siteUrl, makeZip, zipTime, writeFile, li
   // tools/, spec/ (static + generated) shared by the kit and the convert skill.
   const toolEntries = (prefix) => {
     const out = [];
-    for (const f of walk(path.join(convertDir, 'tools'))) out.push({ name: `${prefix}tools/${f}`, data: read(path.join(convertDir, 'tools', ...f.split('/'))) });
+    for (const f of walk(path.join(convertDir, 'tools'))) if (!/^deck-export[^/]*\.mjs$/.test(f)) out.push({ name: `${prefix}tools/${f}`, data: read(path.join(convertDir, 'tools', ...f.split('/'))) });
     out.push({ name: `${prefix}spec/font-map.json`, data: read(path.join(convertDir, 'spec', 'font-map.json')) });
     out.push(text(`${prefix}spec/font-substitution.md`, fontSubstitutionMd(fontMap) + '\n'));
     for (const d of specDocs) out.push({ name: `${prefix}spec/${d}`, data: read(path.join(convertDir, 'spec', d)) });
@@ -95,6 +95,8 @@ export function buildKits({ root, site, siteUrl, makeZip, zipTime, writeFile, li
     text(`${prefix}spec/font-substitution.md`, fontSubstitutionMd(fontMap) + '\n'),
     { name: `${prefix}spec/images.md`, data: read(path.join(convertDir, 'spec', 'images.md')) },
   ];
+  // The deck-to-pptx skill: the exporter and its sibling modules (nothing else is needed).
+  const deckPptxEntries = (prefix) => ['deck-export.mjs', 'deck-export-page.mjs', 'deck-export-pptx.mjs', 'deck-export-pdf.mjs'].map((f) => ({ name: `${prefix}tools/${f}`, data: read(path.join(convertDir, 'tools', f)) }));
   const license = (prefix) => ({ name: `${prefix}LICENSE`, data: read(at(cfg.projectLicense)) });
   // Guard: a missing i18n key or a template slip must never reach a visitor as "undefined".
   const text = (name, s) => {
@@ -132,6 +134,7 @@ export function buildKits({ root, site, siteUrl, makeZip, zipTime, writeFile, li
     if (name === 'slides-commons-convert') skillFiles.push(...toolEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
     if (name === 'slides-commons-pptx-to-deck') skillFiles.push(...pptxDeckEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
     if (name === 'slides-commons-images-to-deck') skillFiles.push(...imagesDeckEntries(p), ...baseEntries(p), ...fontsEntries(p), latinEntry(p));
+    if (name === 'slides-commons-deck-to-pptx') skillFiles.push(...deckPptxEntries(p));
     if (name === 'slides-commons-cjk-fonts') skillFiles.push(...fontsEntries(p));
   }
   writeFile(path.join(site, 'zip', `${SKILLS_SLUG}.zip`), makeZip(withDirs(sz, skillFiles), zipTime));

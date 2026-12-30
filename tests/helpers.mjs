@@ -310,6 +310,12 @@ export const CJK_PACK_FILE_RE = /(^|\/)fonts\/(embed-cjk\.mjs|cjk-ranges\.json|c
 /** Zip names that are CJK tooling rather than bundled Latin fonts. */
 export const isCjkPackFile = (name) => CJK_PACK_FILE_RE.test(name);
 const CJK_NAME_RE = /\b(SC|TC|HK|JP|KR)\b|^(ZCOOL|LXGW|Long Cang|Ma Shan Zheng)/;
+/** Templates whose Google Fonts links name only CJK families (nine-grid): no Latin web font, so no fonts/fonts.css in the pack, only the CJK embed tooling. */
+export const CJK_ONLY_FONT_SLUGS = GOOGLE_FONT_SLUGS.filter((s) => {
+  const fams = [...upstreamHtml(s).matchAll(/https:\/\/fonts\.googleapis\.com\/css2?\?[^"'`\s)<>]+/g)]
+    .flatMap((m) => new URL(m[0].replace(/&amp;/g, '&')).searchParams.getAll('family').map((f) => f.split(':')[0].replace(/\+/g, ' ')));
+  return fams.length > 0 && fams.every((f) => CJK_NAME_RE.test(f));
+});
 /**
  * CJK Google Fonts families (that @fontsource also ships) that a pack's template.html or design.md asks for,
  * computed independently of the build from the zip's own files.

@@ -60,6 +60,16 @@ const cjkTrimZh = ' **运行之前，先把 CJK Google Fonts `<link>` 精简到�
 const cjkExtraEn = (ctx) => cjkEmbedEn(ctx) + cjkTcEn(ctx);
 const cjkExtraZh = (ctx) => cjkEmbedZh(ctx) + cjkTcZh(ctx);
 
+// Packs with declared photos (ctx.photos, collection templates only): ONE table row replaces the per-file lines.
+const aiCount = (ctx) => (ctx.photos || []).filter((p) => p.ai === true).length;
+const aiFilesEn = (ctx) => (ctx.photos || []).filter((p) => p.ai === true).map((p) => code(p.file)).join(', ');
+const aiWhichEn = (ctx) => (aiCount(ctx) === ctx.photos.length ? 'All of these pictures are AI-generated' : `These pictures are AI-generated: ${aiFilesEn(ctx)}`);
+const aiWhichZh = (ctx) => (aiCount(ctx) === ctx.photos.length ? '这些图片全部由 AI 生成' : `以下图片由 AI 生成：${aiFilesEn(ctx)}`);
+const photoAiEn = (ctx) => (aiCount(ctx) ? ` ${aiWhichEn(ctx)} (see ${code('PHOTO-CREDITS.md')}). Do not present AI-generated pictures as real products, places or people. Label them as AI-generated wherever the user's market or platform requires it. Prefer the user's own pictures.` : '');
+const photoAiZh = (ctx) => (aiCount(ctx) ? ` ${aiWhichZh(ctx)}（见 ${code('PHOTO-CREDITS.md')}）。不要把 AI 生成的图片当作真实的产品、地点或人物来呈现；用户所在市场或平台要求标注时，请标明是 AI 生成。优先使用用户自己的图片。` : '');
+const photoRowEn = (ctx) => [`${code('photos/')}, ${code('PHOTO-CREDITS.md')}`, 'Openly licensed photographs (CC0, public domain or made for this template) that `template.html` uses via relative paths; `PHOTO-CREDITS.md` lists the credits. Use the user\'s own pictures wherever they supply them. Otherwise you may reuse these photos if they fit the deck\'s topic: embed only the ones you use as `data:` URIs, downscaled to at most about twice the size they are shown at. Never invent or hotlink stock photos. If no picture fits, use the picture-free layout alternatives in `design.md`. Do not read the image files as text.' + photoAiEn(ctx)];
+const photoRowZh = (ctx) => [`${code('photos/')}、${code('PHOTO-CREDITS.md')}`, '开放许可的照片（CC0、公有领域或为本模板制作），`template.html` 以相对路径引用；署名清单见 `PHOTO-CREDITS.md`。用户提供了图片就用用户的图片。没有时，如果这些照片与幻灯片主题相称，可以沿用：只嵌入用到的那几张，以 `data:` URI 内嵌，缩小到最多约为显示尺寸的两倍。不要编造或外链图库照片。没有合适的图片时，改用 `design.md` 里不需要图片的版式。不要把图片文件当作文本去读。' + photoAiZh(ctx)];
+
 function filesEn(ctx) {
   const rows = [
     [code('design.md'), 'The design system and your primary source of truth: tokens (YAML front matter), layout grid, components, do\'s and don\'ts, CJK rules and the fixed-stage policy. Read it in full before writing any slide.'],
@@ -75,6 +85,7 @@ function filesEn(ctx) {
       rows.push([code(a), 'A file `template.html` uses. Reference only.']);
     }
   }
+  if (ctx.photos?.length) rows.push(photoRowEn(ctx));
   if (ctx.localFonts) {
     rows.push([code('fonts/'), 'The template\'s Latin fonts as woff2 files (one folder per family, each with its license), and `fonts/fonts.css` with ready-made `@font-face` rules for exactly the families and weights this template uses. Embed them in your deck (see “Fonts” in section 4).']);
   }
@@ -304,6 +315,7 @@ function filesZh(ctx) {
       rows.push([code(a), '`template.html` 用到的文件。仅作参考。']);
     }
   }
+  if (ctx.photos?.length) rows.push(photoRowZh(ctx));
   if (ctx.localFonts) {
     rows.push([code('fonts/'), '本模板的拉丁字体 woff2 文件（每个字体族一个文件夹，附许可证），以及 `fonts/fonts.css`：恰好覆盖本模板所用字体族和字重的现成 `@font-face` 规则。把它们嵌入你的幻灯片（见第 4 节“字体”）。']);
   }
@@ -1097,6 +1109,10 @@ ${L.join('\n')}
 export function packReadme(ctx, credits, siteName) {
   const lines = credits.map((c) =>
     `- ${c.what}: by ${c.author}, from ${c.url ? `[${c.project}](${c.url})` : c.project} (${c.license}${c.licenseFile ? `; see ${c.licenseFile.split(', ').map(code).join(', ')}` : ''}).`);
+  if (ctx.photos?.length) {
+    lines.push(`- Photographs in ${code('photos/')} (${ctx.photos.length}): credits and licenses of each file in ${code('PHOTO-CREDITS.md')}. 照片：每张的作者与许可证见 ${code('PHOTO-CREDITS.md')}。`);
+    if (aiCount(ctx)) lines.push(`- ${aiWhichEn(ctx)}. Do not present them as real products, places or people; label them where the user's market or platform requires it; prefer the user's own pictures. ${aiWhichZh(ctx)}：不要当作真实的产品、地点或人物呈现；用户所在市场或平台要求时请标注；优先使用用户自己的图片。`);
+  }
   const notice = licenseNoticeEn(ctx);
   const noticeZh = licenseNoticeZh(ctx);
   // Private (internal) templates: no open license is claimed anywhere.
@@ -1137,4 +1153,21 @@ export function promptEn(ctx) {
 export function promptZh(ctx) {
   const t = promptZhBase(ctx);
   return ctx.internal ? withInternalLine(t, zhText`> **仅限内部使用。** 本模板属于${ctx.internal.nameZh}，使用条款见 ${code(licenseFileOf(ctx))}。请勿把幻灯片、素材包或其设计发布或传播到${ctx.internal.nameZh}之外。`) : t;
+}
+
+// PHOTO-CREDITS.md for packs with declared photos (machine-generated from template.json "photos").
+export function photoCreditsMd(ctx) {
+  const cell = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  const rows = ctx.photos.map((p) => `| ${code(p.file)} | ${cell(p.title)} | ${cell(p.author)} | ${cell(p.license)} | ${p.source ? `<${p.source}>` : 'made for this template'} |${p.ai === true ? ` AI-generated (AI 生成). ${cell(p.note)} |` : p.note ? ` ${cell(p.note)} |` : ' |'}`);
+  const ai = aiCount(ctx)
+    ? `\n**${aiWhichEn(ctx)}.** Do not present them as real products, places or people; label them as AI-generated where the user's market or platform requires it; prefer the user's own pictures. **${aiWhichZh(ctx)}**：不要当作真实的产品、地点或人物呈现；用户所在市场或平台要求时请标注；优先使用用户自己的图片。\n`
+    : '';
+  return `# Photo credits: ${ctx.name}
+
+The photographs in ${code('photos/')} are openly licensed (CC0, public domain, or made for this template; MIT means the template author made it). 照片均为开放许可。
+${ai}
+| File | Title | Author | License | Source | Note |
+|---|---|---|---|---|---|
+${rows.join('\n')}
+`;
 }

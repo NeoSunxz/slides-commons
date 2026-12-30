@@ -62,6 +62,15 @@
     "palette_description": "5d6644c997dd",
     "typography_style": "dfb2dee52dc2"
   },
+  "brick-by-brick": {
+    "tagline": "268f3f7150a0",
+    "description": "b05c810aea5f",
+    "best_for": "2a42c9c5dc4b",
+    "avoid_for": "73a44eed8928",
+    "occasion": "4f12ed1afaa4",
+    "palette_description": "a038a1abd04e",
+    "typography_style": "85f0cff2c0ad"
+  },
   "broadside": {
     "tagline": "0804a7613269",
     "description": "ab378079c9fa",
@@ -89,6 +98,15 @@
     "palette_description": "9375c693ac8a",
     "typography_style": "2a4f21e24db5"
   },
+  "chalk-talk": {
+    "tagline": "d65d1c76592d",
+    "description": "40536761c7fa",
+    "best_for": "13fd05bbc710",
+    "avoid_for": "2dfbbbc64783",
+    "occasion": "260745a60606",
+    "palette_description": "5df13e3b1ae0",
+    "typography_style": "1322f1c2d28d"
+  },
   "cobalt-grid": {
     "tagline": "c02f2acdb509",
     "description": "65e5e21602bc",
@@ -115,6 +133,15 @@
     "occasion": "3bcbe2f8ee5a",
     "palette_description": "fe69c6ae290d",
     "typography_style": "cbd4a6059a71"
+  },
+  "crayon-club": {
+    "tagline": "195f46aa02f3",
+    "description": "30a623f9b2b1",
+    "best_for": "50c030d2b19e",
+    "avoid_for": "2ea39efd3161",
+    "occasion": "c6813ff68e42",
+    "palette_description": "2a2a50115115",
+    "typography_style": "8ad7bda9b9c3"
   },
   "creative-mode": {
     "tagline": "b99a54aacaa1",
@@ -151,6 +178,15 @@
     "occasion": "00de2ed2ebf0",
     "palette_description": "efd6555fe1ce",
     "typography_style": "708bd652ea05"
+  },
+  "daylight-studio": {
+    "tagline": "7fbdf25cae35",
+    "description": "edca21d8d09e",
+    "best_for": "1087e33586da",
+    "avoid_for": "7424720012ec",
+    "occasion": "5f63f56fc507",
+    "palette_description": "1cf2f70d19a8",
+    "typography_style": "0e64f2d5255e"
   },
   "editorial-forest": {
     "tagline": "dfaf478b063f",
@@ -215,6 +251,15 @@
     "palette_description": "64ccee801317",
     "typography_style": "b4e600d18f76"
   },
+  "impact-report": {
+    "tagline": "0c1b081b0499",
+    "description": "ec8111243084",
+    "best_for": "b1307a424422",
+    "avoid_for": "513a575bd8c7",
+    "occasion": "57c24935d337",
+    "palette_description": "022987179f44",
+    "typography_style": "7cfd42e1e832"
+  },
   "long-table": {
     "tagline": "6f8f216151e7",
     "description": "91c200d1a40b",
@@ -268,6 +313,15 @@
     "occasion": "3928f2044a50",
     "palette_description": "e5873c0721c8",
     "typography_style": "9c00b12b2117"
+  },
+  "nine-grid": {
+    "tagline": "0a72fc43328e",
+    "description": "157d8b5a4386",
+    "best_for": "16d696680048",
+    "avoid_for": "fb43daaa66e2",
+    "occasion": "0862e2e65ee3",
+    "palette_description": "09998f45aea1",
+    "typography_style": "aa2c77768873"
   },
   "notebook-tabs": {
     "tagline": "bab59b87fc2d",
@@ -368,6 +422,15 @@
     "palette_description": "8effc8ba6fee",
     "typography_style": "a640f38a5f44"
   },
+  "same-room": {
+    "tagline": "78d463543233",
+    "description": "dcac66fb43bf",
+    "best_for": "4c0012d19f12",
+    "avoid_for": "83a6983dd644",
+    "occasion": "abd280989829",
+    "palette_description": "450cf392ac21",
+    "typography_style": "700fe2855abb"
+  },
   "scatterbrain": {
     "tagline": "db98eeb9afb7",
     "description": "9c2af721ce94",
@@ -385,6 +448,15 @@
     "occasion": "1d3019efef7e",
     "palette_description": "9a746511ff07",
     "typography_style": "dc36071d48dc"
+  },
+  "snowline-handbook": {
+    "tagline": "2c50f99fbf4d",
+    "description": "60514d62b427",
+    "best_for": "91f57feab5bd",
+    "avoid_for": "4874b077a4d6",
+    "occasion": "3fc4bee07ac2",
+    "palette_description": "5185e8262cb9",
+    "typography_style": "7019a24e3f0e"
   },
   "soft-editorial": {
     "tagline": "b5c58ad68a6d",
@@ -449,6 +521,15 @@
     "palette_description": "1e7f7423f2f5",
     "typography_style": "4b305d95cf9d"
   },
+  "toy-launch": {
+    "tagline": "376c4b5fab0e",
+    "description": "733e567a5cef",
+    "best_for": "5b3f7a3e952d",
+    "avoid_for": "f695f1e24aca",
+    "occasion": "8fd678d847b5",
+    "palette_description": "c1f9dce92bb6",
+    "typography_style": "c9eac2830c49"
+  },
   "vellum": {
     "tagline": "50b13c15bfba",
     "description": "2dc6c2000637",
@@ -466,5 +547,14 @@
     "occasion": "84625bed4dc5",
     "palette_description": "c7c9454bbb7c",
     "typography_style": "8fe183e4490b"
+  },
+  "yellow-line": {
+    "tagline": "456dd701be6f",
+    "description": "62fe7d1cf0d7",
+    "best_for": "a1d4cf252dd4",
+    "avoid_for": "2a9b315011db",
+    "occasion": "868086119569",
+    "palette_description": "1c008ba57b2c",
+    "typography_style": "419c0fcec1b7"
   }
 }

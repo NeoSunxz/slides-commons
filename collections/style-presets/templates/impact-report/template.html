@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<!--
+  Impact Report: a slides-commons template.
+  Original design by slides-commons contributors (MIT). Not affiliated with any company.
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+  Pictures are separate files in photos/ (credits in template.json).
+  Demo content: "Fennholt", an invented maker of one ash stool. All figures are invented.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impact Report: Fennholt 2026 (demo deck)</title>
+
+<!-- Fonts: Inter 300-600 (everything), DM Mono 400 (navigation and small labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   TOKENS
+   Black or near-white pages, neutral cards, one small green accent.
+   =========================================== */
+:root {
+    --black: #000000;
+    --paper: #ffffff;
+    --snow: #f5f5f3;        /* page and card colour behind light studio pictures */
+    --stone: #dcdad5;
+    --graphite: #66676a;
+    --ink: #1d1d1f;
+    --mute-light: #6e6e73;  /* secondary text on paper and snow */
+    --mute-dark: #a1a1a6;   /* secondary text on black */
+    --pine: #1f4332;        /* one or two cards in the deck */
+    --amber: #e9b32c;       /* one card in the deck */
+    --green: #3ccb6c;       /* active nav item, the one highlighted bar */
+    --clay: #c4553b;        /* bar and number of a goal that is behind */
+    --rule: #e3e3e1;        /* table hairlines */
+    --bar: #d2d2d0;         /* quiet chart bars */
+
+    --stage-bg: #000000;
+    --slide-bg: var(--paper);
+
+    --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'DM Mono', Menlo, Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES
+   =========================================== */
+.slide { font-family: var(--sans); font-weight: 400; color: var(--ink); -webkit-font-smoothing: antialiased; --mute: var(--mute-light); }
+.slide.black { --slide-bg: var(--black); --mute: var(--mute-dark); color: #fff; }
+.slide.snow { --slide-bg: var(--snow); }
+.slide a { color: inherit; text-decoration: none; }
+
+/* ===========================================
+   NAVIGATION
+   =========================================== */
+.nav {
+    position: absolute; z-index: 5; left: 72px; right: 72px; top: 34px; height: 24px;
+    display: flex; gap: 40px;
+    font: 400 17px/24px var(--mono); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
+}
+.nav a { padding-bottom: 4px; height: 30px; border-bottom: 2px solid transparent; }
+.nav a:hover { border-bottom-color: currentColor; }
+.nav a.on { border-bottom-color: var(--green); }
+.nav .doc { margin-left: auto; }
+.nav .no { min-width: 2ch; text-align: right; margin-left: -8px; }
+
+/* ===========================================
+   TYPE
+   =========================================== */
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+.at { position: absolute; }
+.title { position: absolute; left: 69px; top: 110px; font-size: 64px; line-height: 1.08; letter-spacing: -0.028em; }
+.section { position: absolute; left: 67px; top: 112px; font-size: 88px; line-height: 1.04; letter-spacing: -0.032em; }
+.intro { font-size: 34px; line-height: 1.35; font-weight: 400; letter-spacing: -0.014em; text-wrap: pretty; }
+.body { font-size: 27px; line-height: 1.45; letter-spacing: -0.008em; text-wrap: pretty; }
+.note { font-size: 19px; line-height: 1.45; color: var(--mute); text-wrap: pretty; }
+.label { font: 400 17px/1.4 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; }
+.num { font-weight: 300; font-size: 104px; line-height: 0.9; letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+.num small { font-size: 0.5em; letter-spacing: -0.02em; margin-left: 0.12em; }
+
+/* ===========================================
+   CARDS AND PICTURES
+   =========================================== */
+.card { position: absolute; border-radius: 20px; padding: 32px; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); }
+.card p { position: relative; z-index: 2; font-size: 27px; line-height: 1.3; font-weight: 500; letter-spacing: -0.014em; text-wrap: balance; }
+.card .num { margin-top: auto; margin-left: -4px; }
+.c-stone { background: var(--stone); }
+.c-snow { background: var(--snow); }
+.c-pine { background: var(--pine); color: #fff; }
+.c-amber { background: var(--amber); }
+.c-graphite { background: var(--graphite); color: #fff; }
+.c-photo { background: var(--ink); color: #fff; }
+
+.pic { position: absolute; overflow: hidden; }
+.pic img, .card > img, .full { position: absolute; display: block; max-width: none; max-height: none; object-fit: cover; }
+.full, .card > img.fill { inset: 0; width: 100%; height: 100%; }
+/* Light studio pictures: anything brighter than the snow surface becomes the surface */
+.shade { position: absolute; inset: 0; z-index: 1; }
+
+/* ===========================================
+   MOTION: one quiet fade, resting state is final
+   =========================================== */
+@keyframes settle { from { opacity: 0; } }
+.slide.visible .card, .slide.visible .pic, .slide.visible .full { animation: settle 0.5s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+    .slide.visible .card, .slide.visible .pic, .slide.visible .full { animation: none; }
+}
+@media print { .slide .card, .slide .pic, .slide .full { animation: none; } }
+
+/* ===========================================
+   SLIDES
+   =========================================== */
+/* 1 Cover */
+.cover h1 { position: absolute; left: 64px; bottom: 58px; font-size: 148px; line-height: 0.98; letter-spacing: -0.036em; }
+.wordmark { position: absolute; left: 72px; top: 60px; font-size: 38px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+
+/* 2 Contents */
+.toc { position: absolute; left: 72px; top: 300px; display: flex; gap: 32px; }
+.toc .card { position: relative; width: 269.33px; height: 710px; padding: 316px 24px 24px; background: var(--stone); }
+.toc .card > img { left: 0; top: 0; width: 100%; height: 284px; }
+.toc h3 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 24px; }
+.toc a { display: flex; gap: 14px; font-size: 20px; line-height: 1.3; padding: 6px 0; letter-spacing: -0.006em; }
+.toc a b { font: 400 17px/26px var(--mono); min-width: 22px; }
+.toc a:hover span, .links a:hover span { text-decoration: underline; text-decoration-color: var(--green); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* 5 Section list */
+.links { position: absolute; left: 72px; bottom: 70px; }
+.links .label { margin-bottom: 24px; }
+.links h3 { font-size: 21px; line-height: 1.5; font-weight: 600; margin-top: 14px; }
+.links a { display: block; font-size: 21px; line-height: 1.6; }
+
+/* 9 and 10 Charts: plain elements, so they stay editable */
+.bars { position: absolute; display: flex; align-items: flex-end; }
+.bars div { flex: 1; background: var(--bar); }
+.bars div.on { background: var(--green); }
+.ticks { position: absolute; display: flex; font-size: 18px; line-height: 1.3; color: var(--mute-light); text-align: center; }
+.ticks span { flex: 1; }
+
+/* 12 Table */
+.goals { position: absolute; left: 72px; top: 262px; width: 1776px; border-collapse: collapse; table-layout: fixed; font-size: 26px; letter-spacing: -0.01em; }
+.goals th { text-align: left; font: 400 17px/1.4 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: var(--mute); padding: 0 0 18px; }
+.goals td { height: 113px; border-top: 1px solid var(--rule); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.goals td:first-child { font-weight: 500; }
+.goals .was { color: var(--mute); }
+.goals .now { font-size: 40px; font-weight: 300; letter-spacing: -0.03em; }
+.goals .track { display: block; position: relative; width: 260px; height: 6px; border-radius: 3px; background: var(--rule); }
+.goals .track i { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: var(--ink); }
+.goals .late .track i { background: var(--clay); }
+.goals .late .now { color: var(--clay); }
+.goals small { display: block; font-size: 19px; line-height: 1.35; color: var(--mute); margin-top: 2px; letter-spacing: 0; }
+
+/* Full-slide studio scene on a dark floor */
+.scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover -->
+<section class="slide black cover active visible" id="s1">
+    <img class="full" src="photos/valley-fog.jpg" alt="Wooded hills above a valley filled with fog">
+    <div class="shade" style="background: radial-gradient(ellipse 1250px 760px at 0% 100%, rgba(8,16,13,0.62) 0%, rgba(8,16,13,0.46) 45%, rgba(8,16,13,0) 100%), linear-gradient(to top, rgba(8,16,13,0.45) 0%, rgba(8,16,13,0) 34%), linear-gradient(to bottom, rgba(8,16,13,0.62) 0%, rgba(8,16,13,0) 46%)"></div>
+    <div style="position: relative; z-index: 2; height: 100%">
+        <div class="wordmark">Fennholt</div>
+        <h1>Impact<br>Report</h1>
+        <div class="label at" style="right: 72px; bottom: 72px">Reporting year 2025</div>
+    </div>
+</section>
+
+<!-- 2 Contents -->
+<section class="slide" id="s2">
+    <nav class="nav">
+        <a href="#s2" data-go="2" class="on" aria-current="true">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">2</span>
+    </nav>
+    <h2 class="title">Contents</h2>
+    <div class="toc">
+        <div class="card"><img src="photos/logs.jpg" alt="Stacked logs, cut ends facing the camera">
+            <h3>Overview</h3>
+            <a href="#s3" data-go="3"><b>3</b><span>Report highlights</span></a>
+            <a href="#s4" data-go="4"><b>4</b><span>Main result</span></a></div>
+        <div class="card"><img src="photos/slope.jpg" alt="Conifers on a misty mountain slope">
+            <h3>Forest</h3>
+            <a href="#s5" data-go="5"><b>5</b><span>Forest and production</span></a>
+            <a href="#s6" data-go="6"><b>6</b><span>Wood sourcing</span></a></div>
+        <div class="card"><img src="photos/plane.jpg" alt="Hand plane with a curl of wood on a bench" style="object-position: 40% 50%">
+            <h3>Production</h3>
+            <a href="#s7" data-go="7"><b>7</b><span>Material use and wood waste</span></a>
+            <a href="#s8" data-go="8"><b>8</b><span>Colours and finish</span></a></div>
+        <div class="card"><img src="photos/solar.jpg" alt="Solar panels on a barn roof">
+            <h3>Energy</h3>
+            <a href="#s9" data-go="9"><b>9</b><span>Renewable electricity</span></a>
+            <a href="#s10" data-go="10"><b>10</b><span>Carbon footprint per&nbsp;stool</span></a>
+            <a href="#s11" data-go="11"><b>11</b><span>Packaging</span></a></div>
+        <div class="card"><img src="photos/bark.jpg" alt="White birch bark">
+            <h3>Goals</h3>
+            <a href="#s12" data-go="12"><b>12</b><span>Progress towards 2030&nbsp;goals</span></a>
+            <a href="#s14" data-go="14"><b>14</b><span>Reporting method</span></a></div>
+        <div class="card"><img src="photos/moss.jpg" alt="Young shrub growing out of moss" style="object-position: 78% 50%">
+            <h3>Outlook</h3>
+            <a href="#s13" data-go="13"><b>13</b><span>Plans to 2030</span></a>
+            <a href="#s14" data-go="14"><b>14</b><span>Contact</span></a></div>
+    </div>
+</section>
+
+<!-- 3 Highlights -->
+<section class="slide" id="s3">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3" class="on" aria-current="true">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">3</span>
+    </nav>
+    <h2 class="title">Report highlights</h2>
+    <div class="card c-snow" style="left: 72px; top: 300px; width: 520px; height: 710px">
+        <p>The stool is made from<br>twelve wooden parts.</p>
+        <img src="photos/stool-light.jpg" alt="Ash stool on a light studio background" style="left: -90px; top: 58px; width: 700px; height: 700px">
+    </div>
+    <div class="card c-photo" style="left: 624px; top: 300px; width: 592px; height: 339px">
+        <img class="fill" src="photos/canopy.jpg" alt="Mixed forest seen from above" style="object-position: 50% 40%">
+        <div class="shade" style="background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0) 60%)"></div>
+        <p>All our ash comes<br>from certified forests.</p>
+    </div>
+    <div class="card c-pine" style="left: 1248px; top: 300px; width: 284px; height: 339px">
+        <p>Reduction in carbon per stool since 2019</p>
+        <div class="num">41%</div>
+    </div>
+    <div class="card c-stone" style="left: 1564px; top: 300px; width: 284px; height: 339px">
+        <p>Electricity from our own solar roof</p>
+        <div class="num">52%</div>
+    </div>
+    <div class="card c-amber" style="left: 624px; top: 671px; width: 380px; height: 339px">
+        <p>Share of each board used in the stool</p>
+        <div class="num" style="font-size: 140px">86%</div>
+    </div>
+    <div class="card c-snow" style="left: 1036px; top: 671px; width: 812px; height: 339px">
+        <img src="photos/stool-box.jpg" alt="Flat cardboard box standing next to the stool" style="right: 0; top: -40px; width: 540px; height: 415px">
+        <p>The shipping box is half<br>the size it was in 2019.</p>
+    </div>
+</section>
+
+<!-- 4 Statement -->
+<section class="slide black" id="s4">
+    <img class="scene" src="photos/stool-dark.jpg" alt="Ash stool on a dark studio floor">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3" class="on" aria-current="true">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">4</span>
+    </nav>
+    <h2 class="at" style="left: 66px; top: 300px; width: 1080px; font-size: 104px; line-height: 1.06; font-weight: 300; letter-spacing: -0.035em; text-wrap: wrap">Our ash stool now has<br>a 41 percent smaller<br>carbon footprint<br>than in 2019.</h2>
+</section>
+
+<!-- 5 Section -->
+<section class="slide black" id="s5">
+    <img class="full" src="photos/forest-edge.jpg" alt="Log pile at the edge of a forest">
+    <div class="shade" style="background: linear-gradient(to right, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.7) 26%, rgba(0,0,0,0.42) 42%, rgba(0,0,0,0) 66%)"></div>
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5" class="on" aria-current="true">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc" style="color: var(--ink)">2026 Impact Report</span><span class="no" style="color: var(--ink)">5</span>
+    </nav>
+    <h2 class="section" style="z-index: 2">Forest and<br>production</h2>
+    <div class="links" style="z-index: 2">
+        <div class="label">In this section</div>
+        <h3>Forest</h3>
+        <a href="#s6" data-go="6"><span>Wood sourcing</span></a>
+        <h3>Production</h3>
+        <a href="#s7" data-go="7"><span>Material use and wood waste</span></a>
+        <a href="#s8" data-go="8"><span>Colours and finish</span></a>
+    </div>
+</section>
+
+<!-- 6 Wood -->
+<section class="slide black" id="s6">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5" class="on" aria-current="true">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">6</span>
+    </nav>
+    <h2 class="title">Wood sourcing</h2>
+    <p class="intro at" style="left: 72px; top: 293px; width: 500px">We use only European ash. It comes from certified forests within 300 kilometres of the workshop, and every log can be traced to the place where it was felled.</p>
+    <p class="note at" style="left: 72px; bottom: 70px; width: 440px">In 2025 we felled 605 ash trees and&nbsp;planted 2,420.</p>
+    <div class="card c-graphite" style="left: 664px; top: 300px; width: 576px; height: 710px">
+        <img src="photos/stool-joint.jpg" alt="Close-up of a wedged joint in the stool seat" style="left: 0; top: 92px; width: 576px; height: 672px">
+        <p>Each leg is fixed with a wooden<br>wedge instead of glue or screws.</p>
+    </div>
+    <div class="card c-photo" style="left: 1272px; top: 300px; width: 576px; height: 339px">
+        <img class="fill" src="photos/moss.jpg" alt="Young shrub growing out of moss" style="object-position: 50% 62%">
+        <div class="shade" style="background: linear-gradient(to right, rgba(10,16,6,0.62), rgba(10,16,6,0.3) 50%, rgba(10,16,6,0) 80%)"></div>
+        <p>We plant four<br>trees for every<br>one we fell.</p>
+    </div>
+    <div class="card c-stone" style="left: 1272px; top: 671px; width: 576px; height: 339px">
+        <p>Stools made from one ash tree<br>felled at about 90 years</p>
+        <div class="num" style="font-size: 140px">75</div>
+    </div>
+</section>
+
+<!-- 7 Triptych -->
+<section class="slide black" id="s7">
+    <img class="scene" src="photos/stool-trio.jpg" alt="The twelve parts of the stool, the finished stool and a pile of shavings, side by side">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7" class="on" aria-current="true">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">7</span>
+    </nav>
+    <h2 class="title">Material use<br>and wood waste</h2>
+    <p class="body at" style="left: 1272px; top: 122px; width: 576px">We use 86 percent of each board for the stool, up from 61 percent in 2019. The remaining 14 percent is shavings, which heat the workshop in winter.</p>
+    <div class="note at" style="left: 192px; top: 936px; width: 400px; text-align: center">Parts before assembly</div>
+    <div class="note at" style="left: 760px; top: 936px; width: 400px; text-align: center">Finished stool</div>
+    <div class="note at" style="left: 1303px; top: 936px; width: 400px; text-align: center">Shavings used for heating</div>
+</section>
+
+<!-- 8 Colours -->
+<section class="slide snow" id="s8">
+    <div class="pic c-snow" style="left: 0; top: 200px; width: 1920px; height: 880px"><img src="photos/stool-colours.jpg" alt="Four stools in a row: ash, clay red, green and black" style="left: 0; top: 0; width: 1920px; height: 960px"></div>
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7" class="on" aria-current="true">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">8</span>
+    </nav>
+    <h2 class="title">Colours and finish</h2>
+    <p class="body at" style="left: 1272px; top: 116px; width: 540px">The stool comes in ash, clay, pine and black. We finish it with stain and linseed oil, so owners can sand and re-oil a worn seat at home.</p>
+</section>
+
+<!-- 9 Energy -->
+<section class="slide black" id="s9">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9" class="on" aria-current="true">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">9</span>
+    </nav>
+    <h2 class="title">Renewable electricity</h2>
+    <p class="intro at" style="left: 72px; top: 293px; width: 500px">All the electricity we used in 2025 was renewable. Each stool now takes 6.1 kWh to make, compared with 9.4 kWh in 2019, mainly because we dry the boards more slowly.</p>
+    <div class="card c-photo" style="left: 664px; top: 300px; width: 1184px; height: 372px">
+        <img class="fill" src="photos/solar.jpg" alt="Solar panels on a barn roof in front of a forest" style="object-position: 50% 42%">
+        <div class="shade" style="background: linear-gradient(to bottom, rgba(8,20,36,0.6), rgba(8,20,36,0) 62%)"></div>
+        <p>Solar panels on our own roof supplied 52 percent of our electricity.</p>
+    </div>
+    <div class="card c-snow" style="left: 664px; top: 704px; width: 748px; height: 306px">
+        <p>In June, solar output exceeded our consumption.</p>
+        <div class="bars" style="left: 32px; right: 32px; bottom: 58px; height: 142px; gap: 12px">
+            <div style="height: 19%"></div><div style="height: 33%"></div><div style="height: 57%"></div><div style="height: 76%"></div><div style="height: 90%"></div><div class="on" style="height: 100%"></div><div style="height: 95%"></div><div style="height: 81%"></div><div style="height: 62%"></div><div style="height: 38%"></div><div style="height: 19%"></div><div style="height: 14%"></div>
+        </div>
+        <div class="ticks" style="left: 32px; right: 32px; bottom: 24px; gap: 12px"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span style="color: var(--ink)">J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    </div>
+    <div class="card c-stone" style="left: 1444px; top: 704px; width: 404px; height: 306px">
+        <p>The remaining 48 percent comes from a wind farm 40&nbsp;kilometres away.</p>
+    </div>
+</section>
+
+<!-- 10 Emissions -->
+<section class="slide" id="s10">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9" class="on" aria-current="true">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">10</span>
+    </nav>
+    <h2 class="title">Carbon footprint per stool</h2>
+    <div class="num at" style="left: 64px; top: 312px; font-size: 140px">−41%</div>
+    <p class="intro at" style="left: 72px; top: 482px; width: 460px">Each stool caused 10.5 kg of CO₂e in 2025, compared with 17.8 kg in 2019.</p>
+    <p class="note at" style="left: 72px; bottom: 70px; width: 420px">Covers every step from the forest to the customer’s door. Delivery is now the largest source, at 4.6&nbsp;kg per&nbsp;stool.</p>
+    <!-- 1 kg = 30px; the target line sits at 8.0 kg = 240px above the baseline -->
+    <div class="bars" style="left: 740px; width: 1108px; bottom: 118px; height: 534px; gap: 88px">
+        <div style="height: 534px"></div><div style="height: 513px"></div><div style="height: 486px"></div><div style="height: 447px"></div><div style="height: 402px"></div><div style="height: 354px"></div><div class="on" style="height: 315px"></div>
+    </div>
+    <div class="at" style="left: 740px; width: 1108px; bottom: 358px; height: 1px; background: var(--ink)"></div>
+    <div class="note at" style="left: 540px; width: 184px; bottom: 345px; text-align: right; color: var(--ink)">2030 target 8.0</div>
+    <div class="at" style="left: 740px; bottom: 664px; width: 83px; text-align: center; font-size: 24px">17.8</div>
+    <div class="at" style="left: 1765px; bottom: 445px; width: 83px; text-align: center; font-size: 24px; font-weight: 500">10.5</div>
+    <div class="ticks" style="left: 740px; width: 1108px; bottom: 74px; gap: 88px; font-size: 20px"><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span style="color: var(--ink)">2025</span></div>
+</section>
+
+<!-- 11 Packaging -->
+<section class="slide snow" id="s11">
+    <div class="pic c-snow" style="left: 0; top: 80px; width: 1300px; height: 1000px"><img src="photos/stool-box.jpg" alt="Flat cardboard box standing next to the stool" style="left: 0; top: 0; width: 1300px; height: 1000px"></div>
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9" class="on" aria-current="true">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">11</span>
+    </nav>
+    <h2 class="at" style="left: 1301px; top: 296px; font-size: 64px; line-height: 1.08; letter-spacing: -0.028em">Packaging</h2>
+    <p class="body at" style="left: 1304px; top: 392px; width: 480px">The legs are now packed flat beside the seat, so the box needs only half the volume. Customers assemble the stool with the mallet supplied.</p>
+    <div class="at" style="left: 1304px; top: 640px; width: 250px"><div class="num" style="margin-left: -5px">17<small>L</small></div><p class="note" style="margin-top: 20px">box volume,<br>34 L in 2019</p></div>
+    <div class="at" style="left: 1586px; top: 640px; width: 250px"><div class="num" style="margin-left: -5px">84</div><p class="note" style="margin-top: 20px">stools per pallet,<br>42 in 2019</p></div>
+</section>
+
+<!-- 12 Goals -->
+<section class="slide" id="s12">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12" class="on" aria-current="true">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">12</span>
+    </nav>
+    <h2 class="title">Progress towards 2030 goals</h2>
+    <table class="goals">
+        <colgroup><col style="width: 550px"><col style="width: 160px"><col style="width: 200px"><col style="width: 200px"><col style="width: 316px"><col></colgroup>
+        <tr><th>Goal</th><th>2019</th><th>2025</th><th>2030 target</th><th>Progress</th><th>Status</th></tr>
+        <tr><td>Carbon per stool</td><td class="was">17.8 kg</td><td class="now">10.5 kg</td><td>8.0 kg</td><td><span class="track"><i style="width: 74%"></i></span></td><td>On track</td></tr>
+        <tr><td>Share of each board used in the stool</td><td class="was">61%</td><td class="now">86%</td><td>92%</td><td><span class="track"><i style="width: 81%"></i></span></td><td>On track</td></tr>
+        <tr><td>Ash from certified forests</td><td class="was">72%</td><td class="now">100%</td><td>100%</td><td><span class="track"><i style="width: 100%"></i></span></td><td>Reached</td></tr>
+        <tr><td>Renewable electricity</td><td class="was">34%</td><td class="now">100%</td><td>100%</td><td><span class="track"><i style="width: 100%"></i></span></td><td>Reached</td></tr>
+        <tr class="late"><td>Diesel-free deliveries</td><td class="was">4%</td><td class="now">31%</td><td>80%</td><td><span class="track"><i style="width: 36%"></i></span></td><td>Behind<small>Few carriers offer electric lorries</small></td></tr>
+        <tr class="late"><td>Damaged stools that we repair</td><td class="was">38%</td><td class="now">52%</td><td>90%</td><td><span class="track"><i style="width: 27%"></i></span></td><td>Behind<small>Repair desks in 3 of 8 countries</small></td></tr>
+    </table>
+</section>
+
+<!-- 13 Plans to 2030 -->
+<section class="slide black" id="s13">
+    <img class="scene" src="photos/stool-parts.jpg" alt="The twelve parts of the stool, floating apart">
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13" class="on" aria-current="true">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">13</span>
+    </nav>
+    <h2 class="title">Plans to 2030</h2>
+    <div class="card c-photo" style="left: 72px; top: 300px; width: 748px; height: 339px">
+        <img class="fill" src="photos/shavings.jpg" alt="Close-up of wood shavings">
+        <div class="shade" style="background: linear-gradient(to bottom, rgba(40,24,8,0.8), rgba(40,24,8,0.55) 35%, rgba(40,24,8,0) 85%)"></div>
+        <p>From 2027, surplus shavings will<br>also heat the neighbouring school.</p>
+    </div>
+    <div class="card c-stone" style="left: 852px; top: 300px; width: 404px; height: 339px">
+        <p>Diesel-free deliveries<br>by 2030, up from 31%</p>
+        <div class="num">80%</div>
+    </div>
+    <div class="card c-pine" style="left: 72px; top: 671px; width: 404px; height: 339px">
+        <p>Damaged stools repaired<br>by 2030, up from 52%</p>
+        <div class="num">90%</div>
+    </div>
+    <div class="card c-photo" style="left: 508px; top: 671px; width: 748px; height: 339px">
+        <img class="fill" src="photos/slope.jpg" alt="Conifers on a misty mountain slope" style="object-position: 50% 60%">
+        <div class="shade" style="background: linear-gradient(to right, rgba(0,0,0,0.7), rgba(0,0,0,0.1) 80%)"></div>
+        <p>We will plant 3,000 trees<br>in 2026.</p>
+    </div>
+    <p class="open at" style="left: 1300px; bottom: 66px; width: 548px; text-align: center; font-size: 28px; font-weight: 500">Each of the twelve parts can be replaced.</p>
+</section>
+
+<!-- 14 Closing -->
+<section class="slide" id="s14">
+    <img class="full" src="photos/ridge.jpg" alt="Forested ridge in fog">
+    <div class="shade" style="background: linear-gradient(to top, rgba(14,24,24,0.7), rgba(14,24,24,0) 36%)"></div>
+    <nav class="nav">
+        <a href="#s2" data-go="2">Contents</a>
+        <a href="#s3" data-go="3">Overview</a>
+        <a href="#s5" data-go="5">Forest</a>
+        <a href="#s7" data-go="7">Production</a>
+        <a href="#s9" data-go="9">Energy</a>
+        <a href="#s12" data-go="12">Goals</a>
+        <a href="#s13" data-go="13">Outlook</a>
+        <span class="doc">2026 Impact Report</span><span class="no">14</span>
+    </nav>
+    <h2 class="section" style="z-index: 2">About this report</h2>
+    <div style="position: absolute; z-index: 2; left: 72px; right: 72px; bottom: 70px; color: #fff; display: flex; align-items: flex-end; gap: 96px">
+        <p class="body" style="width: 496px">Questions about this report<br>impact@fennholt.example</p>
+        <p class="note" style="width: 760px; color: #fff">Reporting method: the figures cover January to December 2025, from the forest to the customer’s door. An external auditor checked the carbon and energy data.</p>
+        <p class="label" style="margin-left: auto">Demo content</p>
+    </div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, navigation links. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

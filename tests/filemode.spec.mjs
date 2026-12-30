@@ -15,7 +15,7 @@ test.beforeAll(() => {
 function expectClean(log, what, { ignoreAbortedThumbs = false } = {}) {
   // Lazy gallery thumbnails still in flight when the user clicks a card are cancelled by the
   // navigation itself (ERR_ABORTED); that is not a failure.
-  const failed = ignoreAbortedThumbs ? log.failed.filter((f) => !(/\/assets\/screenshots\/thumbs\//.test(f) && /ERR_ABORTED/.test(f))) : log.failed;
+  const failed = ignoreAbortedThumbs ? log.failed.filter((f) => !(/\/assets\/screenshots\/(?:thumbs\/)?/.test(f) && /ERR_ABORTED/.test(f))) : log.failed;
   expect.soft(log.consoleErrors.filter((e) => /Not allowed to load local resource/i.test(e)), `${what}: "Not allowed to load local resource"`).toEqual([]);
   expect.soft(log.consoleErrors, `${what}: console errors`).toEqual([]);
   expect.soft(log.pageErrors, `${what}: page errors`).toEqual([]);

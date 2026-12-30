@@ -1,0 +1,31 @@
+# 开发/测试用的热加载容器：源码目录挂载进容器，改文件后自动重建，浏览器刷新即见。
+# 线上（GitHub Pages 或正式部署）用 compose.yml，与本文件无关。
+#
+#   docker compose -f compose.dev.yml up          # 前台看构建日志，Ctrl+C 停止
+#   docker compose -f compose.dev.yml up -d       # 后台
+#   docker compose -f compose.dev.yml logs -f     # 跟日志
+#
+# 访问 http://<host>:8081/  。首次启动要 npm ci，约 20-60 秒；之后重建通常几秒。
+services:
+  slides-dev:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    # 依赖装在命名卷里：只在 node_modules 为空时安装，之后重启不再等待
+    command: sh -c "[ -d node_modules/@fontsource ] || npm ci; exec node docker/dev.mjs"
+    environment:
+      # prompt 里的 pack 下载链接指向这个地址
+      SC_SITE_URL: "${SC_SITE_URL:-http://localhost:8081/}"
+      # 容器内必须监听 0.0.0.0 才能从宿主机访问
+      HOST: "0.0.0.0"
+      PORT: "8081"
+      # 镜像里没有浏览器；站点构建不需要它（仅测试和截图需要）
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    ports:
+      - "8081:8081"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    restart: unless-stopped
+
+volumes:
+  node_modules:

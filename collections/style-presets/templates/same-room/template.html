@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<!--
+  Same Room: a slides-commons template.
+  Original design by slides-commons contributors (MIT).
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+  Pictures are separate files in photos/, AI-generated for this template (see template.json).
+  Demo content: an invented interior design studio. All prices and figures are invented.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One flat, six ways: Pellworth interior design (sample)</title>
+
+<!-- Fonts: Libre Caslon Display 400 (headlines), Hanken Grotesk 400 and 500 (everything else) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   TOKENS
+   Paper and ink for the pages. Each option in the comparison owns one colour, taken from
+   the wall in its picture, and keeps it in every chart and table.
+   =========================================== */
+:root {
+    --paper: #f4f2ee;
+    --ink: #262a2c;
+    --linen: #e2ddd3;       /* second page tone: plan, worked example */
+    --rule: rgba(38, 42, 44, 0.25);
+
+    --scandi: #dcdedb;
+    --wabi: #a98a74;
+    --mid: #324a3d;
+    --french: #9db0b8;
+    --chinese: #3a3938;
+    --loft: #74493d;
+
+    --stage-bg: #d6d3cd;
+    --slide-bg: var(--paper);
+
+    --serif: 'Libre Caslon Display', 'Didot', Georgia, serif;
+    --sans: 'Hanken Grotesk', Helvetica, Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES AND TYPE
+   Every direct child of a slide is placed with left/top in px on the 1920x1080 stage.
+   =========================================== */
+.slide { font: 400 32px/1.5 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide > * { position: absolute; }
+.slide.ink { --slide-bg: var(--ink); color: #fff; }
+a { color: inherit; text-decoration: none; }
+.slide a:focus-visible { outline: 6px solid var(--ink); outline-offset: -10px; }
+
+h1, h2 { font-family: var(--serif); font-weight: 400; white-space: nowrap; }
+h2 { font-size: 96px; line-height: 1.1; letter-spacing: -0.015em; }
+h2.long { font-size: 80px; line-height: 1.32; }
+h3 { font-size: 34px; font-weight: 500; line-height: 1.4; }
+p, dd, td, li { text-wrap: pretty; }
+.lead { font-size: 38px; line-height: 1.45; }
+.small { font-size: 28px; }
+.note, .brand, .num { font-size: 24px; line-height: 1.45; }
+.brand { left: 96px; top: 1016px; }
+.num { left: 1724px; top: 1016px; width: 100px; text-align: right; }
+.photo-left .brand { left: 900px; }
+.photo-right .num { color: #fff; }
+
+/* Pictures: a plain img fills its box; .crop shows part of a larger picture */
+.slide img { display: block; max-width: none; max-height: none; object-fit: cover; }
+.crop { overflow: hidden; display: block; }
+.crop img { position: absolute; height: auto; }
+
+/* ===========================================
+   SLIDES
+   =========================================== */
+/* 1 Cover: serif on the bare half, sans on the finished half, meeting at the seam */
+.cover { color: #fff; }
+.cover h1 { left: 0; top: 232px; width: 1920px; height: 150px; }
+.cover h1 span { position: absolute; top: 0; line-height: 150px; }
+.cover .before { right: 990px; font-size: 136px; letter-spacing: -0.03em; }
+.cover .after { left: 990px; font: 400 126px/150px var(--sans); letter-spacing: -0.03em; }
+
+/* 3 Floor plan */
+.plan { display: block; max-width: none; max-height: none; overflow: visible; fill: var(--ink); font: 400 28px var(--sans); }
+.plan .inner { fill: none; stroke: var(--ink); stroke-width: 7; }
+.plan .outer { fill: none; stroke: var(--ink); stroke-width: 16; }
+.plan .window { fill: none; stroke: #fff; stroke-width: 8; }
+.dot { display: inline-block; width: 26px; height: 26px; margin-right: 16px; border-radius: 50%; background: var(--mid); vertical-align: -3px; }
+
+/* 4 Strips */
+.strip-name { font: 400 42px/1.4 var(--serif); white-space: nowrap; }
+.strip-name.first { font-size: 38px; line-height: 1.55; }
+
+/* 5-10 One page per style: the picture is in exactly the same place on every page */
+.style { --on-wall: #fff; }
+.scandi { --wall: var(--scandi); --on-wall: var(--ink); }
+.wabi { --wall: var(--wabi); --on-wall: #1d2021; }
+.mid { --wall: var(--mid); }
+.french { --wall: var(--french); --on-wall: var(--ink); }
+.chinese { --wall: var(--chinese); }
+.loft { --wall: var(--loft); }
+.panel { left: 0; top: 0; width: 576px; height: 1080px; background: var(--wall); }
+.style h2, .style .on-wall, .style .brand { color: var(--on-wall); }
+.style .num { left: 1440px; }
+.materials { left: 640px; top: 806px; width: 920px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+.materials dt { font-size: 26px; line-height: 1.3; opacity: 0.75; }
+.materials dd { font-size: 34px; line-height: 1.3; }
+
+/* 11 Facts */
+.facts { left: 96px; top: 330px; width: 920px; }
+.facts div { display: grid; grid-template-columns: 220px 1fr; padding: 26px 0 28px; border-top: 2px solid var(--rule); }
+.facts dt, .fees dt { font-weight: 500; }
+
+/* 12 Costs */
+.bars { left: 96px; top: 280px; border-collapse: collapse; }
+.bars th { width: 324px; height: 104px; text-align: left; font-size: 34px; font-weight: 500; }
+.bars td { font-size: 34px; font-weight: 500; white-space: nowrap; }
+.bars i { display: inline-block; height: 64px; margin-right: 24px; vertical-align: middle; }
+
+/* 13 Choosing */
+.choose { left: 96px; top: 268px; width: 1728px; border-collapse: collapse; }
+.choose th { padding-bottom: 14px; text-align: left; font-size: 28px; font-weight: 500; }
+.choose td { height: 104px; border-top: 2px solid var(--rule); }
+.choose td:first-child { width: 470px; font-weight: 500; }
+.choose td:nth-child(2) { width: 640px; padding-right: 40px; }
+.choose i { display: inline-block; width: 44px; height: 44px; margin-right: 24px; vertical-align: -10px; }
+
+/* 14 Weeks */
+.weeks { left: 96px; top: 470px; width: 1728px; height: 120px; display: flex; gap: 6px; }
+.weeks i { background: #8c9396; }
+.weeks i:nth-child(2) { background: #c9ccca; }
+.weeks i:nth-child(4) { background: var(--paper); }
+.steps { left: 96px; top: 680px; width: 1728px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 50px; list-style: none; font-size: 28px; line-height: 1.42; }
+.steps strong { display: block; font-size: 34px; font-weight: 500; }
+.steps span { display: block; margin: 6px 0 10px; font-size: 32px; opacity: 0.8; }
+
+/* 15 Fees */
+.fees { left: 96px; top: 310px; width: 960px; }
+.fees div { display: grid; grid-template-columns: 260px 1fr; padding: 30px 0 34px; border-top: 2px solid var(--rule); }
+.fees b { display: block; margin-bottom: 10px; font: 400 56px/1.2 var(--serif); }
+.example { left: 1180px; top: 0; width: 740px; height: 1080px; padding: 112px 96px 0 80px; background: var(--linen); }
+.example table { width: 100%; margin: 50px 0 56px; border-collapse: collapse; }
+.example td { height: 84px; border-top: 2px solid var(--rule); }
+.example td:last-child { text-align: right; }
+.example tr:last-child td { font-weight: 500; border-top: 4px solid var(--ink); }
+</style>
+</head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover: the same room, bare on the left and finished on the right -->
+<section class="slide cover active visible" id="s1">
+    <div class="crop" style="left: 0; top: 0; width: 960px; height: 1080px"><img src="photos/bare.jpg" alt="The living room before any work, bare concrete" style="left: 0px; top: -72px; width: 2068px"></div>
+    <div class="crop" style="left: 960px; top: 0; width: 960px; height: 1080px"><img src="photos/mid.jpg" alt="The same living room finished, with a dark green wall and walnut furniture" style="left: -960px; top: 0px; width: 1920px"></div>
+    <h1><span class="before">One flat,</span><span class="after">six ways</span></h1>
+    <p style="left: 96px; top: 980px">Pellworth interior design</p>
+    <p style="left: 1424px; top: 980px; width: 400px; text-align: right">Spring 2027</p>
+</section>
+
+<!-- 2 Studio -->
+<section class="slide photo-left" id="s2">
+    <img src="photos/table.jpg" alt="A designer’s hands choosing between wood, stone and fabric samples" style="left: 0; top: 0; width: 800px; height: 1080px">
+    <h2 style="left: 896px; top: 96px">We design flats</h2>
+    <p class="lead" style="left: 900px; top: 300px; width: 780px">Pellworth is a studio of 14 designers and 5 site managers in Shanghai. Since 2015 we have finished 310 homes, most of them between 60 and 120&nbsp;m².</p>
+    <p style="left: 900px; top: 590px; width: 780px">Clients often ask us which style would suit them. To answer that, we designed the same flat six times.</p>
+    <p class="brand">Pellworth</p>
+    <p class="num">2</p>
+</section>
+
+<!-- 3 The flat: floor plan at 100px per metre -->
+<section class="slide" id="s3">
+    <h2 style="left: 92px; top: 96px">The flat</h2>
+    <p style="left: 96px; top: 250px; width: 560px">74&nbsp;m², two bedrooms, on the ninth floor of a block built in 2004. The ceilings are 2.7&nbsp;m high.</p>
+    <p style="left: 96px; top: 480px; width: 560px">It was handed over empty. In all six designs the rooms stay where they are.</p>
+    <p style="left: 96px; top: 690px; width: 560px"><i class="dot"></i>The camera stands here in every picture of the living room.</p>
+    <svg class="plan" style="left: 820px; top: 130px" width="1000" height="740" viewBox="0 0 1000 740" role="img" aria-label="Floor plan of the 74 square metre flat">
+        <rect width="1000" height="740" fill="#fff"/>
+        <rect width="600" height="450" fill="var(--linen)"/>
+        <path class="inner" d="M600 0V350M600 450H580M480 450H190M80 450H0M240 450V740M430 450V620M430 710V740M600 350H640M730 350H1000M600 465H880M970 465H1000M600 450V740"/>
+        <path class="outer" d="M570 740H1000V0H0V740H470"/>
+        <path class="window" d="M0 70V380M0 540V660M690 0H910M1000 540V680M300 740H370"/>
+        <text x="24" y="50"><tspan font-weight="500">Living and dining</tspan><tspan x="24" dy="38">27 m²</tspan></text>
+        <text x="624" y="50"><tspan font-weight="500">Bedroom one</tspan><tspan x="624" dy="38">14 m²</tspan></text>
+        <text x="624" y="515"><tspan font-weight="500">Bedroom two</tspan><tspan x="624" dy="38">11 m²</tspan></text>
+        <text x="24" y="500"><tspan font-weight="500">Kitchen</tspan><tspan x="24" dy="38">7 m²</tspan></text>
+        <text x="264" y="500"><tspan font-weight="500">Bath</tspan><tspan x="264" dy="38">5.5 m²</tspan></text>
+        <text x="454" y="500"><tspan font-weight="500">Hall</tspan><tspan x="454" dy="38">4.9 m²</tspan></text>
+        <text x="624" y="400"><tspan font-weight="500">Passage</tspan><tspan x="624" dy="38">4.6 m²</tspan></text>
+        <path d="M300 400L60 30H540Z" fill="var(--mid)" opacity="0.16"/>
+        <circle cx="300" cy="400" r="16" fill="var(--mid)"/>
+    </svg>
+    <p class="note" style="left: 820px; top: 900px">Living room window on the left, 3.1 m wide</p>
+    <p class="brand">Pellworth</p>
+    <p class="num">3</p>
+</section>
+
+<!-- 4 Six strips, one from each picture; each strip links to its style -->
+<section class="slide" id="s4">
+    <a class="crop" href="#s5" data-go="5" style="left: 0; top: 0; width: 320px; height: 760px"><img src="photos/scandi.jpg" alt="Scandinavian: one strip of the living room" style="left: -0px; top: -7.3px; width: 1404.1px"></a>
+    <a class="crop" href="#s6" data-go="6" style="left: 320px; top: 0; width: 320px; height: 760px"><img src="photos/wabi.jpg" alt="Wabi-sabi: one strip of the living room" style="left: -246.9px; top: -34px; width: 1481.6px"></a>
+    <a class="crop" href="#s7" data-go="7" style="left: 640px; top: 0; width: 320px; height: 760px"><img src="photos/mid.jpg" alt="Mid-century: one strip of the living room" style="left: -480.6px; top: -7.6px; width: 1441.8px"></a>
+    <a class="crop" href="#s8" data-go="8" style="left: 960px; top: 0; width: 320px; height: 760px"><img src="photos/french.jpg" alt="French: one strip of the living room" style="left: -756.5px; top: -38.7px; width: 1512.9px"></a>
+    <a class="crop" href="#s9" data-go="9" style="left: 1280px; top: 0; width: 320px; height: 760px"><img src="photos/chinese.jpg" alt="New Chinese: one strip of the living room" style="left: -900.8px; top: -0px; width: 1351.1px"></a>
+    <a class="crop" href="#s10" data-go="10" style="left: 1600px; top: 0; width: 320px; height: 760px"><img src="photos/loft.jpg" alt="Industrial: one strip of the living room" style="left: -1210.7px; top: -44.1px; width: 1534.5px"></a>
+    <p class="strip-name first" style="left: 96px; top: 790px">Scandinavian</p>
+    <p class="strip-name" style="left: 348px; top: 790px">Wabi-sabi</p>
+    <p class="strip-name" style="left: 668px; top: 790px">Mid-century</p>
+    <p class="strip-name" style="left: 988px; top: 790px">French</p>
+    <p class="strip-name" style="left: 1308px; top: 790px">New Chinese</p>
+    <p class="strip-name" style="left: 1628px; top: 790px">Industrial</p>
+    <p style="left: 96px; top: 890px; width: 1200px">Six photographs of the same room, one strip from each.</p>
+    <p class="brand">Pellworth</p>
+    <p class="num">4</p>
+</section>
+
+<!-- 5 Scandinavian: wall colour panel, room, materials -->
+<section class="slide style scandi" id="s5">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/scandi.jpg" alt="The living room in Scandinavian style" style="left: -26.4px; top: -7.3px; width: 1396.7px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/scandi-d.jpg" alt="Scandinavian materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 class="long" style="left: 92px; top: 84px">Scandinavian</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">Pale wood and white walls make the most of a short winter day. Most of the furniture stands on legs, so the floor stays visible.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Chalk</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Oak boards, oiled</dd></div>
+        <div><dt>Wall</dt><dd>Matt white paint</dd></div>
+        <div><dt>Wood</dt><dd>Birch and ash</dd></div>
+        <div><dt>Fabric</dt><dd>Wool and cotton</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">5</p>
+</section>
+
+<!-- 6 Wabi-sabi: wall colour panel, room, materials -->
+<section class="slide style wabi" id="s6">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/wabi.jpg" alt="The living room in Wabi-sabi style" style="left: 0px; top: -26px; width: 1686.6px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/wabi-d.jpg" alt="Wabi-sabi materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 style="left: 92px; top: 84px">Wabi-sabi</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">The walls are lime plaster, put on by hand, so no two square metres look the same. There is little furniture, and it sits low.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Clay</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Microcement</dd></div>
+        <div><dt>Wall</dt><dd>Lime plaster</dd></div>
+        <div><dt>Wood</dt><dd>Old elm</dd></div>
+        <div><dt>Fabric</dt><dd>Washed linen</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">6</p>
+</section>
+
+<!-- 7 Mid-century: wall colour panel, room, materials -->
+<section class="slide style mid" id="s7">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/mid.jpg" alt="The living room in Mid-century style" style="left: -45.1px; top: -7.5px; width: 1434.2px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/mid-d.jpg" alt="Mid-century materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 class="long" style="left: 92px; top: 84px">Mid-century</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">Furniture shapes from the 1950s: thin legs, rounded corners, walnut. One dark green wall holds it together.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Pine</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Oak boards, lacquered</dd></div>
+        <div><dt>Wall</dt><dd>Matt green paint</dd></div>
+        <div><dt>Wood</dt><dd>Walnut and teak</dd></div>
+        <div><dt>Fabric</dt><dd>Bouclé and leather</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">7</p>
+</section>
+
+<!-- 8 French: wall colour panel, room, materials -->
+<section class="slide style french" id="s8">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/french.jpg" alt="The living room in French style" style="left: -80.5px; top: -38.5px; width: 1504.9px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/french-d.jpg" alt="French materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 style="left: 92px; top: 84px">French</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">Plaster mouldings divide the wall into panels, and the oak floor is laid in a chevron. New furniture keeps it from looking like a museum.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Grey blue</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Oak chevron</dd></div>
+        <div><dt>Wall</dt><dd>Painted mouldings</dd></div>
+        <div><dt>Wood and stone</dt><dd>Oak and marble</dd></div>
+        <div><dt>Fabric</dt><dd>Velvet and linen</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">8</p>
+</section>
+
+<!-- 9 New Chinese: wall colour panel, room, materials -->
+<section class="slide style chinese" id="s9">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/chinese.jpg" alt="The living room in New Chinese style" style="left: -0px; top: -0px; width: 1344px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/chinese-d.jpg" alt="New Chinese materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 class="long" style="left: 92px; top: 84px">New Chinese</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">Black walnut, joined without screws, against a wall covered in dark grass cloth. The furniture is arranged around the tea table.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Ink</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Grey stone tiles</dd></div>
+        <div><dt>Wall</dt><dd>Grass cloth</dd></div>
+        <div><dt>Wood</dt><dd>Black walnut</dd></div>
+        <div><dt>Fabric</dt><dd>Silk and linen</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">9</p>
+</section>
+
+<!-- 10 Industrial: wall colour panel, room, materials -->
+<section class="slide style loft" id="s10">
+    <div class="panel"></div>
+    <div class="crop" style="left: 576px; top: 0; width: 1344px; height: 756px"><img src="photos/loft.jpg" alt="The living room in Industrial style" style="left: -91.2px; top: -43.8px; width: 1526.4px"></div>
+    <div class="crop" style="left: 1596px; top: 756px; width: 324px; height: 324px"><img src="photos/loft-d.jpg" alt="Industrial materials, close up" style="left: 0px; top: 0px; width: 324px"></div>
+    <h2 style="left: 92px; top: 84px">Industrial</h2>
+    <p class="on-wall" style="left: 96px; top: 270px; width: 410px">The walls of this flat are concrete, so we face one of them with slices of old brick, 20 mm thick. Lamps and shelves are black steel.</p>
+    <p class="on-wall" style="left: 96px; top: 900px; width: 410px">Wall colour: Brick</p>
+    <dl class="materials">
+        <div><dt>Floor</dt><dd>Polished concrete</dd></div>
+        <div><dt>Wall</dt><dd>Old brick slips</dd></div>
+        <div><dt>Wood and metal</dt><dd>Pine and steel</dd></div>
+        <div><dt>Fabric</dt><dd>Leather and canvas</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">10</p>
+</section>
+
+<!-- 11 What is the same in all six -->
+<section class="slide photo-right" id="s11">
+    <img src="photos/wires.jpg" alt="An electrician fitting red conduit into a slot in a bare wall" style="left: 1120px; top: 0; width: 800px; height: 1080px">
+    <h2 style="left: 92px; top: 96px">What is the same in all six</h2>
+    <dl class="facts">
+        <div><dt>Wiring</dt><dd>All new. You get photos of every wall before it is closed.</dd></div>
+        <div><dt>Pipes</dt><dd>New water pipes, tested under pressure before tiling.</dd></div>
+        <div><dt>Bathroom</dt><dd>The floor is flooded for 48 hours to check for leaks.</dd></div>
+        <div><dt>Warranty</dt><dd>Two years on the work, five years on waterproofing.</dd></div>
+    </dl>
+    <p class="brand">Pellworth</p>
+    <p class="num">11</p>
+</section>
+
+<!-- 12 Costs: bar width is price per m² x 74 m² / 200 -->
+<section class="slide" id="s12">
+    <h2 style="left: 92px; top: 96px">What each one costs</h2>
+    <table class="bars">
+        <tr><th>Scandinavian</th><td><i style="width: 666px; background: var(--scandi)"></i>¥133,200</td></tr>
+        <tr><th>Industrial</th><td><i style="width: 703px; background: var(--loft)"></i>¥140,600</td></tr>
+        <tr><th>Mid-century</th><td><i style="width: 851px; background: var(--mid)"></i>¥170,200</td></tr>
+        <tr><th>Wabi-sabi</th><td><i style="width: 962px; background: var(--wabi)"></i>¥192,400</td></tr>
+        <tr><th>New Chinese</th><td><i style="width: 1110px; background: var(--chinese)"></i>¥222,000</td></tr>
+        <tr><th>French</th><td><i style="width: 1184px; background: var(--french)"></i>¥236,800</td></tr>
+    </table>
+    <p class="small" style="left: 96px; top: 930px; width: 1300px">Materials and labour for 74&nbsp;m², without furniture. That is ¥1,800 to ¥3,200 per m².</p>
+    <p class="brand">Pellworth</p>
+    <p class="num">12</p>
+</section>
+
+<!-- 13 Which one suits you -->
+<section class="slide" id="s13">
+    <h2 style="left: 92px; top: 96px">Which one suits you</h2>
+    <table class="choose">
+        <tr><th></th><th>Good for</th><th>Think about</th></tr>
+        <tr><td><i style="background: var(--scandi)"></i>Scandinavian</td><td>Small rooms and rooms with little sun</td><td>White walls show every mark</td></tr>
+        <tr><td><i style="background: var(--wabi)"></i>Wabi-sabi</td><td>People who own few things</td><td>Lime plaster stains if you splash it</td></tr>
+        <tr><td><i style="background: var(--mid)"></i>Mid-century</td><td>Anyone with good furniture already</td><td>Dark green needs a sunny room</td></tr>
+        <tr><td><i style="background: var(--french)"></i>French</td><td>Ceilings of 2.7 m or higher</td><td>Mouldings collect dust</td></tr>
+        <tr><td><i style="background: var(--chinese)"></i>New Chinese</td><td>Tea drinkers and big families</td><td>Solid walnut is heavy to move</td></tr>
+        <tr><td><i style="background: var(--loft)"></i>Industrial</td><td>Homes with dogs or bicycles</td><td>Concrete is cold without floor heating</td></tr>
+    </table>
+    <p class="brand">Pellworth</p>
+    <p class="num">13</p>
+</section>
+
+<!-- 14 Twenty weeks: segment width follows the number of weeks -->
+<section class="slide ink" id="s14">
+    <h2 style="left: 92px; top: 96px">Twenty weeks from first visit<br>to moving in</h2>
+    <div class="weeks">
+        <i style="flex: 1"></i>
+        <i style="flex: 4"></i>
+        <i style="flex: 2"></i>
+        <i style="flex: 12"></i>
+        <i style="flex: 1"></i>
+    </div>
+    <ol class="steps">
+        <li><strong>Measure</strong><span>1 week</span>We visit, measure and ask how you live.</li>
+        <li><strong>Design</strong><span>4 weeks</span>Two rounds of drawings, with samples.</li>
+        <li><strong>Quote</strong><span>2 weeks</span>A fixed price for every item.</li>
+        <li><strong>Building</strong><span>12 weeks</span>One site manager, one photo report a week.</li>
+        <li><strong>Moving in</strong><span>1 week</span>Furniture, curtains and cleaning.</li>
+    </ol>
+    <p class="brand">Pellworth</p>
+    <p class="num">14</p>
+</section>
+
+<!-- 15 Fees, with one worked example -->
+<section class="slide" id="s15">
+    <h2 style="left: 92px; top: 96px">What we charge</h2>
+    <dl class="fees">
+        <div><dt>First visit</dt><dd><b>Free</b>We measure the flat and talk for about an hour.</dd></div>
+        <div><dt>Design</dt><dd><b>¥300 per m²</b>Drawings, samples and the quote.</dd></div>
+        <div><dt>Site manager</dt><dd><b>10% of the building cost</b>Paid monthly while the work is going on.</dd></div>
+    </dl>
+    <div class="example">
+        <h3>Example: 74&nbsp;m², Scandinavian</h3>
+        <table>
+            <tr><td>Building work</td><td>¥133,200</td></tr>
+            <tr><td>Design</td><td>¥22,200</td></tr>
+            <tr><td>Site manager</td><td>¥13,320</td></tr>
+            <tr><td>Total</td><td>¥168,720</td></tr>
+        </table>
+        <p>Furniture is extra. Many clients keep half of what they have.</p>
+    </div>
+    <p class="brand">Pellworth</p>
+    <p class="num">15</p>
+</section>
+
+<!-- 16 Closing: back to the bare room -->
+<section class="slide photo-right" id="s16">
+    <div class="crop" style="left: 960px; top: 0; width: 960px; height: 1080px"><img src="photos/bare.jpg" alt="The empty living room, bare concrete and a tall window" style="left: 0px; top: 0px; width: 1920px"></div>
+    <h2 style="left: 92px; top: 96px; font-size: 88px">Bring us your floor plan</h2>
+    <p class="lead" style="left: 96px; top: 330px; width: 720px">A photo of it on your phone is enough. We will tell you what is possible and roughly what it costs.</p>
+    <p style="left: 96px; top: 640px; width: 760px">18 Pellworth Lane, Shanghai<br>hello@pellworth.example<br>Open Tuesday to Sunday, 10:00 to 19:00</p>
+    <p class="note" style="left: 96px; top: 880px; width: 740px">Sample content. Pellworth is a fictional studio, and all prices and figures are made up. The pictures are AI-generated.</p>
+    <p class="brand">Pellworth</p>
+    <p class="num">16</p>
+</section>
+
+</main></div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, navigation links. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

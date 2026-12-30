@@ -17,8 +17,9 @@ async function setup(page, slug) {
   return { counter, N };
 }
 const scrollY = (page) => page.evaluate(() => scrollY);
-// The bridge ignores wheel input for 620 ms after a gesture (plus inertia); wait it out.
-const LOCK = 700;
+// The bridge ignores wheel input for 620 ms after a gesture (plus inertia); wait it out, with room for
+// a renderer that lags behind when many browsers share the CPU (700 ms was flaky in full runs).
+const LOCK = 1500;
 
 for (const slug of ALL_SLUGS.filter((s) => !isOverlay(s))) {
   test(`[en] ${slug}: wheel pages one slide per gesture and leaves the page alone`, async ({ page }) => {
@@ -29,7 +30,9 @@ for (const slug of ALL_SLUGS.filter((s) => !isOverlay(s))) {
     expect(await scrollY(page), 'outer page scrolled by the wheel').toBe(120);
 
     await page.waitForTimeout(LOCK);
-    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 10); // a small burst, 60 px in total
+    // A small burst, 60 px in total, sent back to back like a trackpad does. Awaiting each event would wait for the
+    // renderer in between; on a heavy deck under load that is over 200 ms, and then it is no longer one gesture.
+    await Promise.all(Array.from({ length: 6 }, () => page.mouse.wheel(0, 10)));
     await expect(counter, 'burst of 6 small wheel events').toHaveText(`3 / ${N}`, { timeout: 15_000 });
     await page.waitForTimeout(1800); // negative check: the burst must not keep paging
     await expect(counter, 'burst moved more than one slide').toHaveText(`3 / ${N}`);

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<!--
+  Yellow Line: a slides-commons template.
+  Original design by slides-commons contributors (MIT). Not affiliated with any car maker.
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+  Pictures are separate files in photos/, AI-generated for this template (see template.json).
+  Demo content: an invented car maker. All figures are invented.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow the yellow line: Tarnwick Motors (sample)</title>
+
+<!-- Fonts: IBM Plex Sans Condensed 600 (headlines, figures), IBM Plex Sans 400 and 600 (text) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   TOKENS
+   Concrete pages, near-black ink, one safety yellow.
+   =========================================== */
+:root {
+    --concrete: #e9eae8;
+    --ink: #16191b;
+    --yellow: #ffc400;
+    --steel: #a5abab;       /* secondary bars and segments */
+    --steel-light: #c9ccca;
+    --slate: #7d8587;       /* secondary bars on ink */
+
+    --stage-bg: #cfd1cf;
+    --slide-bg: var(--concrete);
+
+    --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', sans-serif;
+    --sans: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* viewport-base.css from frontend-slides (MIT), included in full */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PAGES AND TYPE
+   Every direct child of a slide is placed with left/top in px on the 1920x1080 stage.
+   =========================================== */
+.slide { font: 400 32px/1.48 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.slide > * { position: absolute; }
+.slide.ink { --slide-bg: var(--ink); color: #fff; }
+.slide img { display: block; max-width: none; max-height: none; object-fit: cover; }
+
+h1, h2, h3 { font-family: var(--cond); font-weight: 600; }
+h1 { font-size: 184px; line-height: 0.98; letter-spacing: -0.025em; white-space: nowrap; }
+h1.end { font-size: 150px; }
+h2 { font-size: 88px; line-height: 1.08; letter-spacing: -0.015em; white-space: nowrap; }
+h3 { font-size: 42px; line-height: 1.2; white-space: pre-wrap; }
+p, dd, dt { text-wrap: pretty; }
+.lead { font-size: 37px; line-height: 1.43; }
+.side { font-size: 30px; }
+.caption { font-size: 26px; }
+.note, .brand, .num { font-size: 24px; line-height: 1.4; }
+.brand { left: 108px; top: 1012px; opacity: 0.8; }
+.num { left: 1712px; top: 1012px; width: 100px; text-align: right; opacity: 0.8; }
+
+/* ===========================================
+   THE LINE
+   16px thick, centred on y = 980, from edge to edge, so it runs on from slide to slide.
+   =========================================== */
+.line { left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; pointer-events: none; }
+.line path { fill: none; stroke: var(--yellow); stroke-width: 16; stroke-linejoin: round; }
+.stop { fill: var(--ink); stroke: var(--yellow); stroke-width: 10; }
+
+/* The line draws itself once; the resting CSS is the final state */
+@keyframes draw { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+.slide.visible .line path { animation: draw 0.7s ease-out; }
+@media (prefers-reduced-motion: reduce) { .slide.visible .line path { animation: none; } }
+@media print { .slide .line path { animation: none !important; } }
+
+/* ===========================================
+   SLIDES
+   =========================================== */
+/* 3 Hours */
+.hours { left: 108px; top: 560px; width: 1704px; display: flex; gap: 6px; list-style: none; }
+.hours li { min-width: 0; font-size: 28px; }
+.hours b { display: block; height: 180px; padding: 22px 0 0 18px; margin-bottom: 20px; background: var(--steel); font: 600 60px/1.1 var(--cond); white-space: nowrap; }
+.hours li:first-child b, .hours li:last-child b { background: var(--steel-light); }
+.hours li:last-child b { padding-left: 14px; font-size: 40px; }
+.hours .main b { background: var(--yellow); }
+.hours span { white-space: nowrap; }
+
+/* 4, 5 Large figures: value first, what it counts below */
+.figures dd, .tag dd { font-family: var(--cond); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+.figures small, .tag small { margin-left: 0.2em; font-size: 0.42em; letter-spacing: 0; }
+.figures { left: 108px; top: 560px; width: 1704px; display: grid; grid-template-columns: 1.25fr 1.2fr 1fr 0.8fr; gap: 48px; }
+.figures dd { font-size: 128px; }
+.figures dt { margin-top: 18px; max-width: 330px; }
+.tag { height: 210px; padding: 30px 56px 0 48px; display: flex; gap: 72px; background: var(--yellow); }
+.tag dd { font-size: 92px; }
+.tag dt { font-size: 28px; }
+
+/* 6, 12 Ruled rows on ink */
+.rows div { display: flex; align-items: center; gap: 24px; width: 468px; height: 112px; border-top: 2px solid rgba(255, 255, 255, 0.28); }
+.rows dt { width: 226px; font: 600 64px/1 var(--cond); color: var(--yellow); }
+.rows dd { flex: 1; font-size: 28px; line-height: 1.3; }
+.rows.wide div { width: 600px; height: 128px; }
+.rows.wide dt { width: 190px; }
+
+/* 7, 8 Shops and paint steps */
+.shop, .step { width: 396px; font-size: 28px; line-height: 1.42; }
+.shop img { width: 396px; height: 400px; }
+.shop h3 { margin: 26px 0 2px; }
+.step { width: 380px; }
+
+/* 10 Card hanging from the top edge */
+.card { left: 108px; top: 0; width: 620px; height: 880px; padding: 96px 56px 0; background: var(--yellow); }
+.card b { display: block; margin-left: -6px; font: 600 210px/0.95 var(--cond); letter-spacing: -0.03em; }
+.card h2 { margin: 20px 0 40px; font-size: 52px; line-height: 1.15; }
+.card p { margin-bottom: 24px; }
+.over .brand, .over .num, .last .num { color: #fff; opacity: 1; }
+.last .num { text-shadow: 0 0 8px rgba(0, 0, 0, 0.7); }
+
+/* 11 Make and buy */
+.make { left: 0; top: 0; width: 960px; height: 900px; background: var(--yellow); }
+.list { width: 744px; list-style: none; }
+.list li { height: 104px; border-top: 3px solid var(--ink); font-size: 46px; line-height: 100px; }
+
+/* 13 Faults */
+.squares { max-width: none; max-height: none; fill: var(--ink); font: 400 28px var(--sans); }
+.squares .y2023 rect { fill: #6d7476; }
+.squares .y2026 rect { fill: var(--yellow); }
+.squares .count { font-size: 60px; font-weight: 600; }
+
+/* 14 Plan */
+.plan { left: 0; top: 0; width: 1920px; height: 1080px; max-width: none; max-height: none; fill: var(--ink); font: 600 30px var(--sans); }
+.plan rect { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.plan .closed { fill: #d3d6d4; }
+
+/* 15 Goals */
+.goals { left: 108px; top: 288px; width: 1704px; display: grid; grid-template-columns: 492px 1fr; row-gap: 88px; }
+.goals p { display: flex; align-items: center; gap: 20px; height: 56px; white-space: nowrap; }
+.goals i { height: 44px; background: var(--slate); }
+.goals .goal i { background: var(--yellow); }
+.goals strong { margin-right: -12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover: the line starts here -->
+<section class="slide active visible" id="s1">
+    <img src="photos/cover.jpg" alt="Factory wall in low sun with the shadow of a pipe bridge" style="left: 960px; top: 0; width: 960px; height: 900px">
+    <h1 style="left: 100px; top: 250px">Follow<br>the yellow<br>line</h1>
+    <p style="left: 108px; top: 800px; width: 820px">An introduction to Tarnwick Motors<br>January 2027</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M108 980H1920" pathLength="1"/>
+        <circle class="stop" cx="108" cy="980" r="17"/>
+    </svg>
+    <p class="num">1 / 16</p>
+</section>
+
+<!-- 2 Who we are, with one small part -->
+<section class="slide" id="s2">
+    <img src="photos/hand.jpg" alt="A hand holding a steel door striker" style="left: 0; top: 0; width: 860px; height: 900px">
+    <h2 style="left: 968px; top: 96px">Two plants,<br>7,400 people</h2>
+    <p class="lead" style="left: 972px; top: 400px; width: 760px">Tarnwick was founded in 2016. We build electric and hybrid family cars.</p>
+    <p style="left: 972px; top: 600px; width: 760px">The part in the picture is a door striker, which a car door locks onto. A car has about 1,900 different parts. This deck follows them through the plant, along the same yellow line our visitors walk.</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">2 / 16</p>
+</section>
+
+<!-- 3 Hours: segment width follows the time -->
+<section class="slide" id="s3">
+    <h2 style="left: 104px; top: 96px">From steel coil to finished car<br>in 20 hours</h2>
+    <p style="left: 108px; top: 350px; width: 900px">Half of that time goes into paint, because the body goes through the drying oven several times.</p>
+    <ol class="hours">
+        <li style="flex: 2"><b>2 h</b><span>Pressing</span></li>
+        <li style="flex: 3"><b>3 h</b><span>Body</span></li>
+        <li style="flex: 10" class="main"><b>10 h</b><span>Paint</span></li>
+        <li style="flex: 4"><b>4 h</b><span>Final assembly</span></li>
+        <li style="flex: 1"><b>1 h</b><span>Tests</span></li>
+    </ol>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">3 / 16</p>
+</section>
+
+<!-- 4 Four figures under a wide picture -->
+<section class="slide" id="s4">
+    <img src="photos/sky.jpg" alt="Factory roofs covered with solar panels in morning fog" style="left: 0; top: 0; width: 1920px; height: 470px; object-position: 50% 34%">
+    <dl class="figures">
+        <div><dd>400,000</dd><dt>cars a year from both plants</dt></div>
+        <div><dd>1.3<small>million</small></dd><dt>cars built by the end of 2026</dt></div>
+        <div><dd>75<small>seconds</small></dd><dt>between two finished cars at Plant One</dt></div>
+        <div><dd>45<small>MW</small></dd><dt>of solar panels on the roofs</dt></div>
+    </dl>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">4 / 16</p>
+</section>
+
+<!-- 5 Plant One: figures on a yellow tag -->
+<section class="slide" id="s5">
+    <img src="photos/plant1.jpg" alt="Plant One from the air, a large white building with rows of new cars" style="left: 680px; top: 0; width: 1240px; height: 900px">
+    <h2 style="left: 104px; top: 96px">Plant One</h2>
+    <p style="left: 108px; top: 206px">Chuzhou, China</p>
+    <p style="left: 108px; top: 330px; width: 480px">Pressing, welding, painting and assembly all happen on this site. Battery packs are built here too.</p>
+    <p style="left: 108px; top: 590px; width: 480px">Before a car leaves, it is driven round the 1.8&nbsp;km test track.</p>
+    <dl class="tag" style="left: 680px; top: 690px">
+        <div><dd>2019</dd><dt>production started</dt></div>
+        <div><dd>240,000</dd><dt>cars a year</dt></div>
+        <div><dd>86<small>ha</small></dd><dt>site area</dt></div>
+    </dl>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">5 / 16</p>
+</section>
+
+<!-- 6 Plant Two, mirrored and dark -->
+<section class="slide ink" id="s6">
+    <img src="photos/plant2.jpg" alt="Plant Two at dusk with lights on behind the glass, a car passing" style="left: 0; top: 0; width: 1240px; height: 900px">
+    <h2 style="left: 1340px; top: 96px">Plant Two</h2>
+    <p style="left: 1344px; top: 206px">Xiangyang, China</p>
+    <p style="left: 1344px; top: 310px; width: 470px">Our hybrid cars are built here. Staff from Plant One trained the new teams for the first six months.</p>
+    <dl class="rows" style="left: 1344px; top: 540px">
+        <div><dt>2024</dt><dd>production started</dd></div>
+        <div><dt>160,000</dt><dd>cars a year</dd></div>
+        <div><dt>2,200</dt><dd>employees</dd></div>
+    </dl>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">6 / 16</p>
+</section>
+
+<!-- 7 Four shops: one stop on the line for each -->
+<section class="slide" id="s7">
+    <h2 style="left: 104px; top: 72px">The four shops</h2>
+    <article class="shop" style="left: 108px; top: 238px">
+        <img src="photos/stamping.jpg" alt="A worker checking the edge of a pressed side panel">
+        <h3>1  Press shop</h3>
+        <p>Sheet steel becomes doors, roofs and side panels. Changing a die takes four minutes.</p>
+    </article>
+    <article class="shop" style="left: 544px; top: 238px">
+        <img src="photos/welding.jpg" alt="Robots welding a bare car body">
+        <h3>2  Body shop</h3>
+        <p>Robots weld more than 400 parts into one car body.</p>
+    </article>
+    <article class="shop" style="left: 980px; top: 238px">
+        <img src="photos/painting.jpg" alt="A dark blue car body in the paint booth">
+        <h3>3  Paint shop</h3>
+        <p>Bodies are dipped against rust, then sprayed and baked.</p>
+    </article>
+    <article class="shop" style="left: 1416px; top: 238px">
+        <img src="photos/assembly.jpg" alt="Two workers fitting a door">
+        <h3>4  Final assembly</h3>
+        <p>1,300 people in two shifts fit the interior, battery, motor and wheels.</p>
+    </article>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+        <circle class="stop" cx="125" cy="980" r="17"/>
+        <circle class="stop" cx="561" cy="980" r="17"/>
+        <circle class="stop" cx="997" cy="980" r="17"/>
+        <circle class="stop" cx="1433" cy="980" r="17"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">7 / 16</p>
+</section>
+
+<!-- 8 Paint shop: the line dips where the car body dips -->
+<section class="slide" id="s8">
+    <img src="photos/painting.jpg" alt="A dark blue car body between two white spray robots" style="left: 760px; top: 0; width: 1160px; height: 590px; object-position: 50% 75%">
+    <h2 style="left: 104px; top: 96px">Ten hours<br>in the<br>paint shop</h2>
+    <div class="step" style="left: 108px; top: 628px"><h3>Clean</h3><p>Water and detergent take off grease and dust.</p></div>
+    <div class="step" style="left: 544px; top: 628px"><h3>Dip</h3><p>The whole body goes into a tank of primer.</p></div>
+    <div class="step" style="left: 980px; top: 628px"><h3>Colour</h3><p>Robots spray the colour coat.</p></div>
+    <div class="step" style="left: 1416px; top: 628px"><h3>Clear coat</h3><p>A last clear layer, then into the oven.</p></div>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H40V850H500Q540 850 540 890V940Q540 980 580 980H840Q880 980 880 940V890Q880 850 920 850H1860V980H1920" pathLength="1"/>
+        <circle class="stop" cx="125" cy="850" r="17"/>
+        <circle class="stop" cx="710" cy="980" r="17"/>
+        <circle class="stop" cx="997" cy="850" r="17"/>
+        <circle class="stop" cx="1433" cy="850" r="17"/>
+    </svg>
+    <p class="note" style="left: 600px; top: 905px; width: 220px; text-align: center">primer tank</p>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">8 / 16</p>
+</section>
+
+<!-- 9 Four pictures -->
+<section class="slide" id="s9">
+    <img src="photos/assembly.jpg" alt="Two workers fitting a white door with a lifting aid" style="left: 0; top: 0; width: 1240px; height: 900px">
+    <img src="photos/coil.jpg" alt="Steel coils in the coil store" style="left: 1256px; top: 0; width: 664px; height: 440px">
+    <img src="photos/motor.jpg" alt="Gloved hands bolting an electric motor together" style="left: 1256px; top: 456px; width: 324px; height: 444px">
+    <img src="photos/press.jpg" alt="An open die inside a press" style="left: 1596px; top: 456px; width: 324px; height: 444px">
+    <p class="caption" style="left: 108px; top: 914px">Final assembly</p>
+    <p class="caption" style="left: 1256px; top: 914px">Steel coils, motor assembly and a press die</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">9 / 16</p>
+</section>
+
+<!-- 10 Body shop: one figure on a full picture -->
+<section class="slide over" id="s10">
+    <img src="photos/welding.jpg" alt="Robots welding a bare steel car body, a few sparks" style="left: 0; top: 0; width: 1920px; height: 1080px">
+    <div class="card">
+        <b>4,200</b>
+        <h2>weld points<br>in every body</h2>
+        <p>460 robots do the welding and lifting, with 75 seconds at each station.</p>
+        <p>One body in 40 is taken off the line so that people can inspect every weld on it.</p>
+    </div>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">10 / 16</p>
+</section>
+
+<!-- 11 Make and buy -->
+<section class="slide" id="s11">
+    <div class="make"></div>
+    <h2 style="left: 104px; top: 96px">We make</h2>
+    <ul class="list" style="left: 108px; top: 250px"><li>Body panels</li><li>Battery packs</li><li>Electric motors</li><li>Painted bodies</li></ul>
+    <p style="left: 108px; top: 716px; width: 744px">Press shop offcuts go back to the steel mill. Used batteries that still work store energy for the plant.</p>
+    <h2 style="left: 1064px; top: 96px">We buy</h2>
+    <ul class="list" style="left: 1068px; top: 250px"><li>Battery cells</li><li>Seats</li><li>Tyres</li><li>Glass</li></ul>
+    <p style="left: 1068px; top: 716px; width: 744px">70% of our suppliers are less than<br>200 km away.</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">11 / 16</p>
+</section>
+
+<!-- 12 Battery hall: three tests -->
+<section class="slide ink" id="s12">
+    <img src="photos/battery.jpg" alt="A technician in white checking open battery packs on a conveyor" style="left: 800px; top: 0; width: 1120px; height: 900px">
+    <h2 style="left: 104px; top: 96px">Battery hall</h2>
+    <p style="left: 108px; top: 220px; width: 580px">Cells arrive from suppliers. We build 400,000 packs a year for both plants and test them in three ways.</p>
+    <dl class="rows wide" style="left: 108px; top: 450px">
+        <div><dt>Air</dt><dd>Every pack is checked for leaks</dd></div>
+        <div><dt>Power</dt><dd>Every pack is charged and discharged once</dd></div>
+        <div><dt>Water</dt><dd>One pack per batch, 1 m deep, 30 minutes</dd></div>
+    </dl>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">12 / 16</p>
+</section>
+
+<!-- 13 Faults: one square is one fault -->
+<section class="slide" id="s13">
+    <h2 style="left: 104px; top: 96px">Faults per 100 finished cars</h2>
+    <svg class="squares" style="left: 108px; top: 260px" width="960" height="480" viewBox="0 0 960 480" role="img" aria-label="Faults per 100 cars: 35 in 2019, 12 in 2023, 4 in 2026">
+        <g transform="translate(0 0)" class="y2019"><rect x="0" y="312" width="40" height="40"/><rect x="52" y="312" width="40" height="40"/><rect x="104" y="312" width="40" height="40"/><rect x="156" y="312" width="40" height="40"/><rect x="208" y="312" width="40" height="40"/><rect x="0" y="260" width="40" height="40"/><rect x="52" y="260" width="40" height="40"/><rect x="104" y="260" width="40" height="40"/><rect x="156" y="260" width="40" height="40"/><rect x="208" y="260" width="40" height="40"/><rect x="0" y="208" width="40" height="40"/><rect x="52" y="208" width="40" height="40"/><rect x="104" y="208" width="40" height="40"/><rect x="156" y="208" width="40" height="40"/><rect x="208" y="208" width="40" height="40"/><rect x="0" y="156" width="40" height="40"/><rect x="52" y="156" width="40" height="40"/><rect x="104" y="156" width="40" height="40"/><rect x="156" y="156" width="40" height="40"/><rect x="208" y="156" width="40" height="40"/><rect x="0" y="104" width="40" height="40"/><rect x="52" y="104" width="40" height="40"/><rect x="104" y="104" width="40" height="40"/><rect x="156" y="104" width="40" height="40"/><rect x="208" y="104" width="40" height="40"/><rect x="0" y="52" width="40" height="40"/><rect x="52" y="52" width="40" height="40"/><rect x="104" y="52" width="40" height="40"/><rect x="156" y="52" width="40" height="40"/><rect x="208" y="52" width="40" height="40"/><rect x="0" y="0" width="40" height="40"/><rect x="52" y="0" width="40" height="40"/><rect x="104" y="0" width="40" height="40"/><rect x="156" y="0" width="40" height="40"/><rect x="208" y="0" width="40" height="40"/><text y="424" class="count">35</text><text y="466">2019</text></g>
+        <g transform="translate(340 0)" class="y2023"><rect x="0" y="312" width="40" height="40"/><rect x="52" y="312" width="40" height="40"/><rect x="104" y="312" width="40" height="40"/><rect x="156" y="312" width="40" height="40"/><rect x="208" y="312" width="40" height="40"/><rect x="0" y="260" width="40" height="40"/><rect x="52" y="260" width="40" height="40"/><rect x="104" y="260" width="40" height="40"/><rect x="156" y="260" width="40" height="40"/><rect x="208" y="260" width="40" height="40"/><rect x="0" y="208" width="40" height="40"/><rect x="52" y="208" width="40" height="40"/><text y="424" class="count">12</text><text y="466">2023</text></g>
+        <g transform="translate(680 0)" class="y2026"><rect x="0" y="312" width="40" height="40"/><rect x="52" y="312" width="40" height="40"/><rect x="104" y="312" width="40" height="40"/><rect x="156" y="312" width="40" height="40"/><text y="424" class="count">4</text><text y="466">2026</text></g>
+    </svg>
+    <p class="side" style="left: 108px; top: 772px; width: 900px">After the light tunnel come a four-minute water spray and a lap of the track. A car that fails goes back for repair.</p>
+    <img src="photos/quality.jpg" alt="An inspector running a hand over black paint in a tunnel of light tubes" style="left: 1160px; top: 0; width: 760px; height: 680px">
+    <p class="side" style="left: 1160px; top: 712px; width: 640px">In the tunnel, 32 light tubes shine on the paint. Where there is a dent, the reflection bends.</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">13 / 16</p>
+</section>
+
+<!-- 14 The tour: the line is the route on a plan -->
+<section class="slide" id="s14">
+    <h2 style="left: 104px; top: 96px">The tour</h2>
+    <p style="left: 108px; top: 220px; width: 400px">90 minutes and 2.4&nbsp;km on foot, so wear flat shoes.</p>
+    <p style="left: 108px; top: 430px; width: 400px">The paint shop has to stay free of dust. It is closed to visitors, but you can watch a film about it at the visitor centre.</p>
+    <svg class="plan" viewBox="0 0 1920 1080" role="img" aria-label="Plan of the visitor route: press shop, body shop, final assembly, tests">
+        <rect x="640" y="110" width="300" height="210"/><text x="664" y="158">Press shop</text>
+        <rect x="1000" y="110" width="380" height="210"/><text x="1024" y="158">Body shop</text>
+        <rect x="1440" y="110" width="372" height="330" class="closed"/><text x="1464" y="158">Paint shop</text>
+        <rect x="1000" y="560" width="812" height="230"/><text x="1024" y="608">Final assembly</text>
+        <rect x="1000" y="376" width="380" height="128"/><text x="1024" y="424">Battery hall</text>
+        <rect x="640" y="560" width="300" height="230"/><text x="664" y="608">Tests</text>
+        <rect x="640" y="376" width="300" height="128"/><text x="664" y="424">Steel coils</text>
+    </svg>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H580V240H1410V530H1760V700H700V860H1860V980H1920" pathLength="1"/>
+        <circle class="stop" cx="580" cy="980" r="17"/>
+        <circle class="stop" cx="790" cy="240" r="17"/>
+        <circle class="stop" cx="1190" cy="240" r="17"/>
+        <circle class="stop" cx="1500" cy="700" r="17"/>
+        <circle class="stop" cx="790" cy="700" r="17"/>
+    </svg>
+    <p class="note" style="left: 612px; top: 934px">Visitor centre</p>
+    <p class="note" style="left: 1000px; top: 880px">Diagram, not to scale</p>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">14 / 16</p>
+</section>
+
+<!-- 15 Goals: grey is today, yellow is the target -->
+<section class="slide ink" id="s15">
+    <h2 style="left: 104px; top: 96px">Goals for 2030</h2>
+    <div class="goals">
+        <h3>Renewable electricity</h3><div>
+            <p><i style="width: 533px"></i><strong>62%</strong> in 2026</p>
+            <p class="goal"><i style="width: 860px"></i><strong>100%</strong> in 2030</p>
+        </div>
+        <h3>Waste recycled</h3><div>
+            <p><i style="width: 826px"></i><strong>96%</strong> in 2026</p>
+            <p class="goal"><i style="width: 860px"></i><strong>100%</strong> in 2030</p>
+        </div>
+        <h3>Fresh water per car</h3><div>
+            <p><i style="width: 860px"></i><strong>2.1 m³</strong> in 2026</p>
+            <p class="goal"><i style="width: 611px"></i><strong>1.5 m³</strong> in 2030</p>
+        </div>
+    </div>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1920" pathLength="1"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">15 / 16</p>
+</section>
+
+<!-- 16 Closing: the line joins the one on the floor -->
+<section class="slide last" id="s16">
+    <img src="photos/visitors.jpg" alt="Visitors in yellow vests and white helmets following a yellow line through final assembly" style="left: 960px; top: 0; width: 960px; height: 1080px">
+    <h1 class="end" style="left: 100px; top: 96px">Come and<br>see it</h1>
+    <p class="lead" style="left: 108px; top: 470px; width: 740px">Free tours on Tuesdays and Thursdays. Book three days ahead. Groups of up to 30, from age 10.</p>
+    <p style="left: 108px; top: 720px; width: 700px">1 Tarnwick Road, Chuzhou, China<br>visit@tarnwick.example</p>
+    <p class="note" style="left: 108px; top: 860px; width: 760px">Sample content. Tarnwick is a fictional company and all figures are made up. The pictures are AI-generated.</p>
+    <svg class="line" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path d="M0 980H1382" pathLength="1"/>
+        <circle class="stop" cx="1382" cy="980" r="17"/>
+    </svg>
+    <p class="brand">Tarnwick Motors</p>
+    <p class="num">16 / 16</p>
+</section>
+
+</main></div>
+
+<script>
+/* Stage scaling and paging: keys, wheel, click, swipe, navigation links. */
+(function () {
+    const stage = document.getElementById('deckStage');
+    const slides = Array.from(stage.querySelectorAll(':scope > .slide'));
+    let current = 0;
+
+    function show(i) {
+        current = i;
+        slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+    function go(i) {
+        i = Math.max(0, Math.min(i, slides.length - 1));
+        if (i !== current) show(i);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    function fit() {
+        const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        const x = (window.innerWidth - 1920 * f) / 2;
+        const y = (window.innerHeight - 1080 * f) / 2;
+        stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+    window.addEventListener('resize', fit);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button')) return; /* follow the focused link */
+        const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+        const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+        if (next.includes(e.key)) { e.preventDefault(); go(current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+        else if (prev.includes(e.key)) { e.preventDefault(); go(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    });
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    let acc = 0, last = 0, lockUntil = 0;
+    window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+        if (now - last > 200) acc = 0;
+        last = now;
+        acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acc) >= 40) {
+            go(current + (acc > 0 ? 1 : -1));
+            acc = 0;
+            lockUntil = now + 650;
+        }
+    }, { passive: false });
+
+    /* Links jump to their slide. Any other click: left third goes back, the rest goes forward. */
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-go]');
+        if (link) { e.preventDefault(); go(Number(link.dataset.go) - 1); return; }
+        if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        go(current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+    });
+
+    let x0 = null, y0 = null;
+    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    fit();
+    show(0);
+})();
+</script>
+</body>
+</html>

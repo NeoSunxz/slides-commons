@@ -11,7 +11,7 @@ import { buildPptx, tinyPng, writeZip, THEME, EXPECT } from './pptx-fixture.mjs'
 
 const KIT = 'convert-kit';
 const SKILLS = 'slides-commons-skills';
-const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-cjk-fonts'];
+const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-deck-to-pptx', 'slides-commons-cjk-fonts'];
 const URL_BASE = 'https://example.test/sc/';
 const CJK = /[　-〿㐀-鿿豈-﫿＀-￯]/;
 
@@ -76,7 +76,7 @@ test.describe('kit zips', () => {
     for (const n of kit.files.keys()) expect(n, 'no placeholder/junk files').not.toMatch(/\.DS_Store|Thumbs\.db|\.orig$|~$/);
   });
 
-  test('skills pack: five skills, README, LICENSE; each skill self-contained with its own licenses', () => {
+  test('skills pack: six skills, README, LICENSE; each skill self-contained with its own licenses', () => {
     expect(kit.files.size).toBeGreaterThan(10);
     for (const n of ['README.md', 'LICENSE']) expect(skills.files.has(`${SKILLS}/${n}`), n).toBe(true);
     expect(skills.text(`${SKILLS}/LICENSE`)).toMatch(/MIT License/);
@@ -91,7 +91,8 @@ test.describe('kit zips', () => {
       expect(skills.files.has(`${SKILLS}/${s}/viewport-base.css`), `${s}/viewport-base.css`).toBe(true);
       expect(skills.text(`${SKILLS}/${s}/LICENSE-skill`), `${s}/LICENSE-skill`).toMatch(/Zara Zhang/);
     }
-    for (const s of SKILL_NAMES) {
+    // deck-to-pptx exports an existing deck: it ships its tools only, no fonts and no base CSS
+    for (const s of SKILL_NAMES.filter((n) => n !== 'slides-commons-deck-to-pptx')) {
       expect(skills.files.has(`${SKILLS}/${s}/fonts/embed-cjk.mjs`), `${s}/fonts/embed-cjk.mjs`).toBe(true);
       expect(skills.files.has(`${SKILLS}/${s}/fonts/cjk-ranges.json`), `${s}/fonts/cjk-ranges.json`).toBe(true);
       expect([...skills.files.keys()].some((n) => n.startsWith(`${SKILLS}/${s}/fonts/cjk-licenses/`)), `${s}: CJK OFL licenses`).toBe(true);

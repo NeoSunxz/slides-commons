@@ -1,17 +1,18 @@
-// The five-skill Skills page (EN + ZH) and the pointer to slides-commons-pptx-to-deck on the Convert page:
-// five cards in a 3-column grid at 1280 (3+2; one column on a phone), no overflow, no console errors, no English
+// The six-skill Skills page (EN + ZH) and the pointer to slides-commons-pptx-to-deck on the Convert page:
+// six cards in a 3-column grid at 1280 (3+3; one column on a phone), no overflow, no console errors, no English
 // left over in the Chinese copy of the new strings.
 import { test, expect } from './font-cache.mjs';
 import { monitor, settled } from './helpers.mjs';
 
-const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-cjk-fonts'];
+const SKILL_NAMES = ['slides-commons-deck', 'slides-commons-convert', 'slides-commons-pptx-to-deck', 'slides-commons-images-to-deck', 'slides-commons-deck-to-pptx', 'slides-commons-cjk-fonts'];
 const NEW = 'slides-commons-pptx-to-deck';
 const IMG = 'slides-commons-images-to-deck';
+const EXP = 'slides-commons-deck-to-pptx';
 const PAGES = { en: { skills: 'skills/', convert: 'convert/', prefix: '' }, zh: { skills: 'zh/skills/', convert: 'zh/convert/', prefix: 'zh/' } };
 
 for (const [lang, P] of Object.entries(PAGES)) {
   test.describe(`skills page [${lang}]`, () => {
-    test('loads clean; exactly five skill cards in the documented order, plus five hero chips; no leftover "three"/"four"', async ({ page }) => {
+    test('loads clean; exactly six skill cards in the documented order, plus six hero chips; no leftover "three"/"four"', async ({ page }) => {
       const log = monitor(page);
       await page.goto(P.skills);
       await settled(log, expect);
@@ -19,24 +20,24 @@ for (const [lang, P] of Object.entries(PAGES)) {
       expect(log.pageErrors).toEqual([]);
       expect(log.failed).toEqual([]);
       const cards = page.locator('section[aria-labelledby="kit-list"] .kit-skill');
-      await expect(cards).toHaveCount(5);
+      await expect(cards).toHaveCount(6);
       expect(await cards.locator('h3 code').allTextContents()).toEqual(SKILL_NAMES);
       expect(await page.locator('.kit-skill-chips code').allTextContents()).toEqual(SKILL_NAMES);
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < SKILL_NAMES.length; i++) {
         const c = cards.nth(i);
         expect((await c.locator('> p').first().textContent()).trim().length, `card ${i} description`).toBeGreaterThan(5);
         expect((await c.locator('.kit-bubble').textContent()).trim().length, `card ${i} example`).toBeGreaterThan(5);
       }
       const text = await page.locator('main').innerText();
-      expect(text).not.toMatch(lang === 'en' ? /\b(three|3|four|4) (small )?(agent )?skills\b/i : /三个技能|三项技能|三个 ?Agent|四个技能|四项技能/);
-      expect((await page.locator('meta[name="description"]').getAttribute('content'))).not.toMatch(lang === 'en' ? /\b(Three|Four)\b/ : /三个|三项|四个|四项/);
-      // the install prompt names all five skills
+      expect(text).not.toMatch(lang === 'en' ? /\b(three|3|four|4|five|5) (small )?(agent )?skills\b/i : /三个技能|三项技能|三个 ?Agent|四个技能|四项技能|五个技能|五项技能/);
+      expect((await page.locator('meta[name="description"]').getAttribute('content'))).not.toMatch(lang === 'en' ? /\b(Three|Four|Five)\b/ : /三个|三项|四个|四项|五个|五项/);
+      // the install prompt names all six skills
       const prompt = await page.locator('pre#prompt-skills').evaluate((e) => e.textContent);
       for (const n of SKILL_NAMES) expect(prompt, `install prompt names ${n}`).toContain(n);
-      expect(prompt).not.toMatch(lang === 'en' ? /\b(three|four)\b/i : /三个|三项|四个|四项/);
+      expect(prompt).not.toMatch(lang === 'en' ? /\b(three|four|five)\b/i : /三个|三项|四个|四项|五个|五项/);
     });
 
-    for (const skill of [NEW, IMG]) {
+    for (const skill of [NEW, IMG, EXP]) {
       test(`the ${skill} card is described in this language only (no English prose left over)`, async ({ page }) => {
         await page.goto(P.skills);
         const card = page.locator('section[aria-labelledby="kit-list"] .kit-skill', { hasText: skill });
@@ -46,7 +47,7 @@ for (const [lang, P] of Object.entries(PAGES)) {
         const label = (await card.locator('.kit-chat-label').textContent()).trim();
         if (lang === 'zh') {
           // only file types and product words may stay Latin
-          const strip = (s) => s.replace(/\.pptx|HTML|PDF|deck\.pptx|slides-commons-[a-z-]+/g, '');
+          const strip = (s) => s.replace(/\.pptx|HTML|PDF|deck\.pptx|slides\.html|PowerPoint|Keynote|Google Slides|slides-commons-[a-z-]+/g, '');
           for (const s of [desc, bubble, label]) {
             expect(strip(s), `English left in "${s}"`).not.toMatch(/[A-Za-z]{2,}/);
             expect(s).toMatch(/[一-鿿]/);
@@ -58,11 +59,11 @@ for (const [lang, P] of Object.entries(PAGES)) {
     }
 
     for (const [w, h] of [[1280, 800], [390, 844]]) {
-      test(`${w}px: ${w >= 1000 ? '3-column grid (3+2)' : 'single column'}, cards inside the viewport, nothing overflows`, async ({ page }) => {
+      test(`${w}px: ${w >= 1000 ? '3-column grid (3+3)' : 'single column'}, cards inside the viewport, nothing overflows`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
         await page.goto(P.skills);
         const cards = page.locator('section[aria-labelledby="kit-list"] .kit-skill');
-        await expect(cards).toHaveCount(5);
+        await expect(cards).toHaveCount(6);
         const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), right: r.right, sw: e.scrollWidth, cw: e.clientWidth }; }));
         const xs = [...new Set(boxes.map((b) => b.x))];
         const ys = [...new Set(boxes.map((b) => b.y))];
@@ -72,17 +73,20 @@ for (const [lang, P] of Object.entries(PAGES)) {
           expect(boxes[0].y).toBe(boxes[1].y);
           expect(boxes[1].y).toBe(boxes[2].y);
           expect(boxes[3].y).toBe(boxes[4].y);
+          expect(boxes[4].y).toBe(boxes[5].y);
           expect(boxes[3].y, 'second row below the first').toBeGreaterThan(boxes[0].y);
           expect(boxes[3].x, 'row 2 starts in column 1').toBe(boxes[0].x);
           expect(boxes[4].x, 'row 2 second card in column 2').toBe(boxes[1].x);
           expect(boxes[0].h, 'equal height in a row').toBe(boxes[1].h);
           expect(boxes[1].h, 'equal height in a row').toBe(boxes[2].h);
           expect(boxes[3].h, 'equal height in a row').toBe(boxes[4].h);
+          expect(boxes[4].h, 'equal height in a row').toBe(boxes[5].h);
+          expect(boxes[5].x, 'row 2 third card in column 3').toBe(boxes[2].x);
           expect(Math.abs(boxes[0].w - boxes[1].w)).toBeLessThanOrEqual(1);
           expect(Math.abs(boxes[1].w - boxes[2].w)).toBeLessThanOrEqual(1);
         } else {
           expect(xs, 'one column').toHaveLength(1);
-          expect(ys).toHaveLength(5);
+          expect(ys).toHaveLength(6);
         }
         for (const [i, b] of boxes.entries()) {
           expect(b.right, `card ${i} right edge`).toBeLessThanOrEqual(w + 1);
@@ -100,7 +104,7 @@ for (const [lang, P] of Object.entries(PAGES)) {
         });
         expect(over).toEqual([]);
         // the long skill names stay inside their cards
-        for (const n of [NEW, IMG]) {
+        for (const n of [NEW, IMG, EXP]) {
           const code = page.locator(`h3 code:text-is("${n}")`);
           const cr = await code.evaluate((e) => { const r = e.getBoundingClientRect(); const p = e.closest('.kit-skill').getBoundingClientRect(); return { l: r.left - p.left, r: p.right - r.right }; });
           expect(cr.l).toBeGreaterThanOrEqual(0);

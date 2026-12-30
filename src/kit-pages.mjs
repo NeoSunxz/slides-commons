@@ -54,7 +54,7 @@ const TEXT = {
     },
     skills: {
       title: 'Skills for your coding agent · slides-commons',
-      description: 'Agent Skills for making slides with a coding agent: make a deck from a template, turn your own PPT, slide images or PDF into a template or into an HTML deck, embed CJK fonts.',
+      description: 'Agent Skills for making slides with a coding agent: make a deck from a template, turn your own PPT, slide images or PDF into a template or into an HTML deck, export a deck to PPTX or PDF, embed CJK fonts.',
       eyebrow: 'AGENT SKILLS',
       h1: ['Skills for', 'your coding', 'agent.'],
       lead: 'Small Agent Skills for making slides. Install once, use in every project.',
@@ -68,6 +68,7 @@ const TEXT = {
         'slides-commons-convert': 'Turn a .pptx or images into a template.',
         'slides-commons-pptx-to-deck': 'Turn a .pptx into an HTML deck, keeping its content.',
         'slides-commons-images-to-deck': 'Turn slide images or a PDF into an HTML deck.',
+        'slides-commons-deck-to-pptx': 'Export an HTML deck to .pptx or PDF.',
         'slides-commons-cjk-fonts': 'Embed CJK fonts so a deck works offline.',
       },
       say: 'You can say',
@@ -76,6 +77,7 @@ const TEXT = {
         'slides-commons-convert': 'Turn deck.pptx into a template I can reuse.',
         'slides-commons-pptx-to-deck': 'Convert deck.pptx into an HTML deck, with all its text and charts.',
         'slides-commons-images-to-deck': 'Rebuild these slide screenshots as an HTML deck and check no text is lost.',
+        'slides-commons-deck-to-pptx': 'Export slides.html to a PowerPoint file with editable text, and a PDF.',
         'slides-commons-cjk-fonts': 'Embed the Chinese fonts in my slides.html.',
       },
       installTitle: 'Install',
@@ -140,7 +142,7 @@ const TEXT = {
     },
     skills: {
       title: 'coding agent 技能包 · slides-commons',
-      description: '用 coding agent 做幻灯片的 Agent Skills：用模板做幻灯片、把你自己的 PPT、幻灯片图片或 PDF 变成模板或 HTML 幻灯片、嵌入 CJK 字体。',
+      description: '用 coding agent 做幻灯片的 Agent Skills：用模板做幻灯片、把你自己的 PPT、幻灯片图片或 PDF 变成模板或 HTML 幻灯片、把幻灯片导出成 PPTX 或 PDF、嵌入 CJK 字体。',
       eyebrow: 'AGENT 技能',
       h1: ['给你的', 'coding agent', '的技能。'],
       lead: '做幻灯片的 Agent Skills。安装一次，每个项目都能用。',
@@ -154,6 +156,7 @@ const TEXT = {
         'slides-commons-convert': '把 .pptx 或图片变成模板。',
         'slides-commons-pptx-to-deck': '把 .pptx 转成 HTML 幻灯片，保留内容。',
         'slides-commons-images-to-deck': '把幻灯片图片或 PDF 转成 HTML 幻灯片。',
+        'slides-commons-deck-to-pptx': '把 HTML 幻灯片导出成 .pptx 或 PDF。',
         'slides-commons-cjk-fonts': '嵌入 CJK 字体，离线也能用。',
       },
       say: '你可以这样说',
@@ -162,6 +165,7 @@ const TEXT = {
         'slides-commons-convert': '把 deck.pptx 变成一个我可以复用的模板。',
         'slides-commons-pptx-to-deck': '把 deck.pptx 转成 HTML 幻灯片，文字和图表都保留。',
         'slides-commons-images-to-deck': '把这些幻灯片截图重建成 HTML 幻灯片，并核对没有丢字。',
+        'slides-commons-deck-to-pptx': '把 slides.html 导出成文字可编辑的 PowerPoint 文件，再导出一份 PDF。',
         'slides-commons-cjk-fonts': '把中文字体嵌入我的 slides.html。',
       },
       installTitle: '安装',
@@ -195,6 +199,7 @@ const ICONS = {
   font: '<path d="M5 19 11 5h2l6 14M7.5 14h9"/>',
   deck: '<rect x="3" y="5" width="15" height="10" rx="1.5"/><path d="M7 19h13a1 1 0 0 0 1-1V9M6 9h7M6 12h4"/>',
   convert: '<path d="M4 8h13m-3-3 3 3-3 3M20 16H7m3-3-3 3 3 3"/>',
+  export: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6m-3 3 3-3 3 3"/>',
   images: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 5 5"/>',
   import: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6m-3-3 3 3 3-3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -273,7 +278,7 @@ export function convertPage({ lang, kit, example = null }) {
   return layout({ lang, page, title: T.title, description: T.description, body, scripts: ['assets/header-theme.js', 'assets/detail.js', 'assets/kits.js'], styles: ['assets/kits.css'] });
 }
 
-const SKILL_ICON = { 'slides-commons-deck': 'deck', 'slides-commons-convert': 'convert', 'slides-commons-pptx-to-deck': 'import', 'slides-commons-images-to-deck': 'images', 'slides-commons-cjk-fonts': 'font' };
+const SKILL_ICON = { 'slides-commons-deck': 'deck', 'slides-commons-convert': 'convert', 'slides-commons-pptx-to-deck': 'import', 'slides-commons-images-to-deck': 'images', 'slides-commons-deck-to-pptx': 'export', 'slides-commons-cjk-fonts': 'font' };
 const skillIconOf = (n) => SKILL_ICON[n] ?? 'doc';
 const skillsFlow = () => `
     <div class="kit-flow kit-flow-skills" aria-hidden="true">

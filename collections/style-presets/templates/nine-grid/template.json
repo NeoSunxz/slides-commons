@@ -1,0 +1,160 @@
+{
+  "slug": "nine-grid",
+  "name": "Nine Grid",
+  "tagline": "A brand handbook for a Sichuan hotpot restaurant: one nine-cell grid, giant brush characters, one subject per page and plain, specific copy.",
+  "mood": [
+    "bold",
+    "warm",
+    "confident",
+    "crafted"
+  ],
+  "occasion": [
+    "brand handbook",
+    "franchise deck",
+    "restaurant pitch",
+    "menu presentation",
+    "store opening",
+    "product story"
+  ],
+  "tone": [
+    "direct",
+    "factual",
+    "honest"
+  ],
+  "formality": "medium",
+  "density": "low",
+  "palette": {
+    "chilli": "#B5170F",
+    "oil": "#1A110E",
+    "paper": "#F4EADB",
+    "amber": "#E2952B",
+    "bran": "#6B5547",
+    "description": "flat pages in chilli red, warm oil black or rice paper that take turns; text in paper or oil; amber only for two or three small accents; brown-grey for secondary text on paper"
+  },
+  "typography": {
+    "display": "Noto Serif SC",
+    "body": "Noto Sans SC",
+    "accent": "Ma Shan Zheng",
+    "cjk": "Noto Serif SC 900, Noto Sans SC 500, Ma Shan Zheng",
+    "style": "very heavy serif headlines in two short lines, plain medium sans for text, and a brush face used only for single characters, up to 860px tall"
+  },
+  "scheme": "mixed",
+  "best_for": "Brand handbooks, franchise and partner decks, menus and product stories for restaurants, food brands and other small businesses with a craft and a clear voice. The demo deck is in Chinese. Ready-made slides for a nine-cell contents page, a recipe, a heat scale, a six-dish menu, nine key numbers and the steps to join.",
+  "avoid_for": "Data-heavy reports, long text, corporate training and brands that need a neutral voice. The demo pictures are AI-generated, so a real restaurant has to supply photographs of its own food; without them, use the picture-free layouts described in design.md.",
+  "slide_count": 16,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, clickable contents cells and chapter labels)",
+  "photos": [
+    {
+      "file": "photos/pot.jpg",
+      "title": "Nine-cell hotpot at the boil",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/chilli.jpg",
+      "title": "One dried erjingtiao chilli",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/tallow.jpg",
+      "title": "Block of beef-tallow hotpot base",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/broth.jpg",
+      "title": "Boiling red broth",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-tripe.jpg",
+      "title": "Beef tripe on ice",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-duck.jpg",
+      "title": "Duck intestine on ice",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-beef.jpg",
+      "title": "Sliced fresh beef",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-aorta.jpg",
+      "title": "Scored beef aorta",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-lotus.jpg",
+      "title": "Lotus root slices",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dish-jelly.jpg",
+      "title": "Ice jelly with brown sugar",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/tripe-lift.jpg",
+      "title": "Tripe lifted from the pot with chopsticks",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/dip.jpg",
+      "title": "Sesame oil and garlic dip",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/room.jpg",
+      "title": "Empty restaurant at dusk",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/pouch.jpg",
+      "title": "Blank red retail pouch",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5 via RunningHub). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    }
+  ]
+}

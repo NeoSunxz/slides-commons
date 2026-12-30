@@ -38,3 +38,7 @@ sources/sources.local.json
 # Claude Code local files (agent definitions and settings stay on disk, not tracked)
 .claude/agents/
 .claude/settings.json
+
+# Local Docker deployment (copy docker/compose.example.yml) and the dev container's build folder
+/compose.yml
+/.site-next/

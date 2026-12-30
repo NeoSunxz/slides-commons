@@ -1,0 +1,171 @@
+{
+  "slug": "same-room",
+  "name": "Same Room",
+  "tagline": "Compare options in the same frame: one room, photographed from one spot in six styles, with a colour for each option that returns in every chart and table.",
+  "mood": [
+    "calm",
+    "warm-modern",
+    "considered",
+    "editorial"
+  ],
+  "occasion": [
+    "interior design proposal",
+    "option comparison",
+    "before and after",
+    "renovation pitch",
+    "showroom presentation",
+    "hotel or property concept"
+  ],
+  "tone": [
+    "clear",
+    "honest",
+    "measured"
+  ],
+  "formality": "medium",
+  "density": "low",
+  "palette": {
+    "paper": "#F4F2EE",
+    "ink": "#262A2C",
+    "linen": "#E2DDD3",
+    "chalk": "#DCDEDB",
+    "clay": "#A98A74",
+    "pine": "#324A3D",
+    "grey-blue": "#9DB0B8",
+    "ink-grey": "#3A3938",
+    "brick": "#74493D",
+    "description": "warm paper and ink for the pages; six wall colours, one for each option, taken from the pictures and used only for that option"
+  },
+  "typography": {
+    "display": "Libre Caslon Display",
+    "body": "Hanken Grotesk",
+    "cjk": "Noto Serif SC 400, Noto Sans SC 400/500",
+    "style": "a light display serif for headlines at 96px and one plain sans at two weights for everything else"
+  },
+  "scheme": "light",
+  "best_for": "Interior designers, architects, property and hospitality teams, showrooms and anyone who presents several versions of the same thing. Ready-made slides for a before-and-after cover, a floor plan, a room made of strips, six option pages, a cost chart, a table of pros and cons, a schedule and fees with a worked example.",
+  "avoid_for": "Decks without options to compare, text-heavy reports and brands that need a loud look. The effect needs pictures taken from the same spot; the demo pictures are AI-generated and must be replaced with your own. design.md describes layouts without pictures.",
+  "slide_count": 16,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, clickable strips)",
+  "photos": [
+    {
+      "file": "photos/bare.jpg",
+      "title": "Living room before any work",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/scandi.jpg",
+      "title": "Living room, Scandinavian style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/wabi.jpg",
+      "title": "Living room, wabi-sabi style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/mid.jpg",
+      "title": "Living room, mid-century style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/french.jpg",
+      "title": "Living room, French style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/chinese.jpg",
+      "title": "Living room, new Chinese style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/loft.jpg",
+      "title": "Living room, industrial style",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/scandi-d.jpg",
+      "title": "Ash chair with a wool blanket",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/wabi-d.jpg",
+      "title": "Old elm stool with folded linen",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/mid-d.jpg",
+      "title": "Walnut armchair with bouclé",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/french-d.jpg",
+      "title": "Painted mouldings and velvet",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/chinese-d.jpg",
+      "title": "Walnut frame joint and grass cloth",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/loft-d.jpg",
+      "title": "Pine shelf, steel and brick",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/table.jpg",
+      "title": "Hands choosing material samples",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    },
+    {
+      "file": "photos/wires.jpg",
+      "title": "Electrician fitting conduit",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "AI-generated for this template (Seedream 5.5). Provider terms: keep the AI label; do not use it to train other models.",
+      "ai": true
+    }
+  ]
+}

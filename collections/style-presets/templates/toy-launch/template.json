@@ -1,0 +1,161 @@
+{
+  "slug": "toy-launch",
+  "name": "Toy Launch",
+  "tagline": "A new-product deck for toy buyers: studio product shots on one flat colour each, huge tight headlines, box-front facts and a clean price table.",
+  "mood": [
+    "playful",
+    "bold",
+    "cheerful",
+    "poster-like"
+  ],
+  "occasion": [
+    "product launch",
+    "retail buyer meeting",
+    "distributor presentation",
+    "trade fair",
+    "seasonal product line"
+  ],
+  "tone": [
+    "direct",
+    "factual",
+    "friendly",
+    "clear"
+  ],
+  "formality": "medium-low",
+  "density": "low",
+  "palette": {
+    "yellow": "#FFC52D",
+    "red": "#D2232C",
+    "cream": "#FAF3E8",
+    "white": "#FFFFFF",
+    "ink": "#1C1B2E",
+    "mute": "#5F5D6E",
+    "rule": "#E4DFD6",
+    "pink": "#FFA0C2",
+    "plum": "#4A0F2C",
+    "orange": "#FF963D",
+    "brown": "#431F00",
+    "purple": "#7455D2",
+    "mint": "#83DFC1",
+    "forest": "#083B2E",
+    "description": "red and yellow belong to the brand; every product owns one flat colour (pink, orange, purple, mint) with its own dark text colour, white text on purple and red; cream and white for the neutral pages"
+  },
+  "typography": {
+    "display": "Outfit",
+    "body": "Outfit",
+    "cjk": "not used in the English demo; add Noto Sans SC 900 / 700 for Chinese decks",
+    "style": "one geometric sans: Outfit 800 at 90 to 270px with very tight tracking for headlines, figures and names, 700 for the few small words, 500 for notes"
+  },
+  "scheme": "light",
+  "best_for": "Showing a small product line to retail buyers and distributors: toys, games, sweets, stationery, homeware or anything with good product shots. Ready-made slides for the whole line, one poster page per product, an exploded view, a parts page, quality facts, shelf display, launch dates and a buyer's table with wholesale, retail and margin.",
+  "avoid_for": "Text-heavy reports, serious or sensitive topics, services without a visible product, and lines with more than about eight products. Without clean product shots on plain backgrounds the poster pages lose their point; use the picture-free layouts in that case.",
+  "slide_count": 14,
+  "navigation": "inline script (arrow keys, space, PgUp/PgDn, Home/End, mouse wheel, click, swipe, clickable contents and product columns)",
+  "photos": [
+    {
+      "file": "photos/family.jpg",
+      "title": "The four sets on yellow, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/box.jpg",
+      "title": "T-Rex and its box, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/shelf.jpg",
+      "title": "Shelf unit with eight boxes, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/explode.jpg",
+      "title": "T-Rex in 68 floating pieces, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/knoll.jpg",
+      "title": "All 51 parts of the truck, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/back.jpg",
+      "title": "T-Rex from behind, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/shower.jpg",
+      "title": "Falling bricks on red, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/macro.jpg",
+      "title": "Bricks in close-up, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/wide-truck.jpg",
+      "title": "Truck on orange, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/wide-rocket.jpg",
+      "title": "Rocket on purple, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/wide-house.jpg",
+      "title": "House on mint, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/solo-rex.jpg",
+      "title": "T-Rex on pink, portrait, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/solo-truck.jpg",
+      "title": "Truck on orange, portrait, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/solo-rocket.jpg",
+      "title": "Rocket on purple, portrait, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    },
+    {
+      "file": "photos/solo-house.jpg",
+      "title": "House on mint, portrait, studio render",
+      "author": "slides-commons",
+      "license": "MIT",
+      "note": "3D render made for this template; original brick models."
+    }
+  ]
+}

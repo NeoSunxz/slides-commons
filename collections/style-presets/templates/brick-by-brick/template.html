@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<!--
+  Brick by Brick: slides-commons template.
+  Original design and drawings by slides-commons contributors (MIT). Not derived from another template,
+  not affiliated with any toy company. Mapleby Library, its crew and its dinosaur are fictional.
+  Fixed 1920x1080 stage, scaled as a whole to the browser window.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brick by Brick: a small plan for a big dinosaur (demo)</title>
+
+<!-- Fonts: Fredoka One (titles, letter bricks), Quicksand 700 (text) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   BRICK BY BRICK
+   =========================================== */
+:root {
+    --ink: #35305A;
+    --f-big: 'Fredoka One', 'Baloo 2', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+    --f-text: 'Quicksand', 'Nunito', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+    --stage-bg: #2B2551;
+}
+.slide { background: var(--page, #A6DCFF); color: var(--ink); font: 700 34px/1.35 var(--f-text); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+.slide p, .slide h1, .slide h2, .slide h3, .slide a { position: absolute; margin: 0; }
+.art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.art text, .bricks text { font-family: var(--f-big); font-weight: 400; }
+.title { left: 96px; top: 88px; font: 400 104px/1 var(--f-big); white-space: nowrap; }
+.lead { left: 100px; top: 212px; font-size: 38px; }
+.big { font: 400 124px/1.06 var(--f-big); }
+.sub { font: 400 46px/1.15 var(--f-big); }
+.mid { transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.bricks { left: 0; top: 0; }
+.bricks span { position: absolute; display: block; }
+.bricks svg { position: absolute; max-width: none; max-height: none; }
+.name { font: 400 56px/1 var(--f-big); }
+.job { font-size: 32px; }
+.value { font: 400 58px/1 var(--f-big); }
+.day { font: 400 44px/1 var(--f-big); }
+.count { font: 400 64px/1 var(--f-big); }
+.count { white-space: nowrap; }
+.part { font: 700 34px/1 var(--f-text); margin-left: 18px; }
+.badge { width: 120px; text-align: center; font: 400 76px/1 var(--f-big); color: #fff; }
+.step { width: 344px; text-align: center; font: 400 44px/1 var(--f-big); color: var(--ink); text-decoration: none; }
+.step::after { content: ''; position: absolute; left: 0; right: 0; top: -300px; bottom: -40px; }
+.step:hover { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 8px; }
+.slide a:focus-visible { outline: 6px solid var(--ink); outline-offset: 10px; border-radius: 12px; }
+.mail { color: inherit; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+
+/* Motion: bricks drop in with one soft bounce, eyes blink, one arm waves. Only on the active slide;
+   without animation everything is simply in place. */
+@keyframes drop { 0% { transform: translateY(-90px); opacity: 0; } 45% { opacity: 1; } 62% { transform: translateY(0); } 78% { transform: translateY(-9px); } 100% { transform: translateY(0); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.08); } }
+@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 70%, 90% { transform: rotate(14deg); } 80% { transform: rotate(-8deg); } }
+.slide.active .drop { animation: drop 0.55s ease-out backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+.slide.active .blink { animation: blink 5.5s linear 1.5s infinite; transform-box: fill-box; transform-origin: center; }
+.slide.active .wave { animation: wave 4s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .slide.active .drop, .slide.active .blink, .slide.active .wave { animation: none !important; } .deck-stage .slide, .deck-stage .slide * { transition: none !important; } }
+@media print { .slide .drop, .slide .blink, .slide .wave { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- 1 Cover -->
+<section class="slide active visible" style="--page:#A6DCFF">
+    <svg class="art" data-scene="cover"></svg>
+    <p style="left:100px;top:104px;font-size:46px">How Mapleby Library built a dinosaur</p>
+    <h1 class="bricks">
+        <span data-letters="BRICK" data-from="6" data-tilt="-3 2 -2 2 5" data-colours="red yellow green pink purple" style="left:96px;top:340px;z-index:3"></span>
+        <span data-letters="BY" data-from="4" data-tilt="0 -2" data-colours="orange blue" style="left:96px;top:560px;z-index:2"></span>
+        <span data-letters="BRICK" data-colours="purple red yellow blue pink" style="left:96px;top:768px;z-index:1"></span>
+    </h1>
+    <svg class="art" data-scene="coverBuddy" style="z-index:4"></svg>
+</section>
+
+<!-- 2 Contents: every step is a link -->
+<section class="slide" style="--page:#FFDDBB">
+    <svg class="art" data-scene="contents"></svg>
+    <h2 class="title">Contents</h2>
+    <p class="lead">Click a step to go to that page.</p>
+    <a class="step" href="#3" data-go="3" style="left:100px;top:908px">The team</a>
+    <a class="step" href="#5" data-go="5" style="left:444px;top:808px">The dinosaur</a>
+    <a class="step" href="#7" data-go="7" style="left:788px;top:708px">The visitors</a>
+    <a class="step" href="#10" data-go="10" style="left:1132px;top:608px">The truck</a>
+    <a class="step" href="#12" data-go="12" style="left:1476px;top:508px">The rocket</a>
+</section>
+
+<!-- 3 Crew -->
+<section class="slide" style="--page:#FFF0DB">
+    <svg class="art" data-scene="crew"></svg>
+    <h2 class="title">The brick corner team</h2>
+    <p class="lead">They look after the brick corner in the children’s library.</p>
+    <h3 class="name mid" style="left:312px;top:936px">Rosa</h3><p class="job mid" style="left:312px;top:994px">leads the build</p>
+    <h3 class="name mid" style="left:772px;top:936px">Bo</h3><p class="job mid" style="left:772px;top:994px">drives the truck</p>
+    <h3 class="name mid" style="left:1215px;top:936px">Tilly</h3><p class="job mid" style="left:1215px;top:994px">sorts the parts</p>
+    <h3 class="name mid" style="left:1628px;top:936px">Mo</h3><p class="job mid" style="left:1628px;top:994px">minds quiet time</p>
+</section>
+
+<!-- 4 Statement -->
+<section class="slide" style="--page:#B5EED9">
+    <svg class="art" data-scene="statement"></svg>
+    <h2 class="big" style="left:96px;top:104px">Gregory was<br>supposed to<br>be a house.</h2>
+</section>
+
+<!-- 5 Build steps -->
+<section class="slide" style="--page:#C6B4FF">
+    <svg class="art" data-scene="build"></svg>
+    <h2 class="title">Built in three weeks</h2>
+    <p class="lead" style="top:206px">We started with the feet, so that he could stand up.</p>
+    <p class="badge" style="left:76px;top:298px">1</p><p class="badge" style="left:670px;top:298px">2</p><p class="badge" style="left:1264px;top:298px">3</p>
+    <p style="right:1316px;top:344px"><span data-fill="stage1">8</span> bricks</p>
+    <p style="right:722px;top:344px"><span data-fill="stage2">41</span> bricks</p>
+    <p style="right:128px;top:344px"><span data-fill="bricks">68</span> bricks</p>
+    <p style="left:120px;top:912px">Week 1:<br>feet and claws</p>
+    <p style="left:714px;top:912px">Week 2: legs, tail,<br>body and arms</p>
+    <p style="left:1308px;top:912px">Week 3:<br>head and teeth</p>
+</section>
+
+<!-- 6 Parts list, counted from the model -->
+<section class="slide" style="--page:#CFE8FF">
+    <svg class="art" data-scene="parts"></svg>
+    <h2 class="title">Parts list: <span data-fill="bricks">68</span> bricks</h2>
+    <p class="lead">You can build your own Gregory with these parts.</p>
+    <div id="parts-labels"></div>
+</section>
+
+<!-- 7 Chart: edit DATA.visitors -->
+<section class="slide" style="--page:#FFE07D">
+    <svg class="art" data-scene="chart"></svg>
+    <h2 class="title">Saturday is our busiest day</h2>
+    <p class="lead">Each brick stands for <span data-fill="per">10</span> visitors.</p>
+    <div id="chart-labels"></div>
+</section>
+
+<!-- 8 Comparison -->
+<section class="slide" style="--page:#FFCDE0">
+    <svg class="art" data-scene="compare"></svg>
+    <h2 class="title">The plan changed</h2>
+    <h3 class="sub mid" style="left:506px;top:968px">What we planned</h3>
+    <h3 class="sub mid" style="left:1414px;top:968px">What we built</h3>
+</section>
+
+<!-- 9 Big number -->
+<section class="slide" style="--page:#FFC08F">
+    <svg class="art" data-scene="number"></svg>
+    <h2 class="bricks"><span data-letters="#visitors" data-u="202" data-tilt="-2 1 0" data-colours="yellow blue purple" style="left:100px;top:484px"></span></h2>
+    <svg class="art" data-scene="numberMo" style="z-index:4"></svg>
+    <p class="big" style="left:1390px;top:96px;font-size:96px">visitors<br>in one<br>week</p>
+    <p style="left:1394px;top:424px;font-size:38px">The brick corner is<br>open every day.</p>
+</section>
+
+<!-- 10 Road -->
+<section class="slide" style="--page:#BDEEF0">
+    <svg class="art" data-scene="road"></svg>
+    <h2 class="title">Where the bricks came from</h2>
+    <h3 class="sub" style="left:96px;top:770px">The attic</h3><p class="job" style="left:96px;top:826px">one old box of bricks</p>
+    <h3 class="sub" style="left:500px;top:932px">The bakery</h3><p class="job" style="left:500px;top:988px">two bags from customers</p>
+    <h3 class="sub" style="left:1030px;top:880px">The old sofa</h3><p class="job" style="left:1030px;top:936px">found under the cushions</p>
+    <h3 class="sub" style="left:1560px;top:800px">The library</h3><p class="job" style="left:1560px;top:856px">washed and sorted</p>
+</section>
+
+<!-- 11 Rules -->
+<section class="slide" style="--page:#FFE07D">
+    <svg class="art" data-scene="rules"></svg>
+    <h2 class="title">Rules for the brick corner</h2>
+    <div class="bricks"><span data-letters="1" data-u="42" data-colours="red" style="left:96px;top:286px"></span><span data-letters="2" data-from="1" data-u="42" data-colours="purple" style="left:712px;top:286px"></span><span data-letters="3" data-from="2" data-u="42" data-colours="green" style="left:1376px;top:286px"></span></div>
+    <p class="sub" style="left:206px;top:274px">Pick up bricks<br>from the floor.</p>
+    <p class="sub" style="left:822px;top:274px">Share the wheels.<br>We only have four.</p>
+    <p class="sub" style="left:1486px;top:274px">Keep your<br>voice down.</p>
+</section>
+
+<!-- 12 Finale -->
+<section class="slide" style="--page:#5A49AE;color:#fff">
+    <svg class="art" data-scene="finale"></svg>
+    <h2 class="title">Next month: a rocket</h2>
+    <p class="lead" style="width:760px">Saturdays from 10:00, ages 4 and up</p>
+    <p style="left:100px;top:330px;width:700px">Free, bricks provided, no booking needed<br><a class="mail" href="mailto:crew@mapleby-library.example">crew@mapleby-library.example</a></p>
+</section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   BRICK BY BRICK PARTS LIBRARY
+   1 colours   2 ISO (models from bricks)   3 models   4 front view (letters, characters, chart)
+   5 this deck: DATA and SCENES   6 draw   7 paging
+   To change the deck, edit the HTML text, DATA and SCENES. To add a drawing, write a function in
+   SCENES that returns an SVG string and put <svg class="art" data-scene="name"></svg> on a slide.
+   =========================================== */
+/* ===========================================
+   1. COLOURS: five tones per colour, light to dark
+      [light, top, front, side, edge]. Light falls from the upper left: the top face is
+      the lightest, the face to the left is the body colour, the face to the right is darker.
+      Add your own with COLOURS.brand = tones('#1E9E8A').
+   =========================================== */
+const INK = '#35305A';
+const COLOURS = {
+    red:    ['#FFCFC9', '#FF9A92', '#F95F63', '#E0444F', '#BC2F3F'],
+    orange: ['#FFE0C4', '#FFBE85', '#FF9447', '#EE7626', '#CF5F14'],
+    yellow: ['#FFF4C9', '#FFE48A', '#FFCB45', '#F0AC25', '#CF8D12'],
+    lime:   ['#E7FAC0', '#CDF08A', '#A6DC55', '#87C23C', '#6CA62B'],
+    green:  ['#C4F5CB', '#8BE39B', '#4FC871', '#35AD5B', '#23924A'],
+    mint:   ['#E3FCF5', '#BDF5E5', '#84E3CA', '#5FCBB0', '#45AD93'],
+    blue:   ['#C9E7FF', '#8CCBFF', '#469FF9', '#2B7FDD', '#1B62B8'],
+    purple: ['#E4DAFF', '#C7B1FF', '#9776F6', '#7857D9', '#5D3FB8'],
+    pink:   ['#FFE8F1', '#FFCBE0', '#FF99C2', '#EE77A8', '#CC5788'],
+    cream:  ['#FFFFFF', '#FFF6DC', '#FFE7B0', '#F6D48C', '#DDB664'],
+    white:  ['#FFFFFF', '#FFFFFF', '#F1EFF9', '#DAD6EA', '#BBB5D4'],
+    grey:   ['#F0F3F8', '#D6DBE6', '#B4BCCD', '#98A1B6', '#7D869C'],
+    dark:   ['#8F89BE', '#6A6399', '#4E477C', '#3D3668', '#2B2551'],
+    brown:  ['#F0D2B4', '#D9A97C', '#BC8353', '#A06A3E', '#7F502B'],
+    glass:  ['#FFFFFF', '#E3F6FF', '#BDE8FF', '#93D2F7', '#5FAEDC'],
+    ghost:  ['#FFFFFF', '#FAF8FF', '#F3EFFF', '#EBE5FD', '#D3C9F2']
+};
+const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const tones = (hex) => [mix(hex, '#ffffff', 0.72), mix(hex, '#ffffff', 0.42), hex, mix(hex, INK, 0.18), mix(hex, INK, 0.42)];
+const r1 = (v) => Math.round(v * 10) / 10;
+
+/* ===========================================
+   2. ISO: models built from real bricks, seen from above
+      A model is a plain array of bricks on a stud grid:
+        { x, y, z, w, d, h, c, t, f, decal }
+      x runs to the lower right, y to the lower left, z up. x, y, w, d count studs;
+      z and h count plates (3 plates = 1 brick). c = colour name. t = shape:
+        (none) brick with studs     'tile'   no studs
+        'slope' falls to the right  'back'   falls to the rear left
+        'side'  falls to the left   'far'    falls to the rear right
+        'corner' falls right + left 'spike'  wedge
+        'round' upright cylinder, f = top radius / bottom radius (cone below 1)
+        'wheel' cylinder lying on its side, axis along y
+      f = how much of a slope stays flat on top (0 to 1).
+      Models follow the rules of real bricks: whole studs, whole plates, parts joined only by
+      studs under other parts. ISO.check(list) lists everything that could not be built.
+   =========================================== */
+const ISO = (() => {
+    const K = Math.cos(Math.PI / 6), PL = 0.4, EPS = 1e-6;
+    const proj = (x, y, z, u) => [(x - y) * K * u, (x + y) * 0.5 * u - z * PL * u];
+    const path = (pts) => 'M' + pts.map((p) => r1(p[0]) + ' ' + r1(p[1])).join('L') + 'Z';
+    const seg = (a, b, col, w) => `<path d="M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}" stroke="${col}" stroke-width="${r1(w)}" stroke-linecap="round" fill="none"/>`;
+    const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
+
+    /* Upright cylinder or cone: centre x,y, bottom z, radius r (studs), height h (plates) */
+    function drum(x, y, z, r, h, u, c, k, line) {
+        const [cx, cy] = proj(x, y, z, u), rx = r * 1.2247 * u, ry = r * 0.7071 * u, H = h * PL * u, tx = rx * k, ty = ry * k, top = cy - H;
+        const st = line ? ` stroke="${c[4]}" stroke-width="${r1(line)}" stroke-linejoin="round"` : '';
+        return `<path d="M${r1(cx - tx)} ${r1(top)}L${r1(cx - rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 0 0 ${r1(cx + rx)} ${r1(cy)}L${r1(cx + tx)} ${r1(top)}Z" fill="${c[3]}"${st}/>`
+            + `<path d="M${r1(cx - tx)} ${r1(top)}L${r1(cx - rx)} ${r1(cy)}A${r1(rx)} ${r1(ry)} 0 0 0 ${r1(cx)} ${r1(cy + ry)}L${r1(cx)} ${r1(top)}Z" fill="${c[2]}"/>`
+            + `<ellipse cx="${r1(cx)}" cy="${r1(top)}" rx="${r1(tx)}" ry="${r1(ty)}" fill="${c[1]}"${line ? st : ` stroke="${c[0]}" stroke-width="${r1(u * 0.035)}"`}/>`;
+    }
+    const stud = (x, y, z, u, c) => drum(x, y, z, 0.3, 0.5, u, c, 1, 0);
+
+    /* The cells of a part's top face that carry a stud. Tiles, spikes, wheels, pointed cones and slopes' slants have none */
+    function studs(b) {
+        const t = b.t || 'brick', f = b.f === undefined ? 0.34 : b.f, out = [], W = b.w * f + 0.35, D = b.d * f + 0.35;
+        if (t === 'tile' || t === 'spike' || t === 'wheel' || (t === 'round' && b.f < 0.6)) return out;
+        for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) {
+            if ((t === 'slope' || t === 'corner') && i + 1 > W || (t === 'side' || t === 'corner') && j + 1 > D || t === 'back' && b.w - i > W || t === 'far' && b.d - j > D) continue;
+            out.push([b.x + i, b.y + j]);
+        }
+        return out;
+    }
+    function draw(b, u, covered) {
+        return solidPart(b, u) + studs(b).filter(([i, j]) => !covered(i + 0.5, j + 0.5, b.z + b.h)).map(([i, j]) => stud(i + 0.5, j + 0.5, b.z + b.h, u, COLOURS[b.c])).join('');
+    }
+    function solidPart(b, u) {
+        const c = COLOURS[b.c], { x, y, z, w, d, h, t } = b, P = (i, j, k) => proj(x + i, y + j, z + k, u), sw = u * 0.035;
+        const poly = (pts, tone) => `<path d="${path(pts)}" fill="${c[tone]}" stroke="${c[4]}" stroke-width="${r1(sw)}" stroke-linejoin="round"/>`;
+        const f = b.f === undefined ? 0.34 : b.f, lip = h * 0.16;
+        /* a solid = one flat side, pushed along the other axis; only faces turned to the viewer are drawn */
+        const solid = (prof, along) => {
+            const at = along === 'y' ? (q, v) => P(q[0], v, q[1]) : (q, v) => P(v, q[0], q[1]), L = along === 'y' ? d : w;
+            let g = '';
+            prof.forEach((a, i) => {
+                const e = prof[(i + 1) % prof.length], quad = [at(a, L), at(e, L), at(e, 0), at(a, 0)];
+                if ((along === 'y' ? 1 : -1) * area(quad) > EPS) g += poly(quad, a[0] === e[0] ? (along === 'y' ? 3 : 2) : 1);
+            });
+            return g + poly(prof.map((q) => at(q, L)), along === 'y' ? 2 : 3);
+        };
+        const shine = (a, e, k) => seg(a, e, c[0], u * (k || 0.045));
+        if (t === 'slope') return solid([[0, 0], [w, 0], [w, lip], [w * f, h], [0, h]], 'y') + shine(P(w * f, d, h), P(w * f, 0, h));
+        if (t === 'back') return solid([[0, 0], [w, 0], [w, h], [w * (1 - f), h], [0, lip]], 'y') + shine(P(w * (1 - f), d, h), P(w, d, h));
+        if (t === 'side') return solid([[0, 0], [d, 0], [d, lip], [d * f, h], [0, h]], 'x') + shine(P(0, d * f, h), P(w, d * f, h));
+        if (t === 'far') return solid([[0, 0], [d, 0], [d, h], [d * (1 - f), h], [0, lip]], 'x') + shine(P(0, d, h), P(w, d, h));
+        if (t === 'corner') return poly([P(0, 0, h), P(w * f, 0, h), P(w * f, d * f, h), P(0, d * f, h)], 1) + poly([P(0, d, lip), P(w, d, lip), P(w * f, d * f, h), P(0, d * f, h)], 1) + poly([P(w, d, lip), P(w, 0, lip), P(w * f, 0, h), P(w * f, d * f, h)], 2)
+            + poly([P(0, d, 0), P(w, d, 0), P(w, d, lip), P(0, d, lip)], 2) + poly([P(w, d, 0), P(w, 0, 0), P(w, 0, lip), P(w, d, lip)], 3) + shine(P(w, d, lip), P(w * f, d * f, h), 0.035);
+        if (t === 'spike') {
+            const A = P(0, d, 0), B = P(w, d, 0), E = P(w, 0, 0), T1 = P(w * 0.32, d * 0.72, h), T2 = P(w * 0.32, d * 0.28, h);
+            return poly([A, B, T1], 2) + poly([B, E, T2, T1], 3) + shine(T1, B, 0.03);
+        }
+        if (t === 'round') return drum(x + w / 2, y + d / 2, z, w / 2, h, u, c, b.f === undefined ? 1 : b.f, sw);
+        if (t === 'wheel') {
+            /* in the plane of the wheel: circle of radius r, pushed back by d studs */
+            const r = w / 2 * u, [cx, cy] = P(w / 2, d, h / 2), vx = d * u, vy = -d * u, q = r / Math.SQRT2;
+            return `<g transform="matrix(${r1(K * 1000) / 1000} 0.5 0 1 ${r1(cx)} ${r1(cy)})"><path d="M${r1(-q)} ${r1(-q)}L${r1(-q + vx)} ${r1(-q + vy)}A${r1(r)} ${r1(r)} 0 0 1 ${r1(q + vx)} ${r1(q + vy)}L${r1(q)} ${r1(q)}Z" fill="${c[3]}" stroke="${c[4]}" stroke-width="${r1(sw)}"/><circle r="${r1(r)}" fill="${c[2]}" stroke="${c[1]}" stroke-width="${r1(sw)}"/><circle r="${r1(r * 0.58)}" fill="#FFE48A"/><circle r="${r1(r * 0.5)}" cx="${r1(r * 0.05)}" cy="${r1(-r * 0.04)}" fill="#FFCB45"/><circle r="${r1(r * 0.2)}" fill="#CF8D12"/></g>`;
+        }
+        let g = poly([P(0, d, 0), P(w, d, 0), P(w, d, h), P(0, d, h)], 2) + poly([P(w, d, 0), P(w, 0, 0), P(w, 0, h), P(w, d, h)], 3) + poly([P(0, 0, h), P(w, 0, h), P(w, d, h), P(0, d, h)], 1);
+        g += shine(P(0.08, d, h), P(w - 0.04, d, h), 0.05) + shine(P(w, d - 0.04, h), P(w, 0.08, h), 0.035);
+        return g;
+    }
+
+    /* Printed details. face 'x' = the face to the right (at = its x), 'y' = the face to the left (at = its y).
+       disc: circle, centre a (stud) and z (plate), radius in studs. patch: rectangle a0..a1, z0..z1;
+       its face 'z' is the top: a0, z0, a1, z1 are then x0, y0, x1, y1 and at is the height. */
+    function disc(face, a, z, r, at, u, fill, extra) {
+        const [cx, cy] = face === 'x' ? proj(at, a, z, u) : proj(a, at, z, u);
+        return `<g transform="matrix(0.866 ${face === 'x' ? -0.5 : 0.5} 0 1 ${r1(cx)} ${r1(cy)})"><circle r="${r1(r * u)}" fill="${fill}"/>${extra || ''}</g>`;
+    }
+    function patch(face, a0, z0, a1, z1, at, u, fill) {
+        const p = (a, z) => face === 'z' ? proj(a, z, at, u) : face === 'x' ? proj(at, a, z, u) : proj(a, at, z, u);
+        return `<path d="${path([p(a0, z0), p(a1, z0), p(a1, z1), p(a0, z1)])}" fill="${fill}"/>`;
+    }
+    /* A printed eye. look = where the pupil goes, -1 to 1 */
+    const eye = (face, a, z, r, at, u, look) => {
+        const [lx, ly] = look || [0.12, 0.06], q = r * u;
+        return disc(face, a, z, r, at, u, '#fff', `<circle cx="${r1(lx * q)}" cy="${r1(ly * q)}" r="${r1(0.67 * q)}" fill="${INK}"/><circle cx="${r1((lx + 0.23) * q)}" cy="${r1((ly - 0.28) * q)}" r="${r1(0.23 * q)}" fill="#fff"/><circle cx="${r1((lx - 0.26) * q)}" cy="${r1((ly + 0.24) * q)}" r="${r1(0.11 * q)}" fill="#fff"/>`);
+    };
+
+    /* Draw a list back to front. u = pixels per stud. opt.drop = bricks fall in, course by course */
+    function render(list, u, opt) {
+        const N = list.length, after = list.map(() => []), deg = new Array(N).fill(0);
+        const lap = (a0, a1, b0, b1) => a0 < b1 - EPS && b0 < a1 - EPS;
+        const box = list.map((b) => [proj(b.x, b.y + b.d, 0, 1)[0], proj(b.x + b.w, b.y, 0, 1)[0], proj(b.x, b.y, b.z + b.h + 0.6, 1)[1], proj(b.x + b.w, b.y + b.d, b.z, 1)[1]]);
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+            const A = list[i], B = list[j];
+            if (!lap(box[i][0], box[i][1], box[j][0], box[j][1]) || !lap(box[i][2], box[i][3], box[j][2], box[j][3])) continue;
+            let o = 0; /* 1: A first, -1: B first */
+            if (A.z + A.h <= B.z + EPS) o = 1; else if (B.z + B.h <= A.z + EPS) o = -1;
+            else if (A.x + A.w <= B.x + EPS) o = 1; else if (B.x + B.w <= A.x + EPS) o = -1;
+            else if (A.y + A.d <= B.y + EPS) o = 1; else if (B.y + B.d <= A.y + EPS) o = -1;
+            if (o === 1) { after[i].push(j); deg[j]++; } else if (o === -1) { after[j].push(i); deg[i]++; }
+        }
+        const covered = (px, py, pz) => list.some((b) => Math.abs(b.z - pz) < EPS && px > b.x && px < b.x + b.w && py > b.y && py < b.y + b.d);
+        const ready = [], done = new Array(N).fill(false), low = Math.min(...list.map((b) => b.z));
+        let s = '';
+        for (let i = 0; i < N; i++) if (!deg[i]) ready.push(i);
+        for (let k = 0; k < N; k++) {
+            const i = ready.length ? ready.shift() : done.indexOf(false);
+            if (done[i]) { k--; continue; }
+            done[i] = true;
+            const g = draw(list[i], u, covered) + (list[i].decal ? list[i].decal(u) : '');
+            s += opt && opt.drop ? `<g class="drop" style="--i:${r1((list[i].z - low) / 3)}">${g}</g>` : g;
+            for (const j of after[i]) if (--deg[j] === 0) ready.push(j);
+        }
+        return s;
+    }
+    /* Pixel box of a model at u: [left, top, right, bottom], relative to grid point 0,0,0 */
+    function bounds(list, u) {
+        const b = [1e9, 1e9, -1e9, -1e9];
+        for (const q of list) {
+            b[0] = Math.min(b[0], proj(q.x, q.y + q.d, 0, u)[0]); b[2] = Math.max(b[2], proj(q.x + q.w, q.y, 0, u)[0]);
+            b[1] = Math.min(b[1], proj(q.x, q.y, q.z + q.h + (q.t && q.t !== 'round' ? 0 : 0.5), u)[1]); b[3] = Math.max(b[3], proj(q.x + q.w, q.y + q.d, q.z, u)[1]);
+        }
+        return b;
+    }
+    /* Soft contact shadow under the bricks that stand on the lowest level */
+    function shadow(list, u, z) {
+        const low = z === undefined ? Math.min(...list.map((b) => b.z)) : z, e = 0.28;
+        return `<g opacity=".15" fill="${INK}" stroke="${INK}" stroke-width="${r1(u * 0.5)}" stroke-linejoin="round">` + list.filter((b) => b.z <= low + 2.1).map((b) => `<path d="${path([proj(b.x - e, b.y + b.d + e, low, u), proj(b.x + b.w, b.y + b.d + e, low, u), proj(b.x + b.w, b.y, low, u), proj(b.x - e, b.y, low, u)])}"/>`).join('') + '</g>';
+    }
+    /* Put a model on the slide. Either { x, y, u } for grid point 0,0,0, or { box: [x, y, w, h] }: scaled to fit,
+       centred, standing on the lower edge. Options: over(u) = printed details drawn last, shadow, drop, flip */
+    function place(list, o) {
+        let { x, y, u } = o;
+        if (o.box) {
+            const b = bounds(list, 1), [bx, by, bw, bh] = o.box;
+            u = Math.min(bw / (b[2] - b[0]), bh / (b[3] - b[1]));
+            x = bx + bw / 2 - (b[0] + b[2]) / 2 * u * (o.flip ? -1 : 1); y = by + bh - b[3] * u;
+        }
+        return `<g transform="translate(${r1(x)} ${r1(y)})${o.flip ? ' scale(-1 1)' : ''}">${o.shadow ? shadow(list, u) : ''}${render(list, u, o)}${o.over ? (o.drop ? `<g class="drop" style="--i:12">${o.over(u)}</g>` : o.over(u)) : ''}</g>`;
+    }
+    /* A fresh, empty model: m.add(x, y, z, w, d, h, colour, shape, f, print), m.row(...), m.join(...) */
+    function model() {
+        const m = [];
+        const put = (key, value) => Object.defineProperty(m, key, { value });
+        put('add', (x, y, z, w, d, h, c, t, f, decal) => { m.push({ x, y, z, w, d, h, c, t, f, decal }); return m; });
+        /* one course, one stud deep, along x or y: lengths and colours from lists; colour 0 leaves a gap */
+        put('row', (axis, x, y, z, lens, c, h) => { let p = 0; lens.forEach((l, i) => { const col = Array.isArray(c) ? c[i % c.length] : c; if (col) m.add(axis === 'x' ? x + p : x, axis === 'x' ? y : y + p, z, axis === 'x' ? l : 1, axis === 'x' ? 1 : l, h || 3, col); p += l; }); return m; });
+        put('join', (other, dx, dy, dz) => { other.forEach((b) => m.push(Object.assign({}, b, { x: b.x + (dx || 0), y: b.y + (dy || 0), z: b.z + (dz || 0), decal: b.decal && ((u) => { const [a, e] = proj(dx || 0, dy || 0, dz || 0, u); return `<g transform="translate(${r1(a)} ${r1(e)})">${b.decal(u)}</g>`; }) }))); return m; });
+        return m;
+    }
+    /* Could this be built with real bricks? Returns the problems, [] = yes. Wheels hang on axles and are not joined by studs */
+    const HEIGHTS = { brick: [1, 3], tile: [1, 3, 5, 6, 9], slope: [2, 3, 6], back: [2, 3], side: [2, 3], far: [2, 3], corner: [3], spike: [3], round: [1, 3, 5, 6] };
+    function check(list) {
+        const out = [], name = (b) => `${b.c} ${b.t || 'brick'} ${b.w}x${b.d}x${b.h} at ${b.x},${b.y},${b.z}`, root = list.map((_, i) => i), find = (i) => (root[i] === i ? i : (root[i] = find(root[i])));
+        const lap = (a, b, k, l) => a[k] < b[k] + b[l] - EPS && b[k] < a[k] + a[l] - EPS, solid = list.filter((b) => b.t !== 'wheel');
+        solid.forEach((b) => {
+            if (![b.x, b.y, b.z, b.w, b.d, b.h].every(Number.isInteger)) out.push('off the grid: ' + name(b));
+            else if (!HEIGHTS[b.t || 'brick'].includes(b.h)) out.push('no such height: ' + name(b));
+        });
+        list.forEach((a, i) => list.forEach((b, j) => {
+            if (i < j && lap(a, b, 'x', 'w') && lap(a, b, 'y', 'd') && lap(a, b, 'z', 'h')) out.push(`share space: ${name(a)} / ${name(b)}`);
+            if (i !== j && b.t !== 'wheel' && Math.abs(a.z + a.h - b.z) < EPS && studs(a).some(([x, y]) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.d)) root[find(i)] = find(j);
+        }));
+        const groups = {};
+        list.forEach((b, i) => { if (b.t !== 'wheel') (groups[find(i)] = groups[find(i)] || []).push(b); });
+        Object.values(groups).sort((a, b) => b.length - a.length).slice(1).forEach((g) => out.push(`not joined to the rest (${g.length}): ${g.slice(0, 3).map(name).join(' + ')}`));
+        return out;
+    }
+    /* Parts list: same shape and size = same part, colour ignored. [{ n, key, part }], most used first */
+    function count(list) {
+        const m = new Map();
+        for (const b of list) {
+            const [p, q] = !b.t || b.t === 'tile' || b.t === 'round' ? [Math.max(b.w, b.d), Math.min(b.w, b.d)] : [b.w, b.d], k = [b.t || 'brick', p, q, b.h].join(' ');
+            const e = m.get(k) || { n: 0, key: k, colours: {}, part: { x: 0, y: 0, z: 0, w: p, d: q, h: b.h, c: b.c, t: b.t, f: b.f } };
+            m.set(k, e); e.n++; e.colours[b.c] = (e.colours[b.c] || 0) + 1;
+            if (e.colours[b.c] > e.colours[e.part.c]) e.part.c = b.c; /* shown in its most common colour */
+        }
+        return [...m.values()].sort((a, b) => b.n - a.n);
+    }
+    return { proj, studs, render, place, bounds, shadow, model, disc, patch, eye, check, count };
+})();
+
+/* ===========================================
+   3. MODELS: every one passes ISO.check() together with its base plate
+   =========================================== */
+/* The dinosaur, 68 parts. stage: 1 feet, 2 legs and tail, 3 body and arms, 4 head */
+function rex(stage) {
+    const o = ISO.model(), G = 'green', L = 'lime', C = 'cream', O = 'orange', add = (x, y, z, w, d, h, c, t, f) => o.add(x, y, z, w, d, h, c || G, t, f);
+    /* foot plates, ankles, claws */
+    for (const y of [0, 4]) { add(3, y, 0, 4, 2, 1); add(3, y, 1, 2, 2, 3); add(6, y, 1, 1, 1, 2, C, 'slope', 0.2); add(6, y + 1, 1, 1, 1, 2, C, 'slope', 0.2); }
+    if (stage >= 2) { /* thighs, a hip plate that ties the legs together, and the long spine plate that carries the tail */
+        add(2, 0, 4, 4, 2, 3); add(2, 4, 4, 4, 2, 3); add(2, 0, 7, 4, 6, 1);
+        add(-4, 2, 8, 8, 2, 1); add(4, 2, 8, 2, 2, 1); add(2, 1, 8, 4, 1, 1); add(2, 4, 8, 4, 1, 1);
+        rexTail(o, 0, 0, 9);
+    }
+    if (stage >= 3) {
+        add(1, 1, 9, 2, 4, 3, L); add(3, 1, 9, 2, 4, 3); add(5, 1, 9, 1, 4, 3, C);
+        add(0, 1, 12, 2, 4, 3, G, 'back', 0.5); add(2, 1, 12, 2, 4, 3); add(4, 1, 12, 1, 4, 3); add(5, 1, 12, 1, 4, 3, C);
+        /* the shoulder plate goes right through the body; the arms hang below its ends */
+        add(3, 0, 15, 2, 6, 1); add(1, 1, 15, 2, 4, 1); add(5, 1, 15, 1, 4, 1, C);
+        for (const y of [0, 5]) { add(4, y, 14, 4, 1, 1); add(7, y, 15, 1, 1, 2, C, 'slope', 0.2); add(3, y, 16, 2, 1, 3); }
+        add(1, 1, 16, 2, 4, 3, L, 'back', 0.5); add(3, 1, 16, 2, 4, 3); add(5, 1, 16, 1, 4, 3, C, 'slope', 0.35);
+    }
+    if (stage >= 4) {
+        add(2, 1, 19, 8, 4, 1); add(6, 1, 18, 4, 4, 1); /* lower jaw */
+        add(2, 1, 20, 2, 4, 1); add(4, 1, 20, 1, 4, 1); add(5, 2, 20, 4, 2, 1, 'red'); /* mouth; the teeth carry the upper jaw */
+        for (const [x, y] of [[5, 4], [7, 4], [9, 4], [9, 2], [9, 1], [7, 1], [5, 1]]) add(x, y, 20, 1, 1, 1, 'white');
+        add(2, 1, 21, 8, 4, 1); add(6, 1, 22, 2, 4, 3); add(8, 1, 22, 2, 4, 3, G, 'slope', 0.45); /* upper jaw, snout */
+        add(1, 0, 22, 2, 6, 3); add(3, 0, 22, 2, 6, 3); add(5, 0, 22, 1, 6, 3); add(1, 0, 25, 1, 6, 3); add(2, 0, 25, 2, 6, 3); add(4, 0, 25, 2, 6, 3); /* skull */
+        add(2, 0, 28, 4, 2, 3, G, 'far', 0.5); add(2, 2, 28, 4, 2, 3, L); add(2, 4, 28, 4, 2, 3, G, 'side', 0.5); add(1, 2, 28, 1, 2, 3, G, 'back', 0.2);
+        add(2, 2, 31, 1, 2, 3, O, 'spike'); add(4, 2, 31, 1, 2, 3, O, 'spike');
+    }
+    return o;
+}
+/* The tail stands on a long plate that starts inside the body, then climbs brick by brick */
+function rexTail(o, x, y, z) {
+    const add = (a, b, k, w, d, h, c, t) => o.add(x + a, y + b, z + k, w, d, h, c || 'green', t);
+    add(-1, 1, 0, 2, 4, 3); add(-3, 2, 0, 2, 2, 3, 'lime'); add(-5, 2, 0, 2, 2, 3); add(-6, 2, 3, 2, 2, 3, 'lime'); add(-7, 2, 6, 2, 2, 3);
+    add(-3, 2, 3, 1, 2, 3, 'orange', 'spike'); add(-1, 2, 3, 1, 2, 3, 'orange', 'spike');
+    return o;
+}
+/* Printed on rex(4): eyes, nostrils, one cheek. look = where he looks */
+function rexFace(u, look) {
+    const nose = (y) => { const [a, b] = ISO.proj(9.3, y, 24.1, u); return `<ellipse cx="${r1(a)}" cy="${r1(b)}" rx="${r1(0.17 * u)}" ry="${r1(0.12 * u)}" fill="${COLOURS.green[4]}"/>`; };
+    return nose(2.2) + nose(3.8) + ISO.eye('x', 4.5, 27.5, 0.96, 6, u, look) + ISO.eye('x', 1.5, 27.5, 0.96, 6, u, look) + ISO.disc('y', 4.7, 24.2, 0.42, 6, u, '#FF9FB8');
+}
+
+/* One base plate, top at z = 0 */
+const base = (x, y, w, d, c) => ISO.model().add(x, y, -1, w, d, 1, c || 'lime');
+function flower(o, x, y, c) { return o.add(x, y, 0, 1, 1, 1, 'green').add(x, y, 1, 1, 1, 1, c, 'round'); }
+/* Grass with flowers, a small tree and a rock, for the dinosaur */
+function meadow() {
+    const o = base(-6, -2, 16, 10);
+    flower(o, -2, 7, 'yellow'); flower(o, 9, -2, 'red'); flower(o, 1, 6, 'white'); flower(o, 8, 7, 'pink'); flower(o, -4, -1, 'pink');
+    o.add(-5, 6, 0, 1, 1, 3, 'brown').add(-5, 5, 3, 2, 2, 3, 'green').add(-5, 5, 6, 2, 2, 6, 'green', 'round', 0.3);
+    return o.add(3, 7, 0, 3, 1, 1, 'grey').add(3, 7, 1, 2, 1, 2, 'grey', 'slope', 0.4);
+}
+
+/* Prints for the houses: a sash window, a door, somebody behind the glass. (corner a, bottom z, plane at) => print */
+const sash = (a, z, at) => (u) => {
+    const g = COLOURS.glass, pane = (x) => ISO.patch('y', x, z + 0.5, x + 0.7, z + 5.5, at, u, g[2]) + ISO.patch('y', x, z + 3.5, x + 0.7, z + 5.5, at, u, g[1]);
+    return pane(a + 0.2) + pane(a + 1.1);
+};
+const door = (h) => (a, z, at) => (u) => ISO.patch('x', a + 0.35, z + h * 0.55, a + 1.65, z + h - 1, at, u, COLOURS.glass[2]) + ISO.disc('x', a + 0.42, z + h * 0.4, 0.15, at, u, COLOURS.yellow[2]);
+const peep = (a, z, at) => (u) => ISO.patch('y', a + 0.2, z + 0.5, a + 3.8, z + 5.5, at, u, INK) + ISO.eye('y', a + 1.12, z + 2.9, 0.72, at, u, [-0.1, 0.1]) + ISO.eye('y', a + 2.88, z + 2.9, 0.72, at, u, [-0.1, 0.1]);
+
+/* One course of the 8 x 6 house, corner at x, y. k even or odd decides which wall owns the corner, so the seams are staggered.
+   left = bricks along the left face, right = along the right face: [studs, colour, plates, print]; no colour = gap */
+function course(o, x, y, z, k, left, right) {
+    const odd = k % 2;
+    let p = x;
+    for (const [l, c, h, print] of left) { if (c) o.add(p, y + 5, z, l, 1, h || 3, c, h ? 'tile' : undefined, undefined, print && print(p, z, y + 6)); p += l; }
+    p = y;
+    for (const [l, c, h, print] of right) { if (c) o.add(x + 7, p, z, 1, l, h || 3, c, h ? 'tile' : undefined, undefined, print && print(p, z, x + 8)); p += l; }
+    if (odd) o.row('x', x, y, z, [4, 3], 'cream').row('y', x, y + 1, z, [4], 'cream'); else o.row('y', x, y, z, [2, 3], 'cream').row('x', x + 1, y, z, [6], 'cream');
+}
+/* The roof: three rows of slopes on each side, each standing on the studs of the row below, and a ridge plate.
+   shift = how far each row slides along the ridge, skip = one brick left out ("row.brick") */
+function roof(o, x, y, z, colours, shift, skip) {
+    for (let k = 0; k < 3; k++) {
+        const X = x - 1 + (shift ? shift[k] : 0);
+        let p = X;
+        (k % 2 ? [2, 3, 3, 2] : [3, 2, 2, 3]).forEach((l, i) => { if (skip !== k + '.' + i) o.add(p, y + 5 - k, z + k * 3, l, 2, 3, colours[(i + k * 2) % colours.length], 'side', 0.5); p += l; });
+        p = X;
+        (k % 2 ? [2, 4, 4] : [4, 4, 2]).forEach((l, i) => { o.add(p, y - 1 + k, z + k * 3, l, 2, 3, colours[(i + k) % colours.length], 'far', 0.5); p += l; });
+        if (k < 2) o.add(x + 7, y + 1 + k, z + k * 3, 1, 4 - 2 * k, 3, 'cream');
+    }
+}
+/* The house we planned. Stands on garden() */
+function house() {
+    const o = ISO.model(), W = 'cream', X = 'orange';
+    course(o, 0, 0, 0, 0, [[2, W], [3, W], [3, X]], [[2, W], [2, 'blue', 9, door(9)], [1, W]]);
+    course(o, 0, 0, 3, 1, [[1, W], [2, 'white', 6, sash], [1, W], [2, 'white', 6, sash], [1, W]], [[2, W], [2], [2, W]]);
+    course(o, 0, 0, 6, 2, [[1, X], [2], [1, W], [2], [2, W]], [[2, W], [2], [1, W]]);
+    course(o, 0, 0, 9, 3, [[2, W], [3, W], [2, W]], [[3, X], [3, W]]);
+    roof(o, 0, 0, 12, ['red']);
+    o.add(-1, 2, 21, 2, 2, 1, 'red').add(3, 2, 21, 2, 2, 1, 'red').add(5, 2, 21, 4, 2, 1, 'red');
+    return o.add(1, 2, 21, 2, 2, 3, 'white').add(1, 2, 24, 2, 2, 3, 'white').add(1, 2, 27, 2, 2, 1, 'red');
+}
+/* The house we got: legs, a tail, an upper floor one stud out of place, and somebody inside */
+function wonkyHouse() {
+    const o = ISO.model(), W = 'cream', G = 'green';
+    for (const y of [0, 4]) o.add(3, y, 0, 4, 2, 1, G).add(6, y, 1, 1, 1, 2, W, 'slope', 0.2).add(6, y + 1, 1, 1, 1, 2, W, 'slope', 0.2).add(2, y, 1, 4, 2, 3, G);
+    /* hip plate, then the floor: the long plate in the middle carries the tail */
+    o.add(2, 0, 4, 4, 6, 1, G).add(-5, 2, 5, 8, 2, 1, G).add(3, 2, 5, 1, 2, 1, G).add(0, 0, 5, 4, 2, 1, G).add(0, 4, 5, 4, 2, 1, G).add(4, 0, 5, 4, 6, 1, G);
+    rexTail(o, -1, 0, 6);
+    course(o, 0, 0, 6, 0, [[3, W], [2, 'pink'], [3, W]], [[1, W], [2, 'yellow'], [2, W]]);
+    o.add(-1, 1, 9, 4, 6, 1, 'purple').add(3, 1, 9, 4, 6, 1, 'purple');
+    course(o, -1, 1, 10, 0, [[1, W], [4, 'white', 6, peep], [1, 'blue'], [2, W]], [[1, 'mint'], [2, 'blue', 6, door(6)], [2, W]]);
+    course(o, -1, 1, 13, 1, [[1, 'orange'], [4], [2, W]], [[1, W], [2], [3, 'pink']]);
+    course(o, -1, 1, 16, 2, [[3, 'yellow'], [3, W], [2, 'mint']], [[3, W], [2, 'orange']]);
+    roof(o, -1, 1, 19, ['red', 'orange', 'pink', 'red', 'purple'], [0, 1, -1], '2.0');
+    o.add(0, 3, 28, 3, 2, 1, 'red').add(4, 3, 28, 3, 2, 1, 'orange');
+    return o.add(0, 3, 29, 2, 2, 3, 'white').add(1, 3, 32, 2, 2, 3, 'yellow').add(1, 2, 35, 2, 2, 3, 'white');
+}
+function garden(wonky) {
+    const o = base(-3, -2, 16, 12);
+    if (!wonky) o.add(8, 2, 0, 2, 2, 1, 'grey', 'tile').add(10, 2, 0, 2, 2, 1, 'grey', 'tile');
+    flower(o, 11, 6, 'pink'); flower(o, 0, 8, 'yellow'); flower(o, wonky ? 10 : 3, wonky ? 8 : 9, 'red'); return flower(o, 7, 8, 'white');
+}
+
+/* The delivery truck, drives to the lower right. The axles sit under the chassis at x = 2 and x = 9 */
+function truck() {
+    const o = ISO.model(), R = 'red', U = 'blue', E = 'grey';
+    for (const x of [0.8, 7.8]) for (const y of [4, -1]) o.add(x, y, 0, 2.4, 1, 6, 'dark', 'wheel');
+    o.add(0, 0, 3, 8, 4, 1, E).add(8, 0, 3, 4, 4, 1, E).add(11, 0, 2, 2, 4, 1, 'white').add(12, 0, 3, 1, 4, 1, 'white', 'tile'); /* chassis, bumper */
+    o.add(0, 0, 4, 4, 4, 1, U).add(4, 0, 4, 3, 2, 1, U).add(4, 2, 4, 3, 2, 1, U).add(7, 0, 4, 1, 4, 1, R).add(8, 0, 4, 4, 4, 1, R);
+    o.add(0, 0, 5, 3, 2, 1, U).add(0, 2, 5, 3, 2, 1, U).add(3, 0, 5, 4, 4, 1, U).add(7, 0, 5, 4, 4, 1, R).add(11, 0, 5, 1, 4, 1, R);
+    o.add(0, -1, 6, 4, 6, 1, U).add(7, -1, 6, 4, 6, 1, R).add(11, -1, 6, 1, 6, 1, R); /* six studs wide: the mudguards */
+    for (const y of [-1, 1, 3]) o.add(4, y, 6, 3, 2, 1, U);
+    /* cab */
+    const lamp = (a) => (u) => ISO.disc('x', a, 8.5, 0.42, 12, u, '#FFF4C9'), grille = (a, b) => (u) => [7.6, 8.8].map((z) => ISO.patch('x', a, z, b, z + 0.6, 12, u, COLOURS.red[4])).join('');
+    o.add(7, 0, 7, 2, 4, 3, R).add(9, 0, 7, 3, 2, 3, R, undefined, undefined, (u) => lamp(0.75)(u) + grille(1.4, 2)(u)).add(9, 2, 7, 3, 2, 3, R, undefined, undefined, (u) => lamp(3.25)(u) + grille(2, 2.6)(u));
+    o.add(7, 0, 10, 1, 4, 3, R).add(7, 0, 13, 1, 4, 3, R).add(8, 3, 10, 2, 1, 6, 'glass', 'tile').add(8, 0, 10, 2, 1, 6, 'glass', 'tile').add(10, 0, 10, 2, 4, 6, 'glass', 'slope', 0.35);
+    o.add(7, 0, 16, 4, 4, 1, 'white').add(7, 1, 17, 1, 2, 1, 'yellow', 'tile');
+    /* low sides, two plates high */
+    o.row('x', 0, 4, 7, [3, 4], U, 1).row('x', 0, 4, 8, [4, 3], U, 1).row('x', 0, -1, 7, [3, 4], U, 1).row('x', 0, -1, 8, [4, 3], U, 1).add(0, 0, 7, 1, 4, 1, U).add(0, 0, 8, 1, 4, 1, U);
+    /* the load */
+    const c = ['yellow', 'purple', 'orange', 'pink', 'green', 'mint'];
+    [[1, 0, 7, 2, 4], [3, 0, 7, 2, 2], [3, 2, 7, 2, 2], [1, 1, 10, 2, 3], [3, 1, 10, 2, 3], [2, 1, 13, 2, 2], [3, 1, 16, 2, 2]].forEach(([x, y, z, w, d], i) => o.add(x, y, z, w, d, 3, c[i % 6]));
+    return o;
+}
+
+/* The rocket. Needs a base plate with studs under it: rocketPad() or any base() */
+const rocketPad = () => base(-3, -3, 10, 10, 'grey');
+function rocket() {
+    const o = ISO.model(), R = 'red', T = 10; /* T = courses in the body */
+    for (const [x, y] of [[0, 0], [2, 0], [0, 2], [2, 2]]) o.add(x, y, 0, 2, 2, 3, 'dark', 'round', 0.7);
+    o.add(0, 0, 3, 4, 4, 1, 'grey');
+    /* fins: a brick on the pad, a slope on the brick, a small slope on its last row of studs */
+    o.add(4, 1, 0, 2, 2, 3, R).add(4, 1, 3, 2, 2, 3, R, 'slope', 0.5).add(4, 1, 6, 1, 2, 3, R, 'slope', 0.1);
+    o.add(1, 4, 0, 2, 2, 3, R).add(1, 4, 3, 2, 2, 3, R, 'side', 0.5).add(1, 4, 6, 2, 1, 3, R, 'side', 0.1);
+    o.add(-2, 1, 0, 2, 2, 3, R).add(-2, 1, 3, 2, 2, 3, R, 'back', 0.5).add(-1, 1, 6, 1, 2, 3, R, 'back', 0.1);
+    o.add(1, -2, 0, 2, 2, 3, R).add(1, -2, 3, 2, 2, 3, R, 'far', 0.5).add(1, -1, 6, 2, 1, 3, R, 'far', 0.1);
+    for (let k = 0; k < T; k++) { /* running bond; blue at both ends */
+        const z = 4 + k * 3, c = k === 0 || k === T - 1 ? 'blue' : k === T - 3 ? 'yellow' : 'white';
+        if (k % 2) o.add(0, 0, z, 2, 4, 3, c).add(2, 0, z, 2, 2, 3, c).add(2, 2, z, 2, 2, 3, c); else o.add(0, 0, z, 4, 2, 3, c).add(0, 2, z, 1, 2, 3, c).add(1, 2, z, 3, 2, 3, c);
+    }
+    /* nose: four 2x2 slopes in a ring, held together by the cone on their inner studs */
+    const z = 4 + T * 3;
+    o.add(0, 0, z, 2, 2, 3, R, 'far', 0.5).add(2, 0, z, 2, 2, 3, R, 'slope', 0.5).add(0, 2, z, 2, 2, 3, R, 'side', 0.5).add(2, 2, z, 2, 2, 3, R, 'corner', 0.5);
+    return o.add(1, 1, z + 3, 2, 2, 6, 'yellow', 'round', 0.3);
+}
+/* Printed on the rocket: a porthole on each side, somebody looking out of one */
+function rocketFace(u) {
+    const ring = (f) => ISO.disc(f, 2, 18, 1.2, 4, u, COLOURS.yellow[f === 'x' ? 3 : 2]);
+    return ring('x') + ISO.eye('x', 2, 18, 0.92, 4, u, [-0.12, 0.1]) + ring('y') + ISO.disc('y', 2, 18, 0.9, 4, u, COLOURS.glass[2], `<path d="M${r1(-0.5 * u)} ${r1(0.1 * u)}L${r1(0.1 * u)} ${r1(-0.5 * u)}" stroke="#fff" stroke-width="${r1(0.16 * u)}" stroke-linecap="round"/>`);
+}
+
+/* The road, zigzag, so the trip reads from left to right: smooth 8x8 road plates with printed dashes, on a
+   layer of plates laid half a plate further along, which holds them together. leg = 24 studs per leg */
+function road() {
+    const o = ISO.model(), D = 'dark', dash = (x, y, along) => (u) => [1, 5].map((k) => along === 'x' ? ISO.patch('z', x + k, y + 3.6, x + k + 2, y + 4.4, 0, u, '#fff') : ISO.patch('z', x + 3.6, y + k, x + 4.4, y + k + 2, 0, u, '#fff')).join('');
+    const plate = (x, y, along) => o.add(x, y, -1, 8, 8, 1, D, 'tile', undefined, along && dash(x, y, along));
+    for (const x of [-8, 0, 8, 16]) plate(x, 0, 'x');
+    plate(24, 0); plate(24, -8, 'y'); plate(24, -16, 'y'); plate(24, -24);
+    for (const x of [32, 40]) plate(x, -24, 'x');
+    o.add(-8, 0, -2, 4, 8, 1, D).add(-4, 0, -2, 8, 8, 1, D).add(4, 0, -2, 8, 8, 1, D).add(12, 0, -2, 8, 8, 1, D).add(20, 0, -2, 4, 4, 1, D).add(20, 4, -2, 12, 4, 1, D);
+    return o.add(24, -4, -2, 8, 8, 1, D).add(24, -12, -2, 8, 8, 1, D).add(24, -20, -2, 8, 8, 1, D).add(24, -24, -2, 12, 4, 1, D).add(32, -20, -2, 4, 4, 1, D).add(36, -24, -2, 8, 8, 1, D).add(44, -24, -2, 4, 8, 1, D);
+}
+/* Small things beside the road, each on its own base plate */
+function crate() {
+    const o = base(0, 0, 8, 8), B = 'brown';
+    o.add(1, 5, 0, 6, 1, 3, B).add(1, 2, 0, 6, 1, 3, B).add(1, 3, 0, 1, 2, 3, B).add(6, 3, 0, 1, 2, 3, B);
+    o.add(1, 2, 3, 1, 4, 3, B).add(6, 2, 3, 1, 4, 3, B).add(2, 5, 3, 4, 1, 3, B).add(2, 2, 3, 4, 1, 3, B);
+    o.add(2, 3, 0, 4, 2, 3, 'orange').add(2, 3, 3, 2, 2, 3, 'pink').add(4, 3, 3, 2, 2, 3, 'yellow').add(2, 3, 6, 1, 2, 3, 'blue').add(3, 3, 6, 2, 1, 3, 'red').add(5, 4, 6, 1, 1, 1, 'mint');
+    return o.add(6, 6, 0, 2, 2, 3, 'purple').add(6, 6, 3, 1, 1, 3, 'mint');
+}
+function bakery() {
+    const o = base(0, 0, 8, 8), W = 'white', P = 'pink';
+    o.add(1, 5, 0, 3, 2, 3, P).add(4, 5, 0, 3, 2, 3, P).add(1, 5, 3, 2, 2, 3, W).add(3, 5, 3, 4, 2, 3, P).add(1, 5, 6, 6, 2, 1, W);
+    for (const [x, c] of [[1, 'brown'], [3, 'orange'], [5, 'brown']]) o.add(x, 6, 7, 1, 1, 1, 'cream', 'round').add(x, 6, 8, 1, 1, 1, c, 'round', 0.8);
+    for (const z of [0, 3, 6, 9, 12]) o.add(1, 1, z, 6, 1, 3, z % 2 ? W : P).add(0, 2, z, 1, 1, 3, W).add(7, 2, z, 1, 1, 3, W);
+    /* one 4x8 plate on wall and posts carries roof and awning */
+    o.add(0, 1, 15, 8, 4, 1, W).add(0, 1, 16, 4, 2, 3, 'red').add(4, 1, 16, 4, 2, 3, 'red');
+    [0, 1, 2, 3].forEach((i) => o.add(i * 2, 3, 16, 2, 3, 3, i % 2 ? W : 'red', 'side', 0.2));
+    return o;
+}
+function sofa() {
+    const o = base(0, 0, 10, 6), P = 'purple';
+    o.add(2, 2, 0, 6, 2, 3, P).add(2, 4, 0, 6, 1, 3, P);
+    for (const x of [2, 4, 6]) o.add(x, 2, 3, 2, 3, 1, 'pink');
+    o.row('x', 1, 1, 0, [4, 4], P).row('x', 1, 1, 3, [2, 4, 2], P).row('x', 1, 1, 6, [4, 4], P);
+    for (const x of [1, 8]) o.add(x, 2, 0, 1, 3, 3, P).add(x, 2, 3, 1, 3, 3, P);
+    return o.add(3, 3, 4, 2, 1, 3, 'yellow').add(6, 3, 4, 1, 1, 3, 'blue').add(9, 4, 0, 1, 2, 3, 'red');
+}
+function library() {
+    const o = base(0, 0, 10, 8), W = 'cream', P = 'purple';
+    const look = (u) => ISO.patch('y', 2.3, 3.7, 7.7, 11.3, 6, u, INK) + ISO.eye('y', 3.8, 7.3, 1, 6, u, [0.1, 0.1]) + ISO.eye('y', 6.2, 7.3, 1, 6, u, [0.1, 0.1]);
+    o.row('x', 1, 5, 0, [4, 4], P).row('y', 8, 1, 0, [1, 3], P).row('y', 1, 1, 0, [4], P).row('x', 2, 1, 0, [6], P).add(2, 5, 3, 6, 1, 9, 'white', 'tile', undefined, look);
+    for (const z of [3, 6, 9]) o.row('y', 8, 1, z, z === 6 ? [1, 3, 1] : [2, 3], W).row('y', 1, 1, z, z === 6 ? [4, 1] : [2, 3], W).row('x', 2, 1, z, [6], W);
+    o.add(0, 0, 12, 4, 6, 1, P).add(4, 0, 12, 6, 6, 1, P);
+    return o.add(3, 2, 13, 4, 2, 1, 'yellow').add(4, 2, 14, 2, 2, 3, 'red', 'round', 0.2);
+}
+
+/* ===========================================
+   4. FRONT VIEW: letter bricks, characters, chart bricks
+      Coordinates are stage pixels. Every function returns an SVG string.
+   =========================================== */
+const FRONT = {};
+for (const k in COLOURS) { const c = COLOURS[k]; FRONT[k] = { lit: mix(c[2], c[1], 0.45), front: c[2], edge: mix(c[3], c[4], 0.4), top: c[1], stud: mix(c[0], c[1], 0.45) }; }
+const line = (d, w, c) => `<path d="${d}" fill="none" stroke="${c || INK}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const drop = (i, svg) => `<g class="drop" style="--i:${i}">${svg}</g>`;
+
+/* Rounded rectangle with one radius per corner: tl, tr, br, bl */
+function shape(x, y, w, h, [a, b, c, d]) {
+    return `M${r1(x + a)} ${r1(y)}H${r1(x + w - b)}A${r1(b)} ${r1(b)} 0 0 1 ${r1(x + w)} ${r1(y + b)}V${r1(y + h - c)}A${r1(c)} ${r1(c)} 0 0 1 ${r1(x + w - c)} ${r1(y + h)}H${r1(x + d)}A${r1(d)} ${r1(d)} 0 0 1 ${r1(x)} ${r1(y + h - d)}V${r1(y + a)}A${r1(a)} ${r1(a)} 0 0 1 ${r1(x + a)} ${r1(y)}Z`;
+}
+/* A stud seen from the front, standing on height `base` */
+function knob(cx, base, u, k) {
+    const c = FRONT[k], rx = u * 0.29, ry = u * 0.105, h = u * 0.2;
+    return `<path d="M${r1(cx - rx)} ${r1(base - h)}V${r1(base)}A${r1(rx)} ${r1(ry)} 0 0 0 ${r1(cx + rx)} ${r1(base)}V${r1(base - h)}Z" fill="${c.edge}"/><path d="M${r1(cx - rx)} ${r1(base - h)}V${r1(base)}A${r1(rx)} ${r1(ry)} 0 0 0 ${r1(cx - rx * 0.1)} ${r1(base + ry)}V${r1(base - h)}Z" fill="${c.front}"/><ellipse cx="${r1(cx)}" cy="${r1(base - h)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${c.stud}"/>`;
+}
+/* One moulded brick. x, y = upper left of the front face, w, h in pixels, k = colour name.
+   opt: u = pixels per stud, r = corner radii in studs, studs, top, shine */
+function piece(x, y, w, h, k, opt) {
+    const o = Object.assign({ u: 70, r: [0, 0, 0, 0], studs: true, top: true, shine: true }, opt);
+    const u = o.u, c = FRONT[k], m = u * 0.13, r = o.r.map((q) => Math.max(m, q * u)), dep = u * 0.34;
+    const l = x + (o.r[0] > 0.2 ? r[0] * 0.8 : 0), e = x + w - (o.r[1] > 0.2 ? r[1] * 0.8 : 0);
+    let g = '';
+    if (o.top && e - l > u * 0.5) {
+        g += `<path d="${shape(l + u * 0.03, y - dep, e - l - u * 0.06, dep + m * 2, [m * 1.2, m * 1.2, 0, 0])}" fill="${c.top}"/>`;
+        if (o.studs) { const n = Math.round((e - l) / u); for (let i = 0; i < n; i++) g += knob(l + (e - l) * (i + 0.5) / n, y - dep * 0.46, u, k); }
+    }
+    g += `<path d="${shape(x, y, w, h, r)}" fill="${c.edge}"/><path d="${shape(x + u * 0.018, y, w - u * 0.036, h - u * 0.075, r)}" fill="url(#g-${k})"/>`;
+    g += line(`M${r1(x + r[0] + u * 0.02)} ${r1(y + u * 0.045)}H${r1(x + w - r[1] - u * 0.02)}`, u * 0.045, c.stud);
+    if (o.shine && w > u * 0.8 && h > u * 0.6) g += `<rect x="${r1(x + Math.max(u * 0.17, r[0] * 0.55))}" y="${r1(y + Math.max(u * 0.2, r[0] * 0.42))}" width="${r1(u * 0.1)}" height="${r1(Math.min(h * 0.34, u * 0.42))}" rx="${r1(u * 0.05)}" fill="#fff" opacity=".6"/>`;
+    return g;
+}
+const shadow = (cx, y, w) => `<ellipse cx="${r1(cx)}" cy="${r1(y)}" rx="${r1(w / 2)}" ry="${r1(w * 0.045 + 6)}" fill="${INK}" opacity=".16"/>`;
+
+/* Letter bricks. text may hold any characters, one brick each; a space leaves a gap.
+   opt: u = pixels per stud (a brick is 2u x 2u), colours, tilt = degrees per brick, gap */
+function letters(text, x, y, opt) {
+    const o = Object.assign({ u: 86, colours: ['red', 'yellow', 'green', 'pink', 'purple', 'orange', 'blue'], tilt: [], gap: 6, from: 0 }, opt), s = 2 * o.u;
+    return [...text].map((ch, i) => {
+        if (ch === ' ') return '';
+        const bx = x + i * (s + o.gap), k = o.colours[i % o.colours.length], cx = r1(bx + o.u), cjk = ch.charCodeAt(0) > 0x2e7f, size = r1(o.u * (cjk ? 1.45 : 1.75)), t = (dy, fill) => `<text x="${cx}" y="${r1(y + o.u + dy * o.u)}" dy=".35em" text-anchor="middle" font-size="${size}" fill="${fill}">${ch}</text>`;
+        return drop(o.from + i, `<g class="letter" transform="rotate(${o.tilt[i] || 0} ${cx} ${r1(y + o.u)})">${piece(bx, y, s, s, k, { u: o.u, r: [0.1, 0.1, 0.14, 0.14], shine: false })}${t(0.05, FRONT[k].edge)}${t(-0.01, '#fff')}</g>`);
+    }).join('');
+}
+
+/* A printed face. s = half the distance between the eyes. mood: smile, grin, wow, sleep, squeeze */
+function face(x, y, s, mood, look) {
+    const [lx, ly] = look || [0, 0];
+    let e = '', cheeks = '';
+    for (const k of [-1, 1]) {
+        const ex = x + k * s * 0.8, q = s * 0.42, px = ex + lx * q * 0.24, py = y + ly * q * 0.24;
+        if (mood === 'sleep') e += line(`M${r1(ex - s * 0.32)} ${r1(y)}q${r1(s * 0.32)} ${r1(s * 0.34)} ${r1(s * 0.64)} 0`, s * 0.14);
+        else if (mood === 'squeeze') e += line(`M${r1(ex - k * s * 0.3)} ${r1(y - s * 0.26)}L${r1(ex + k * s * 0.18)} ${r1(y)}L${r1(ex - k * s * 0.3)} ${r1(y + s * 0.26)}`, s * 0.14);
+        else e += `<circle cx="${r1(ex)}" cy="${r1(y + q * 0.07)}" r="${r1(q)}" fill="${INK}" opacity=".14"/><circle cx="${r1(ex)}" cy="${r1(y)}" r="${r1(q)}" fill="#fff"/><circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(q * 0.62)}" fill="${INK}"/><circle cx="${r1(px + q * 0.2)}" cy="${r1(py - q * 0.22)}" r="${r1(q * 0.2)}" fill="#fff"/><circle cx="${r1(px - q * 0.2)}" cy="${r1(py + q * 0.24)}" r="${r1(q * 0.1)}" fill="#fff"/>`;
+        cheeks += `<ellipse cx="${r1(x + k * s * 1.36)}" cy="${r1(y + s * 0.56)}" rx="${r1(s * 0.24)}" ry="${r1(s * 0.15)}" fill="#FF5E8A" opacity=".45"/>`;
+    }
+    const my = y + s * 0.52;
+    let m;
+    if (mood === 'wow' || mood === 'squeeze') m = `<ellipse cx="${r1(x)}" cy="${r1(my + s * 0.14)}" rx="${r1(s * 0.17)}" ry="${r1(s * 0.23)}" fill="${INK}"/>`;
+    else if (mood === 'grin') m = `<path d="M${r1(x - s * 0.4)} ${r1(my - s * 0.02)}q${r1(s * 0.4)} ${r1(s * 0.1)} ${r1(s * 0.8)} 0q${r1(-s * 0.02)} ${r1(s * 0.52)} ${r1(-s * 0.4)} ${r1(s * 0.52)}t${r1(-s * 0.4)} ${r1(-s * 0.52)}z" fill="${INK}"/><ellipse cx="${r1(x)}" cy="${r1(my + s * 0.36)}" rx="${r1(s * 0.2)}" ry="${r1(s * 0.11)}" fill="#FF7A90"/>`;
+    else m = line(`M${r1(x - s * 0.24)} ${r1(my)}q${r1(s * 0.24)} ${r1(s * 0.28)} ${r1(s * 0.48)} 0`, s * 0.13);
+    return `<g class="${mood === 'sleep' || mood === 'squeeze' ? 'eyes' : 'eyes blink'}">${e}</g>${cheeks}${m}`;
+}
+/* A character: one brick with a face, two bendy arms and boots. x = left edge, base = floor.
+   o: n = studs wide, h = height in pixels, c = colour, mood, look, arms (up, down, wave, out), boots, u, eyes = face size */
+function buddy(x, base, o) {
+    o = Object.assign({ n: 3, h: 240, c: 'red', u: 100, mood: 'smile', arms: 'down', boots: 'white', look: [0, 0], fy: 0.42 }, o);
+    const u = o.u, w = o.n * u, foot = u * 0.36, y = base - foot - o.h, c = FRONT[o.c];
+    let g = o.shadow === false ? '' : shadow(x + w / 2, base, w * 1.15);
+    for (const s of [-1, 1]) {
+        const up = o.arms === 'up' || (o.arms === 'wave' && s === 1), ey = o.arms === 'out' ? -0.08 : up ? -0.5 : 0.42;
+        const arm = line(`M0 0Q${r1(s * u * 0.38)} 0 ${r1(s * u * 0.36)} ${r1(u * ey)}`, u * 0.2, c.edge) + `<circle cx="${r1(s * u * 0.36)}" cy="${r1(u * ey)}" r="${r1(u * 0.17)}" fill="${c.lit}"/>`;
+        g += `<g transform="translate(${r1(x + w / 2 + s * (w / 2 - u * 0.02))} ${r1(y + o.h * 0.56)})"><g${o.arms === 'wave' && s === 1 ? ' class="wave"' : ''}>${arm}</g></g>`;
+        g += piece(x + w / 2 + s * w * 0.23 - u * 0.33, base - foot, u * 0.66, foot, o.boots, { u: u * 0.8, r: [0.3, 0.3, 0.1, 0.1], top: false, shine: false });
+    }
+    return g + piece(x, y, w, o.h, o.c, { u, r: [0.1, 0.1, 0.16, 0.16] }) + face(x + w / 2, y + o.h * o.fy, o.eyes || u * 0.7, o.mood, o.look);
+}
+/* The four of the crew, so they look the same on every slide. size = scale, o overrides */
+const CREW = {
+    rosa:  { n: 3, u: 118, h: 290, c: 'red', boots: 'blue', eyes: 84 },
+    bo:    { n: 4, u: 88, h: 184, c: 'blue', boots: 'yellow', eyes: 60 },
+    tilly: { n: 2, u: 126, h: 380, c: 'purple', boots: 'pink', eyes: 60 },
+    mo:    { n: 4, u: 82, h: 144, c: 'pink', boots: 'purple', eyes: 50, mood: 'sleep' }
+};
+const crew = (name, cx, base, size, o) => { const q = Object.assign({}, CREW[name], o); q.u *= size; q.h *= size; q.eyes *= size; return buddy(cx - q.n * q.u / 2, base, q); };
+
+/* Ground plate across the slide, with two rows of studs */
+function ground(y, k) {
+    const c = FRONT[k];
+    let g = `<rect y="${y - 46}" width="1920" height="60" fill="${c.top}"/>`;
+    for (let i = 0; i <= 19; i++) g += knob(i * 100 + 10, y - 30, 62, k);
+    for (let i = 0; i < 19; i++) g += knob(i * 100 + 60, y - 4, 72, k);
+    return g + `<rect y="${y + 8}" width="1920" height="${1072 - y}" fill="${c.front}"/><rect y="${y + 8}" width="1920" height="7" fill="${c.stud}"/>`;
+}
+const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M40 80a40 40 0 0 1 4-80a62 62 0 0 1 112-22a50 50 0 0 1 72 34a34 34 0 0 1 2 68z" fill="#fff"/><path d="M40 80a40 40 0 0 1-38-30q110 26 262-6a34 34 0 0 1-34 36z" fill="#DDF0FF"/></g>`;
+
+/* Brick chart. data = [[label, value], ...], one brick = `per`. The largest value wobbles.
+   Returns { svg, marks: [{ x, top, label, value }] }; fillChart() turns the marks into HTML labels */
+function brickChart(data, o) {
+    const cs = ['red', 'yellow', 'green', 'pink', 'orange', 'purple'], top = Math.max(...data.map((d) => d[1])), step = o.w / data.length, bw = Math.min(160, step * 0.64), u = bw / 2, h = Math.min(64, o.h / Math.ceil(top / o.per)), marks = [];
+    const svg = data.map(([label, value], k) => {
+        const n = Math.round(value / o.per), cx = o.x + step * (k + 0.5), x = cx - u, max = value === top, low = value === Math.min(...data.map((d) => d[1]));
+        let g = shadow(cx, o.base + 2, bw * 1.3);
+        for (let i = 0; i < n; i++) {
+            const bx = x + (max ? Math.sin(i * 0.95) * 13 : 0), by = o.base - (i + 1) * h, t = max ? Math.sin(i * 1.3) * 2.4 : 0;
+            g += drop(r1(k * 0.6 + i), `<g transform="rotate(${r1(t)} ${r1(bx + u)} ${r1(by + h / 2)})">${piece(bx, by, bw, h, cs[(i + k) % 6], { u })}${i === n - 1 ? face(bx + u, by + h * 0.42, h * 0.39, max ? 'wow' : low ? 'sleep' : 'smile', max ? [0, 0.9] : [0, 0]) : ''}</g>`);
+        }
+        marks.push({ x: cx, top: o.base - n * h - u * 0.55, label, value });
+        return g;
+    }).join('');
+    return { svg, marks };
+}
+
+/* ===========================================
+   5. THIS DECK: numbers first, then one drawing per slide
+      Change a number here and every slide that uses it is redrawn.
+   =========================================== */
+const DATA = {
+    visitors: [['Mon', 20], ['Tue', 30], ['Wed', 30], ['Thu', 40], ['Fri', 50], ['Sat', 90], ['Sun', 60]],
+    perBrick: 10,
+    /* names on the parts slide, by "shape length width height"; 'plate' = every other flat brick; the rest are "odd ones" */
+    parts: { 'brick 4 2 3': 'body and head', 'brick 1 1 1': 'teeth', 'brick 2 2 3': 'legs and tail', 'slope 1 1 2': 'claws', 'spike 1 2 3': 'spikes', 'brick 6 2 3': 'top of the head', plate: 'plates' }
+};
+const total = DATA.visitors.reduce((s, d) => s + d[1], 0), bricks = rex(4).length;
+const FILL = { visitors: total, bricks, stage1: rex(1).length, stage2: rex(3).length, per: DATA.perBrick };
+
+/* rex at an early stage, with the missing bricks shown as pale ghosts */
+const ghostRex = (stage) => { const n = rex(stage).length; return Object.assign(ISO.model().join(rex(4).map((b, i) => (i < n ? b : Object.assign({}, b, { c: 'ghost' })))), {}); };
+
+const SCENES = {
+    cover() {
+        return `<circle cx="1440" cy="520" r="430" fill="#fff" opacity=".28"/>` + cloud(1050, 150, 0.8) + cloud(1620, 116, 0.7) + shadow(536, 946, 920)
+            + ISO.place(ISO.model().join(meadow()).join(rex(4)), { x: 1470, y: 662, u: 37, over: rexFace, drop: true });
+    },
+    coverBuddy: () => drop(9, buddy(490, 736, { n: 3, u: 90, h: 114, c: 'cream', mood: 'wow', eyes: 46, arms: 'up', boots: 'red', look: [0.8, -0.4], shadow: false })),
+
+    contents() { /* every model stands on its own small plate, so it looks grounded on the step */
+        const step = (i) => 880 - i * 100, w = 344, cols = ['red', 'yellow', 'green', 'pink', 'purple'];
+        let o = cols.map((c, i) => { let g = ''; for (let y = 980; y >= step(i); y -= 100) g += piece(100 + i * w, y, w, 100, c, { u: w / 4 }); return g; }).join('');
+        const at = (i, g) => drop(i * 2, g), mid = (i) => 100 + (i + 0.5) * w, floor = (i) => step(i) - 14;
+        o += at(0, crew('rosa', mid(0), floor(0), 0.62, { mood: 'grin', arms: 'wave' }));
+        o += at(1, ISO.place(base(-7, -1, 16, 8).join(rex(4)), { box: [mid(1) - 160, step(1) - 300, 320, 298], over: rexFace }));
+        for (let i = 0; i < 3; i++) o += at(2 + i / 4, piece(mid(2) - 75, floor(2) - (i + 1) * 60, 150, 60, ['orange', 'yellow', 'blue'][i], { u: 75 }));
+        o += at(2.75, face(mid(2), floor(2) - 155, 24, 'smile'));
+        o += at(3, ISO.place(base(-1, -1, 14, 6, 'grey').join(truck()), { box: [mid(3) - 160, step(3) - 284, 320, 282] }));
+        return o + at(4, ISO.place(base(-2, -2, 8, 8, 'grey').join(rocket()), { box: [mid(4) - 130, step(4) - 394, 260, 392], over: rocketFace }));
+    },
+
+    crew: () => ground(900, 'yellow') + drop(0, crew('rosa', 312, 890, 1, { mood: 'grin', arms: 'wave' })) + drop(2, crew('bo', 772, 890, 1, { look: [0.6, 0] })) + drop(4, crew('tilly', 1215, 890, 1, { mood: 'wow', look: [0.9, 0.3] })) + drop(6, crew('mo', 1628, 890, 1)),
+
+    statement() {
+        const plan = `<g transform="translate(610 748) rotate(8)"><rect x="6" y="8" width="172" height="140" rx="10" fill="${INK}" opacity=".16"/><rect width="172" height="140" rx="10" fill="#fff"/>` + line('M40 118V68L86 30L132 68V118ZM74 118V88H98V118M112 46V28H124V56', 6, COLOURS.blue[3]) + '</g>';
+        return `<circle cx="1420" cy="560" r="470" fill="#fff" opacity=".3"/>` + drop(0, ISO.place(rex(4), { x: 1440, y: 905, u: 74, flip: true, over: (u) => rexFace(u, [0.12, 0.3]) }))
+            + drop(3, buddy(330, 985, { n: 3, u: 84, h: 150, c: 'cream', mood: 'wow', eyes: 48, arms: 'out', boots: 'red', look: [0.9, -0.7] })) + drop(4, plan);
+    },
+
+    build() {
+        return [[96, 1, 'red'], [690, 3, 'yellow'], [1284, 4, 'blue']].map(([x, stage, c], i) => {
+            const cx = x + 40, cy = 336;
+            return `<rect x="${x}" y="332" width="540" height="560" rx="48" fill="${COLOURS.purple[3]}" opacity=".3"/><rect x="${x}" y="320" width="540" height="560" rx="48" fill="#fff"/>`
+                + drop(i * 3, ISO.place(ghostRex(stage), { x: x + 294, y: 664, u: 26, over: stage === 4 ? rexFace : undefined }))
+                + `<circle cx="${cx}" cy="${cy + 6}" r="60" fill="${FRONT[c].edge}"/><circle cx="${cx}" cy="${cy}" r="60" fill="${FRONT[c].front}"/>`;
+        }).join('');
+    },
+
+    parts() {
+        let o = `<rect x="96" y="312" width="1728" height="700" rx="48" fill="${COLOURS.blue[3]}" opacity=".22"/><rect x="96" y="300" width="1728" height="700" rx="48" fill="#fff"/>`;
+        PARTS.forEach((p, i) => {
+            const cx = 96 + 432 * (i % 4 + 0.5), cy = 300 + 350 * Math.floor(i / 4) + 134, b = ISO.bounds(p.list, 1), u = p.u || 44;
+            o += drop(i, ISO.place(p.list, { x: cx - (b[0] + b[2]) / 2 * u, y: cy - (b[1] + b[3]) / 2 * u, u, shadow: true }));
+        });
+        return o + line('M528 340V960M960 340V960M1392 340V960M136 650H1784', 4, '#E4ECF8');
+    },
+
+    chart: () => ground(960, 'blue') + brickChart(DATA.visitors, CHART).svg,
+
+    compare: () => drop(0, ISO.place(ISO.model().join(garden()).join(house()), { box: [142, 142, 728, 800] })) + drop(4, ISO.place(ISO.model().join(garden(true)).join(wonkyHouse()), { box: [1050, 142, 728, 800] })),
+
+    number: () => ground(900, 'red') + shadow(720, 892, 1290) + drop(5, crew('rosa', 1600, 890, 0.72, { mood: 'grin', arms: 'up', look: [-0.8, 0] })),
+    numberMo: () => drop(4, crew('mo', 920, 478, 1.05, { shadow: false })),
+
+    road() {
+        const X = 100, Y = 394, u = 25, all = ISO.model().join(road());
+        all.join(crate(), 3, -8).join(bakery(), 15, -8).join(sofa(), 33, -12).join(library(), 38, -32).join(truck(), 24, -22);
+        return ISO.place(all, { x: X, y: Y, u, shadow: true });
+    },
+
+    rules() {
+        const floor = 980, P = ['#FFE07D', '#A6DCFF', '#FFC9DE'], F = [COLOURS.yellow[2], '#7CC6FA', COLOURS.pink[2]];
+        let o = P.map((c, i) => `<rect x="${i * 640}" width="641" height="1080" fill="${c}"/><rect x="${i * 640}" y="${floor - 40}" width="641" height="200" fill="${F[i]}" opacity=".55"/>`).join('');
+        /* 1: a boot coming down on somebody small */
+        o += drop(0, buddy(238, floor + 20, { n: 2, u: 82, h: 92, c: 'yellow', boots: 'red', mood: 'wow', eyes: 34, look: [0, -0.9], arms: 'up' }));
+        o += drop(3, piece(330, 478, 172, 96, 'blue', { u: 86 }) + piece(318, 570, 196, 66, 'white', { u: 98, top: false }) + piece(146, 630, 382, 122, 'red', { u: 90, r: [0.85, 0.2, 0.1, 0.1], top: false }) + piece(134, 744, 406, 38, 'dark', { u: 90, top: false, shine: false }));
+        /* 2: a truck that has lost its wheels, and the one who has them */
+        const bare = ISO.model().join(truck().filter((b) => b.t !== 'wheel'));
+        o += drop(1, ISO.place(bare, { box: [700, 430, 520, 480], shadow: true })) + drop(3, crew('rosa', 800, floor + 20, 0.5, { arms: 'out', mood: 'grin', look: [0.9, 0] }));
+        o += drop(4, shadow(960, floor + 18, 130) + ISO.place(ISO.model().add(0, 0, 0, 2.4, 1, 6, 'dark', 'wheel'), { box: [886, 820, 148, 186] }));
+        /* 3: Mo, on a pile */
+        const pile = [[1350, 900, 4, 'blue'], [1686, 900, 2, 'red'], [1392, 826, 2, 'yellow'], [1560, 826, 3, 'green']];
+        o += drop(2, pile.map(([x, y, n, c]) => piece(x, y, n * 84, 74, c, { u: 84 })).join('').replace(/^/, shadow(1602, floor, 540))) + drop(5, crew('mo', 1600, 826, 0.95, { shadow: false }));
+        return o + drop(7, [[1752, 610, 84], [1800, 530, 62], [1836, 470, 44]].map(([x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" fill="${COLOURS.pink[4]}" text-anchor="middle">z</text>`).join(''));
+    },
+
+    finale() {
+        let o = '';
+        const cs = ['red', 'yellow', 'green', 'pink', 'blue', 'orange', 'mint'];
+        [[1010, 150], [1130, 330], [1240, 110], [1360, 260], [1775, 170], [1830, 420], [1700, 80], [740, 500], [1050, 560], [1790, 640], [700, 620], [90, 640], [420, 590]].forEach(([x, y], i) => { o += drop(i % 5, ISO.place(ISO.model().add(0, 0, 0, i % 3 === 0 ? 2 : 1, 1, 1, cs[i % 7]), { x, y, u: 20 })); });
+        const all = base(-6, -3, 28, 10);
+        flower(all, -5, 5, 'pink'); flower(all, 10, 5, 'yellow'); flower(all, 21, -3, 'red');
+        o += drop(0, ISO.place(all.join(rex(4)).join(rocket(), 15, 0), { x: 1206, y: 572, u: 30, over: (u) => { const [a, b] = ISO.proj(15, 0, 0, u); return rexFace(u) + `<g transform="translate(${r1(a)} ${r1(b)})">${rocketFace(u)}</g>`; } }));
+        return o + drop(3, crew('rosa', 208, 985, 0.55, { mood: 'grin', arms: 'wave' })) + drop(4, crew('bo', 468, 985, 0.55, { arms: 'up' })) + drop(5, crew('tilly', 704, 985, 0.55, { mood: 'wow', look: [0.9, -0.6] })) + drop(6, crew('mo', 930, 985, 0.55));
+    }
+};
+/* the seven named kinds of part, then everything else in one pile */
+const PARTS = (() => {
+    const seen = {}, out = [];
+    let rest = bricks;
+    ISO.count(rex(4)).forEach((p) => { const k = DATA.parts[p.key] ? p.key : /^brick .* 1$/.test(p.key) ? 'plate' : ''; if (DATA.parts[k]) { if (!seen[k]) out.push(seen[k] = { n: 0, name: DATA.parts[k], list: ISO.model().join([p.part]) }); seen[k].n += p.n; rest -= p.n; } });
+    out.sort((a, b) => b.n - a.n);
+    out.push({ n: rest, name: 'other parts', u: 34, list: ISO.model().add(0, 0, 0, 2, 4, 3, 'green', 'slope', 0.45).add(2, 2, 0, 2, 1, 3, 'green').add(3, 0, 0, 1, 1, 3, 'cream') });
+    return out;
+})();
+const CHART = { x: 100, w: 1720, base: 950, h: 580, per: DATA.perBrick };
+
+/* ===========================================
+   6. DRAW: runs once, at once. The deck is complete before the first paint
+   =========================================== */
+(() => {
+    const all = (sel) => Array.from(document.querySelectorAll(sel));
+    document.getElementById('defs').innerHTML = Object.keys(FRONT).map((k) => `<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${FRONT[k].lit}"/><stop offset=".55" stop-color="${FRONT[k].front}"/></linearGradient>`).join('');
+    all('svg[data-scene]').forEach((el) => { el.setAttribute('viewBox', '0 0 1920 1080'); el.setAttribute('aria-hidden', 'true'); el.innerHTML = SCENES[el.dataset.scene](); });
+    all('[data-fill]').forEach((el) => { el.textContent = FILL[el.dataset.fill]; });
+    /* <span data-letters="WORD" data-u="86" data-colours="red blue" data-tilt="-3 2">: a word in letter bricks */
+    all('[data-letters]').forEach((el) => {
+        const d = el.dataset, text = d.letters === '#visitors' ? String(total) : d.letters, u = +(d.u || 86), n = [...text].length, w = n * (2 * u + 6), pad = u * 0.7;
+        const opt = { u, from: +(d.from || 0), tilt: (d.tilt || '').split(' ').map(Number) };
+        if (d.colours) opt.colours = d.colours.split(' ');
+        el.innerHTML = `<svg role="img" aria-label="${text}" width="${r1(w + 2 * pad)}" height="${r1(2 * u + 2 * pad)}" viewBox="${r1(-pad)} ${r1(-pad)} ${r1(w + 2 * pad)} ${r1(2 * u + 2 * pad)}" style="left:${r1(-pad)}px;top:${r1(-pad)}px">${letters(text, 0, 0, opt)}</svg>`;
+    });
+    const put = (id, items) => { document.getElementById(id).innerHTML = items.map(([cls, x, y, text]) => `<p class="${cls}" style="left:${r1(x)}px;top:${r1(y)}px">${text}</p>`).join(''); };
+    put('chart-labels', brickChart(DATA.visitors, CHART).marks.flatMap((m) => [['value mid', m.x, m.top - 74, m.value], ['day mid', m.x, 1000, m.label]]));
+    put('parts-labels', PARTS.flatMap((p, i) => { const x = 96 + 432 * (i % 4), y = 300 + 350 * Math.floor(i / 4) + 262; return [['count', x + 36, y, `${p.n}x<span class="part">${p.name}</span>`]]; }));
+})();
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   7. Stage scaling and paging (keys, wheel, click, swipe, contents links).
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.stage = document.getElementById('deckStage');
+        this.slides = Array.from(this.stage.querySelectorAll(':scope > .slide'));
+        this.current = 0;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupPointerNav();
+        this.show(0);
+    }
+
+    /* Scale the 1920x1080 stage uniformly and centre it (letterbox / pillarbox) */
+    setupStageScale() {
+        const fit = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        fit();
+        window.addEventListener('resize', fit);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.target.closest && e.target.closest('a') && e.key === 'Enter') return; /* Enter follows the focused link */
+            const next = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'];
+            const prev = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
+            if (next.includes(e.key)) { e.preventDefault(); this.go(this.current + (e.shiftKey && e.key === ' ' ? -1 : 1)); }
+            else if (prev.includes(e.key)) { e.preventDefault(); this.go(this.current - 1); }
+            else if (e.key === 'Home') { e.preventDefault(); this.go(0); }
+            else if (e.key === 'End') { e.preventDefault(); this.go(this.slides.length - 1); }
+        });
+    }
+
+    /* One slide per wheel gesture: accumulate, then lock while trackpad inertia keeps firing */
+    setupWheelNav() {
+        let acc = 0, last = 0, lockUntil = 0;
+        window.addEventListener('wheel', (e) => {
+            if (e.ctrlKey) return;
+            e.preventDefault();
+            const now = performance.now();
+            if (now < lockUntil) { if (now - last < 120) lockUntil = Math.max(lockUntil, now + 250); last = now; return; }
+            if (now - last > 200) acc = 0;
+            last = now;
+            acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (Math.abs(acc) >= 40) {
+                this.go(this.current + (acc > 0 ? 1 : -1));
+                acc = 0;
+                lockUntil = now + 650;
+            }
+        }, { passive: false });
+    }
+
+    /* Click: left third goes back, elsewhere goes forward. Swipe: horizontal, 50px. */
+    setupPointerNav() {
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[data-go]');
+            if (link) { e.preventDefault(); this.go(Number(link.dataset.go) - 1); return; }
+            if (e.target.closest('a, button, input, [contenteditable="true"]')) return;
+            if (window.getSelection && String(window.getSelection())) return;
+            this.go(this.current + (e.clientX < window.innerWidth / 3 ? -1 : 1));
+        });
+        let x0 = null, y0 = null;
+        document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            const dy = e.changedTouches[0].clientY - y0;
+            x0 = null;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.go(this.current + (dx < 0 ? 1 : -1));
+        });
+    }
+
+    go(index) {
+        const i = Math.max(0, Math.min(index, this.slides.length - 1));
+        if (i !== this.current) this.show(i);
+    }
+
+    show(i) {
+        this.current = i;
+        this.slides.forEach((slide, n) => {
+            const on = n === i;
+            slide.classList.toggle('active', on);
+            slide.classList.toggle('visible', on);
+            slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+    }
+}
+
+new SlidePresentation();
+</script>
+</body>
+</html>
