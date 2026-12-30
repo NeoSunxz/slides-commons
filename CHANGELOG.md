@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Reduced-motion emulation with settling, reveal handling, native tables with merged cells, native bullets, notes slides, hyperlinks, a font naming rule and a separate East Asian font slot.
   - Exit codes 0-6, plus `--json`, `--keep-screens`, `--slides`, `--scale`, `--no-pptx` and `--force`.
   - Ships only in the new skill folder, not in `convert-kit.zip`.
-- Tests: `deck-export.spec.mjs` (44) and `deck-export-fixtures.mjs`.
+- Tests: `deck-export.spec.mjs` (48) and `deck-export-fixtures.mjs`.
 
 ### Changed
 

@@ -264,3 +264,5 @@ zip（以 `<slug>/` 为根）：
   - 经验：测试不能依赖本机字体，CI 的中文字体不同；改导出工具后要做全画廊对比，只看单套会漏。
   - 未验证：修复后的导出结果未再用 PowerPoint 打开；Keynote、Google Slides、Windows、macOS 未测。
   - 下一步：PR #10（dev→main）检查通过后由维护者合并 → 在 `main` 打 tag `v0.7.0`。
+- 2026-12-30：v0.7.0 已发布：PR #10 合并到 `main`（`a7a0495`），CI、Pages、Docker 全部成功；网站上 62 套模板，抽查 10 套新模板的详情页、预览和 zip 均可访问；已打 tag 并发布 GitHub Release，镜像已推 GHCR。
+  - 未验证：修正后的 .pptx 尚未在 PowerPoint 里打开；Keynote 和 Google Slides 未测。
