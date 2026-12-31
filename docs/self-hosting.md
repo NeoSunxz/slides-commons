@@ -129,6 +129,7 @@ so upgrades never conflict with them. One workflow, start to finish:
 | Field | Meaning |
 |---|---|
 | `id` | Lowercase, unique, for example `acme`. Used by `--only-sources` and `SC_ONLY_SOURCES`. |
+| `added` | Optional date (`YYYY-MM-DD`) for templates whose `template.json` has no `added`. The gallery lists the newest first; templates without a date come last. |
 | `name` | Source name shown on cards, pages, footer and credits, and in the "internal use only" notices. |
 | `nameZh` | Same, shown on the Chinese pages (default: `name`). |
 | `author`, `authorZh` | Maintainer shown on the credits page (`authorZh` only in the Chinese notices). |

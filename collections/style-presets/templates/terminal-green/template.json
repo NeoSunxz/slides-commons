@@ -1,5 +1,6 @@
 {
   "slug": "terminal-green",
+  "added": "2026-11-17",
   "name": "Terminal Green",
   "tagline": "A terminal session on GitHub-dark: JetBrains Mono only, green prompt, scan lines, diff panes and a tmux bar.",
   "mood": [

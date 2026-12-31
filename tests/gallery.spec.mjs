@@ -247,6 +247,50 @@ for (const [lang, L] of Object.entries(LANGS)) {
   });
 }
 
+const addedOf = (slug) => {
+  const m = META.find((t) => t.slug === slug);
+  return m.added ?? SOURCES_JSON.sources.find((s) => s.id === CATALOG.find((t) => t.slug === slug).source).added;
+};
+for (const [lang, L] of Object.entries(LANGS)) {
+  test(`[${lang}] newest first, same day by name; "New" only on templates of the last 30 days`, async ({ page }) => {
+    const newest = ALL_SLUGS.map(addedOf).sort().at(-1);
+    const day = (n) => new Date(Date.parse(newest) + n * 864e5);
+    const cards = () => page.evaluate(() => [...document.querySelectorAll('#grid > li')].map((li) => ({
+      slug: li.querySelector('a.card').getAttribute('href').replace(/\/$/, '').split('/').pop(),
+      isNew: li.querySelector('.new-chip')?.checkVisibility() ?? false,
+    })));
+    await page.clock.setFixedTime(day(1));
+    await page.goto(L.url);
+    const got = await cards();
+    const name = (slug) => META.find((t) => t.slug === slug).name;
+    const want = [...ALL_SLUGS].sort((a, b) => addedOf(b).localeCompare(addedOf(a)) || name(a).localeCompare(name(b), 'en'));
+    expect(got.map((c) => c.slug)).toEqual(want);
+    expect(got.filter((c) => c.isNew).map((c) => c.slug)).toEqual(want.filter((s) => day(1) - Date.parse(addedOf(s)) <= 30 * 864e5));
+    expect(got[0].isNew).toBe(true);
+    await page.clock.setFixedTime(day(32));
+    await page.goto('about:blank');
+    await page.goto(L.url);
+    expect((await cards()).filter((c) => c.isNew)).toEqual([]);
+  });
+}
+
+test('every card uses a downscaled thumbnail, never the full screenshot', async ({ page }) => {
+  await page.goto('gallery/');
+  const src = await page.locator('#grid img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
+  expect(src.filter((s) => !s.includes('/thumbs/'))).toEqual([]);
+});
+
+test('search box: icon and a border that stands out; the label stays for screen readers', async ({ page }) => {
+  await page.goto('gallery/');
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible();
+  const c = await page.locator('#q').evaluate((q) => {
+    const lum = (v) => { const [r, g, b] = v.match(/[\d.]+/g).map((x) => { const n = x / 255; return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const a = lum(getComputedStyle(q).borderTopColor), b = lum(getComputedStyle(document.body).backgroundColor);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(c, 'border contrast with the page').toBeGreaterThan(3);
+});
+
 test('EN gallery: first load transfers less than 2.5 MB', async ({ page }) => {
   const requests = [];
   page.on('requestfinished', (r) => requests.push(r));

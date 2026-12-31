@@ -127,6 +127,9 @@ export function checkCollectionTemplate(ctx) {
     if (!/^https?:\/\//.test(a.url ?? '')) out.push(`${at} ${rel(ctx.metaPath)}: author "${a.name}" has no "url". Fix: add a link to the author's profile or site ("url": "https://…").`);
   }
 
+  // The gallery lists the newest templates first, so a missing date would hide a new one at the end.
+  if (!ctx.private && !t.added) out.push(`${at} ${rel(ctx.metaPath)}: "added" is required. Fix: add "added": "YYYY-MM-DD", the date the template joins the gallery.`);
+
   // --- LICENSE file ------------------------------------------------------------------------
   if (ctx.perTemplateLicense && !ctx.private) {
     if (!fs.existsSync(ctx.licensePath)) {

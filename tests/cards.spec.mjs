@@ -77,16 +77,21 @@ for (const [lang, url] of Object.entries(PAGES)) {
       });
 
       test('meta row (scheme chip + credit) stays on one line inside the card', async ({ page }) => {
+        // On this day every template counts as new: the fullest meta row there is.
+        await page.clock.setFixedTime(new Date('2026-11-20T00:00:00Z'));
         await page.goto(url);
         await expect(page.locator('#grid > li').first()).toBeVisible();
         const cards = await cardFacts(page);
         const bad = [];
         for (const c of cards) {
+          // the "New" badge, then scheme chip, an optional license badge (AGPL templates), then the credit line.
+          const badge = c.kids.shift();
+          if (!/new-chip/.test(badge?.cls) || !badge.right) { bad.push(`${c.slug}: no visible New badge`); continue; }
           const chip = c.kids[0];
           const credit = c.kids[c.kids.length - 1];
-          // scheme chip, an optional license badge (AGPL templates), then the credit line.
           const middle = c.kids.slice(1, -1);
           if (c.kids.length < 2 || c.kids.length > 3 || !/scheme-chip/.test(chip?.cls) || credit?.cls !== 'credit-line' || middle.some((k) => !/license-chip/.test(k.cls))) { bad.push(`${c.slug}: .by children are ${JSON.stringify(c.kids.map((k) => k.cls))}`); continue; }
+          if (Math.abs(badge.top - chip.top) > 6) bad.push(`${c.slug}: New badge on another line`);
           for (const k of middle) if (Math.abs(k.top - chip.top) > 6) bad.push(`${c.slug}: license badge wraps onto another line (top ${k.top.toFixed(0)} vs ${chip.top.toFixed(0)})`);
           if (Math.abs(chip.top - credit.top) > 6) bad.push(`${c.slug}: chip and credit on different lines (tops ${chip.top.toFixed(0)} / ${credit.top.toFixed(0)})`);
           if (c.byH > c.byLineH * 1.6) bad.push(`${c.slug}: meta row is ${c.byH.toFixed(0)}px tall (line ${c.byLineH.toFixed(0)}px)`);
@@ -141,7 +146,7 @@ for (const [lang, url] of Object.entries(PAGES)) {
 test('filtering keeps equal heights per row (the visible subset reflows)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('gallery/#scheme=dark');
-  await expect(page.locator('#grid > li').first()).toBeVisible();
+  await expect(page.locator('#grid > li:not([hidden])').first()).toBeVisible();
   const cards = await cardFacts(page);
   expect(cards.length).toBeGreaterThan(3);
   expect(cards.length).toBeLessThan(CATALOG.length);

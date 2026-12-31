@@ -35,7 +35,7 @@ Community templates live in `collections/community/templates/<slug>/` and are cr
 
 1. **Scaffold.** `npm run new-template -- my-template-slug` (lowercase, hyphens; unique in the gallery) creates `template.json`, `design.md`, `template.html` and `LICENSE` in `collections/community/`. Every spot you must decide is marked `TODO`, and `npm run validate` fails until none is left.
 2. **Design.** Build the demo deck in `template.html` (rules below) and write `design.md` so an agent can build *new* decks in this style: colors, type scale, layout, signature moves, components, slide archetypes, do's and don'ts.
-3. **Metadata.** Fill in `template.json`: name, tagline, mood, occasion, tone, formality, density, palette, typography, scheme, best_for, avoid_for. Set `authors` (`name` plus a profile `url`) and `license`. If your template adapts another template of this gallery, add `"derivedFrom": {"source": "<source id>", "slug": "<slug>"}`.
+3. **Metadata.** Fill in `template.json`: name, tagline, mood, occasion, tone, formality, density, palette, typography, scheme, best_for, avoid_for. Set `authors` (`name` plus a profile `url`) and `license`. `added` is the date the template joins the gallery (the scaffold fills in today; the gallery lists the newest first). If your template adapts another template of this gallery, add `"derivedFrom": {"source": "<source id>", "slug": "<slug>"}`.
 4. **Screenshots.** `npm run screenshots -- --only my-template-slug` writes exactly three PNGs (first, middle, last slide) at 1920×1080 to `collections/community/screenshots/`. Re-run it after every change to `template.html`.
 5. **Chinese text.** Add your template to `src/i18n/zh.json` (a missing translation only warns, but please provide one). Maintainers run `npm run i18n:sync` once a translation is confirmed.
 6. **Check.** `npm run validate`, `npm run build` (no warnings), `npm test`. Open the built preview and page through it with the keyboard and the mouse wheel.
@@ -119,7 +119,7 @@ npm test           # Playwright 测试（几分钟）
 
 1. **脚手架**：`npm run new-template -- my-template-slug`（小写字母加连字符，全库唯一），会在 `collections/community/` 生成 `template.json`、`design.md`、`template.html`、`LICENSE`。所有要你决定的地方都标了 `TODO`，没清掉前 `npm run validate` 会失败。
 2. **设计**：在 `template.html` 里做演示幻灯片（规则见下），并写 `design.md`，让 agent 能按这个风格做*新的*幻灯片：配色、字号、版式、标志性手法、组件、页面类型、该做与不该做。
-3. **元数据**：填写 `template.json`：name、tagline、mood、occasion、tone、formality、density、palette、typography、scheme、best_for、avoid_for。设置 `authors`（`name` 加个人主页 `url`）和 `license`。如果改编自画廊里的其他模板，加 `"derivedFrom": {"source": "<来源 id>", "slug": "<slug>"}`。
+3. **元数据**：填写 `template.json`：name、tagline、mood、occasion、tone、formality、density、palette、typography、scheme、best_for、avoid_for。设置 `authors`（`name` 加个人主页 `url`）和 `license`。`added` 是模板加入画廊的日期（脚手架自动填当天；画廊按最新在前排列）。如果改编自画廊里的其他模板，加 `"derivedFrom": {"source": "<来源 id>", "slug": "<slug>"}`。
 4. **截图**：`npm run screenshots -- --only my-template-slug` 会在 `collections/community/screenshots/` 生成恰好三张 1920×1080 的 PNG（首页、中间页、末页）。每次改动 `template.html` 后重新生成。
 5. **中文译文**：把模板加入 `src/i18n/zh.json`（缺译文只会告警，但请补上）。译文确认后由维护者运行 `npm run i18n:sync`。
 6. **自检**：`npm run validate`、`npm run build`（无告警）、`npm test`；在构建出的预览里用键盘和滚轮翻页看一遍。

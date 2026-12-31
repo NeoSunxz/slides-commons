@@ -3,6 +3,12 @@
  * view can be linked; it works from file:// too. Without JS every card stays visible. */
 (function () {
   'use strict';
+  // "New" badge: shown for 30 days after the template's date (the page is static, so the browser decides).
+  var NEW_DAYS = 30;
+  Array.prototype.forEach.call(document.querySelectorAll('.new-chip'), function (b) {
+    b.hidden = Date.now() - Date.parse(b.getAttribute('data-added')) > NEW_DAYS * 864e5;
+  });
+
   var panel = document.getElementById('filters');
   var grid = document.getElementById('grid');
   if (!panel || !grid) return;

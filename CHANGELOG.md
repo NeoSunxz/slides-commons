@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The gallery lists the newest templates first (same day: by name). Before, it went by source and then by slug, which put new templates at the end. Templates from the last 30 days carry a "New" badge.
+- `added` (YYYY-MM-DD) in `template.json`, or as a default for a source in `sources.json`. Required in this repository's own collections; the scaffold fills in today's date.
+- Home page: six of the sixteen picks are templates from v0.7.0.
+- Gallery search box: a magnifier icon inside the field, a visible border and a larger size; the label that stood far to its left is now for screen readers only.
+- Photo-like gallery thumbnails are stored with a 256-colour palette: all thumbnails together went from 11.2 to 8.0 MB.
+
+### Fixed
+
+- `nine-grid` and `snowline-handbook` had no gallery thumbnail (their screenshots are palette PNGs, which the downscaler did not read), so the gallery loaded the full-size pictures, about 1 MB each.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added

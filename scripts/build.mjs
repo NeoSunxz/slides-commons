@@ -603,8 +603,10 @@ function loadTemplates(sources, schema, problems = null) {
         if (e instanceof BuildError && (problems || !sel)) { if (sel) problems.push(e.message); continue; }
         throw e;
       }
+      const added = meta.added ?? src.added;
       const record = {
         ...meta,
+        ...(added ? { added } : {}),
         source: src.id,
         license: meta.license ?? src.license,
         authors: meta.authors ?? [{ name: src.author, ...(src.authorUrl ? { url: src.authorUrl } : {}) }],
@@ -637,7 +639,7 @@ const THUMB_CACHE = path.join(ROOT, 'node_modules', '.cache', 'slides-commons', 
 function smallScreenshot(s) {
   if (!/\.png$/i.test(s.file)) return null;
   const buf = fs.readFileSync(s.path);
-  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}-2.png`;
+  const key = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20) + `-${THUMB_WIDTH}-4.png`;
   const cached = path.join(THUMB_CACHE, key);
   let data = null;
   try { data = fs.readFileSync(cached); } catch { /* not cached yet */ }

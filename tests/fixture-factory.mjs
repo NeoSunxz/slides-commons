@@ -92,6 +92,7 @@ export const GOOD_META = (slug, over = {}) => ({
   scheme: 'dark',
   best_for: 'Tests.', avoid_for: 'Real talks.',
   slide_count: 3,
+  added: '2026-12-01',
   navigation: 'arrow keys',
   authors: [{ name: 'Fixture Person', url: 'https://github.com/fixture-person' }],
   license: 'MIT',

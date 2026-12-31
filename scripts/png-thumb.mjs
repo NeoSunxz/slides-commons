@@ -1,6 +1,6 @@
 // Dependency-free PNG downscaler (box filter) for gallery thumbnails.
 //
-// Supports 8-bit RGB / RGBA, non-interlaced PNG (which is what the upstream screenshots
+// Supports 8-bit RGB / RGBA / palette, non-interlaced PNG (which is what the screenshots
 // are). Anything else returns null and the caller falls back to the original file.
 
 import zlib from 'node:zlib';
@@ -19,7 +19,9 @@ const crc32 = zlib.crc32 ?? (() => {
   };
 })();
 
-const HEAVY_BYTES = 190 * 1024; // thumbnails above this get fewer tone levels
+const HEAVY_BYTES = 90 * 1024; // thumbnails above this (photos, chalk, crayon) are stored with a 256-colour palette
+
+const DIFFUSION = 0.6; // share of the rounding error passed on: enough against banding, still compresses well
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -34,19 +36,21 @@ function chunk(type, data) {
 
 function decode(buf) {
   if (buf.length < 33 || !buf.subarray(0, 8).equals(SIGNATURE)) return null;
-  let pos = 8, hdr = null;
+  let pos = 8, hdr = null, plte = null, trns = null;
   const idat = [];
   while (pos + 8 <= buf.length) {
     const len = buf.readUInt32BE(pos);
     const type = buf.toString('ascii', pos + 4, pos + 8);
     const data = buf.subarray(pos + 8, pos + 8 + len);
     if (type === 'IHDR') hdr = { w: data.readUInt32BE(0), h: data.readUInt32BE(4), depth: data[8], color: data[9], interlace: data[12] };
+    else if (type === 'PLTE') plte = data;
+    else if (type === 'tRNS') trns = data;
     else if (type === 'IDAT') idat.push(data);
     else if (type === 'IEND') break;
     pos += 12 + len;
   }
-  if (!hdr || hdr.depth !== 8 || hdr.interlace !== 0 || (hdr.color !== 2 && hdr.color !== 6)) return null;
-  const bpp = hdr.color === 6 ? 4 : 3;
+  if (!hdr || hdr.depth !== 8 || hdr.interlace !== 0 || ![2, 3, 6].includes(hdr.color) || (hdr.color === 3 && !plte)) return null;
+  const bpp = { 2: 3, 3: 1, 6: 4 }[hdr.color];
   const stride = hdr.w * bpp;
   const raw = zlib.inflateSync(Buffer.concat(idat));
   if (raw.length < (stride + 1) * hdr.h) return null;
@@ -74,7 +78,15 @@ function decode(buf) {
       }
     } else return null;
   }
-  return { ...hdr, bpp, px };
+  if (hdr.color !== 3) return { ...hdr, bpp, px };
+  // Palette image: look the colours up, so that averaging works on colours and not on indexes.
+  const n = trns ? 4 : 3;
+  const out = Buffer.alloc(hdr.w * hdr.h * n);
+  for (let i = 0; i < px.length; i++) {
+    plte.copy(out, i * n, px[i] * 3, px[i] * 3 + 3);
+    if (trns) out[i * n + 3] = px[i] < trns.length ? trns[px[i]] : 255;
+  }
+  return { ...hdr, bpp: n, px: out };
 }
 
 function resize(img, tw, th) {
@@ -107,7 +119,75 @@ function resize(img, tw, th) {
   return out;
 }
 
-function encode(px, w, h, bpp) {
+// 256 colours picked by median cut over a 15-bit histogram, then a light error diffusion so that
+// soft gradients (fog, studio walls) do not band. RGB only. Returns { index, palette }.
+function quantize(px, w, h) {
+  const sums = new Float64Array(32768 * 4); // r, g, b, count
+  for (let i = 0; i < px.length; i += 3) {
+    const k = ((px[i] >> 3 << 10) | (px[i + 1] >> 3 << 5) | px[i + 2] >> 3) * 4;
+    sums[k] += px[i]; sums[k + 1] += px[i + 1]; sums[k + 2] += px[i + 2]; sums[k + 3]++;
+  }
+  const colours = [];
+  for (let k = 0; k < sums.length; k += 4) {
+    const n = sums[k + 3];
+    if (n) colours.push([sums[k] / n, sums[k + 1] / n, sums[k + 2] / n, n]);
+  }
+  const box = (list) => {
+    let best = 0, axis = 0, mean = [0, 0, 0], total = 0;
+    for (const c of list) { total += c[3]; for (let a = 0; a < 3; a++) mean[a] += c[a] * c[3]; }
+    mean = mean.map((m) => m / total);
+    for (let a = 0; a < 3; a++) {
+      let spread = 0;
+      for (const c of list) spread += (c[a] - mean[a]) ** 2 * c[3];
+      if (spread > best) { best = spread; axis = a; }
+    }
+    return { list, best, axis, mean };
+  };
+  const boxes = [box(colours)];
+  while (boxes.length < 256) {
+    let k = 0;
+    for (let i = 1; i < boxes.length; i++) if (boxes[i].best > boxes[k].best) k = i;
+    const { list, best, axis, mean } = boxes[k];
+    if (!best) break;
+    const low = list.filter((c) => c[axis] <= mean[axis]);
+    const high = list.filter((c) => c[axis] > mean[axis]);
+    if (!low.length || !high.length) { boxes[k].best = 0; continue; }
+    boxes.splice(k, 1, box(low), box(high));
+  }
+  // Sorted by brightness: neighbouring pixels then have close indexes, which compresses better.
+  const pal = boxes.map((b) => b.mean.map(Math.round)).sort((a, b) => (a[0] * 3 + a[1] * 6 + a[2]) - (b[0] * 3 + b[1] * 6 + b[2]));
+  const cache = new Int16Array(32768 * 8).fill(-1); // 6 bits per channel
+  const nearest = (r, g, b) => {
+    const key = (r >> 2 << 12) | (g >> 2 << 6) | b >> 2;
+    if (cache[key] >= 0) return cache[key];
+    let k = 0, d = Infinity;
+    for (let i = 0; i < pal.length; i++) {
+      const e = (pal[i][0] - r) ** 2 * 3 + (pal[i][1] - g) ** 2 * 6 + (pal[i][2] - b) ** 2;
+      if (e < d) { d = e; k = i; }
+    }
+    return (cache[key] = k);
+  };
+  const index = Buffer.alloc(w * h);
+  let row = new Float32Array((w + 2) * 3), next = new Float32Array((w + 2) * 3);
+  const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 3, e = (x + 1) * 3;
+      const v = [0, 1, 2].map((c) => clamp(px[i + c] + row[e + c]));
+      const k = nearest(v[0], v[1], v[2]);
+      index[y * w + x] = k;
+      for (let c = 0; c < 3; c++) {
+        const err = (v[c] - pal[k][c]) * DIFFUSION / 16;
+        row[e + 3 + c] += err * 7; next[e - 3 + c] += err * 3; next[e + c] += err * 5; next[e + 3 + c] += err;
+      }
+    }
+    [row, next] = [next, row];
+    next.fill(0);
+  }
+  return { index, palette: Buffer.from(pal.flat()) };
+}
+
+function encode(px, w, h, bpp, palette = null) {
   const stride = w * bpp;
   const out = Buffer.alloc((stride + 1) * h);
   const tmp = [0, 1, 2, 3].map(() => Buffer.alloc(stride));
@@ -139,8 +219,8 @@ function encode(px, w, h, bpp) {
   ihdr.writeUInt32BE(w, 0);
   ihdr.writeUInt32BE(h, 4);
   ihdr[8] = 8;
-  ihdr[9] = bpp === 4 ? 6 : 2;
-  return Buffer.concat([SIGNATURE, chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(out, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  ihdr[9] = palette ? 3 : bpp === 4 ? 6 : 2;
+  return Buffer.concat([SIGNATURE, chunk('IHDR', ihdr), ...(palette ? [chunk('PLTE', palette)] : []), chunk('IDAT', zlib.deflateSync(out, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
 /** Downscale a PNG to at most `maxWidth` wide. Returns { data, width, height } or null. */
@@ -153,10 +233,10 @@ export function thumbnail(buf, maxWidth = 640) {
   if (tw === img.w) return null; // already small enough: use the original
   const px = resize(img, tw, th);
   let data = encode(px, tw, th, img.bpp);
-  if (data.length > HEAVY_BYTES) {
-    // Grainy pictures (chalk, crayon) barely compress. Six bits per channel is invisible in the grain and saves 20-30%.
-    for (let i = 0; i < px.length; i++) if (img.bpp === 3 || i % 4 !== 3) px[i] = Math.round(px[i] / 255 * 63) * 255 / 63;
-    data = encode(px, tw, th, img.bpp);
+  if (data.length > HEAVY_BYTES && img.bpp === 3) {
+    const { index, palette } = quantize(px, tw, th);
+    const small = encode(index, tw, th, 1, palette);
+    if (small.length < data.length) data = small;
   }
   return { data, width: tw, height: th };
 }
