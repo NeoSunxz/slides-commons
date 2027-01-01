@@ -118,7 +118,7 @@ const STRINGS = {
     indexTitle: `${SITE_NAME}: HTML slide templates for coding agents`,
     filters: {
       label: 'Filter templates', search: 'Search', searchPlaceholder: 'Name, mood, tone, use…', author: 'Author', license: 'License', scheme: 'Scheme', mood: 'Mood',
-      moreFilters: 'More filters', clear: 'Clear filters', count: '{n} of {total} templates', none: 'No template matches these filters.',
+      moreFilters: 'More filters', clear: 'Clear filters', count: '{n} of {total} templates', sorted: 'newest first', none: 'No template matches these filters.',
     },
     schemeNames: { light: 'Light', dark: 'Dark', mixed: 'Mixed' },
     by: (who) => `by ${who}`,
@@ -164,6 +164,7 @@ const STRINGS = {
     licenseNoticeTitle: (l) => `License notice: ${l}`,
     licenseNotice: (n) => `This template is licensed under the ${link(n.licenseUrl, n.license)} by ${n.authorUrl ? link(n.authorUrl, n.author) : esc(n.author)}. Decks generated from it may count as derivative works and may have to be released under the ${esc(n.license)} as well${n.network ? ' (including offering their source code to anyone who uses them over a network)' : ''}. Evaluate this before any commercial or closed-source use. Read the ${link(n.licenseUrl, 'license')} and the ${link(n.repoUrl, 'original repository')}. This is general information, not legal advice.`,
     previewModified: (t) => `This live preview is a modified copy of ${link(t.sourceDirUrl, 'the original template')} by ${authorList(t.authors)}: a paging bridge and self-hosted fonts were added${t.demoSlides ? ', and demo slides were written for this site (the original does not ship a complete demo deck)' : ''}. The modifications are published in the ${link(SITE_REPO, `${SITE_NAME} repository`)}.`,
+    newBadge: 'New',
     internalBadge: 'Internal',
     internalBadgeTitle: (n) => `Internal template of ${n}: for internal use only`,
     internalNoticeTitle: 'Internal template',
@@ -276,7 +277,7 @@ const STRINGS = {
     indexTitle: `${SITE_NAME}：给 coding agent 用的 HTML 幻灯片模板`,
     filters: {
       label: '筛选模板', search: '搜索', searchPlaceholder: '名称、情绪、语气、用途……', author: '作者', license: '许可证', scheme: '配色方案', mood: '情绪',
-      moreFilters: '更多筛选', clear: '清除筛选', count: '共 {total} 个模板，显示 {n} 个', none: '没有符合筛选条件的模板。',
+      moreFilters: '更多筛选', clear: '清除筛选', count: '共 {total} 个模板，显示 {n} 个', sorted: '最新的在前', none: '没有符合筛选条件的模板。',
     },
     schemeNames: { light: '浅色', dark: '深色', mixed: '混合' },
     by: (who) => `作者：${who}`,
@@ -325,6 +326,7 @@ const STRINGS = {
     licenseNoticeTitle: (l) => `许可证提示：${l}`,
     licenseNotice: (n) => `本模板由${n.authorUrl ? link(n.authorUrl, n.authorZh ?? n.author) : esc(n.authorZh ?? n.author)}以 ${link(n.licenseUrl, n.license)} 许可发布。用它生成的幻灯片可能被视为衍生作品，并可能需要同样以 ${esc(n.license)} 发布${n.network ? '（包括向通过网络使用它的人提供源代码）' : ''}。用于商业或闭源用途之前请先评估。请阅读${link(n.licenseUrl, '许可证全文')}和${link(n.repoUrl, '原始仓库')}。以上为一般性提示，不构成法律意见。`,
     previewModified: (t) => `此实时预览是${authorList(t.authors)}的${link(t.sourceDirUrl, '原始模板')}的修改副本：增加了翻页脚本和自托管字体${t.demoSlides ? '，并为本站编写了演示页面（原作者未提供完整的演示幻灯片）' : ''}。这些修改发布在 ${link(SITE_REPO, `${SITE_NAME} 仓库`)}中。`,
+    newBadge: '新',
     internalBadge: '内部',
     internalBadgeTitle: (n) => zhText`${n}的内部模板：仅限内部使用`,
     internalNoticeTitle: '内部模板',
@@ -536,7 +538,11 @@ ${boundary}<section class="home-chapter home-closing" aria-labelledby="closing-t
   return layout({ lang, page, title: S.indexTitle, description: S.tagline, body, scripts: ['assets/header-theme.js', 'assets/home.js'], styles: ['assets/home.css'], redirectToPreferred: lang === 'en' });
 }
 
-export function galleryPage({ templates, lang, tags }) {
+// Newest first; templates of the same day by name; those without a date (private sources) last.
+const byNewest = (a, b) => (b.added ?? '').localeCompare(a.added ?? '') || a.name.localeCompare(b.name, 'en');
+
+export function galleryPage({ templates: unsorted, lang, tags }) {
+  const templates = [...unsorted].sort(byNewest);
   const S = STRINGS[lang];
   const F = S.filters;
   const page = 'gallery/index.html';
@@ -563,7 +569,7 @@ export function galleryPage({ templates, lang, tags }) {
     <div class="card-body">
       <h2${lang === 'en' ? '' : ' lang="en"'}>${esc(t.name)}</h2>
       <p class="tag-line" title="${esc(taglineZh || t.tagline)}"${taglineZh ? '' : (lang === 'en' ? '' : ' lang="en"')}>${esc(taglineZh || t.tagline)}</p>
-      <p class="by"><span class="chip scheme-chip scheme-${esc(t.scheme)}">${esc(S.schemeNames[t.scheme] ?? t.scheme)}</span>${internal}${lic}<span class="credit-line">${esc(S.byCard(localAuthors(t, lang).map((a) => a.name).join(', ')))}</span></p>
+      <p class="by">${t.added ? `<span class="chip new-chip" data-added="${esc(t.added)}" hidden>${esc(S.newBadge)}</span>` : ''}<span class="chip scheme-chip scheme-${esc(t.scheme)}">${esc(S.schemeNames[t.scheme] ?? t.scheme)}</span>${internal}${lic}<span class="credit-line">${esc(S.byCard(localAuthors(t, lang).map((a) => a.name).join(', ')))}</span></p>
     </div>
   </a></li>`;
   }).join('\n');
@@ -598,7 +604,7 @@ export function galleryPage({ templates, lang, tags }) {
 <section class="filters" id="filters" aria-label="${F.label}" hidden>
   <div class="filter-toolbar">${schemeGroup}${moodGroup}</div>
   ${extra ? `<details class="filter-extra"><summary>${F.moreFilters}</summary>${extra}</details>` : ''}
-  <p class="fstatus"><span id="fcount" role="status" aria-live="polite" data-template="${esc(F.count)}" data-total="${templates.length}"></span> <button type="button" id="fclear" class="linklike" hidden>${F.clear}</button></p>
+  <p class="fstatus"><span id="fcount" role="status" aria-live="polite" data-template="${esc(F.count)}" data-total="${templates.length}"></span> <span class="fsort">· ${esc(F.sorted)}</span> <button type="button" id="fclear" class="linklike" hidden>${F.clear}</button></p>
 </section>
 <ul class="grid" id="grid">
 ${cards}

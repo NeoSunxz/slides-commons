@@ -264,3 +264,9 @@ zip（以 `<slug>/` 为根）：
   - 经验：测试不能依赖本机字体，CI 的中文字体不同；改导出工具后要做全画廊对比，只看单套会漏。
   - 未验证：修复后的导出结果未再用 PowerPoint 打开；Keynote、Google Slides、Windows、macOS 未测。
   - 下一步：PR #10（dev→main）检查通过后由维护者合并 → 在 `main` 打 tag `v0.7.0`。
+- 2026-12-30：v0.7.0 已发布：PR #10 合并到 `main`（`a7a0495`），CI、Pages、Docker 全部成功；网站上 62 套模板，抽查 10 套新模板的详情页、预览和 zip 均可访问；已打 tag 并发布 GitHub Release，镜像已推 GHCR。
+  - 未验证：修正后的 .pptx 尚未在 PowerPoint 里打开；Keynote 和 Google Slides 未测。
+- 2027-01-01：v0.7.1：模板库改为最新的在前（`template.json` 新字段 `added`，30 天内显示「新」标记），首页换入 6 套 v0.7.0 新模板，搜索框重做；修复 `nine-grid`、`snowline-handbook` 没有缩略图的问题（调色板 PNG），照片类缩略图改用 256 色（合计 11.2 → 8.0 MB）。
+  - 验证：`npm run validate` 通过；`npm test` 1454 通过、6 跳过、9 失败、14 未运行，失败均由本次改动引起（7 条测试写死了旧卡片结构，2 条是转换工具包的 `check-template.mjs` 不认识 `added`），已修复；相关 4 个规格重跑 173 条全部通过。修复后本地未再跑整套，以 PR 上的 CI 为准。
+  - 经验：给 `template.json` 加字段时，要同时改 schema、`kits/convert/spec/template-json.md` 和 `kits/convert/tools/check-template.mjs`。
+  - 下一步：dev→main 的 PR 检查通过后合并 → 在 `main` 打 tag `v0.7.1`。

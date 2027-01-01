@@ -393,6 +393,7 @@ test.describe('check-template', () => {
       ['no-json', (d) => fs.rmSync(path.join(d, 'template.json')), /template\.json is missing/],
       ['bad-json', (d) => fs.writeFileSync(path.join(d, 'template.json'), '{ not json'), /not valid JSON/],
       ['bad-scheme', (d) => { const p = path.join(d, 'template.json'); const j = JSON.parse(fs.readFileSync(p, 'utf8')); j.scheme = 'purple'; fs.writeFileSync(p, JSON.stringify(j)); }, /"scheme" has an invalid value/],
+      ['bad-added', (d) => { const p = path.join(d, 'template.json'); const j = JSON.parse(fs.readFileSync(p, 'utf8')); j.added = 'yesterday'; fs.writeFileSync(p, JSON.stringify(j)); }, /"added" must be a date/],
       ['extra-field', (d) => { const p = path.join(d, 'template.json'); const j = JSON.parse(fs.readFileSync(p, 'utf8')); j.bogus = 1; fs.writeFileSync(p, JSON.stringify(j)); }, /unknown field "bogus"/],
       ['no-frontmatter', (d) => { const p = path.join(d, 'design.md'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/^---[\s\S]*?\n---\n/, '')); }, /no YAML front matter/],
       ['no-fixed-stage', (d) => { const p = path.join(d, 'design.md'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/^(#{1,6}.*)Fixed[- ]Stage(.*)$/gim, '$1Something$2')); }, /Fixed-Stage Policy/],

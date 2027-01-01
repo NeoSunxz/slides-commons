@@ -123,6 +123,7 @@ git pull && git submodule update --init && npm ci
 | 字段 | 含义 |
 |---|---|
 | `id` | 小写、唯一，例如 `acme`。`--only-sources` 和 `SC_ONLY_SOURCES` 用它。 |
+| `added` | 可选日期（`YYYY-MM-DD`），用于 `template.json` 里没写 `added` 的模板。画廊按最新在前排列，没有日期的排在最后。 |
 | `name` | 来源名称，显示在卡片、详情页、页脚和致谢页，以及“仅限内部使用”的声明里。 |
 | `nameZh` | 同上，用于中文页面（默认同 `name`）。 |
 | `author`、`authorZh` | 显示在致谢页的维护者（`authorZh` 只用在中文声明里）。 |

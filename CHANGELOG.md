@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2027-01-01
+
+### Changed
+
+- The gallery lists the newest templates first (same day: by name). Before, it went by source and then by slug, which put new templates at the end. Templates from the last 30 days carry a "New" badge.
+- `added` (YYYY-MM-DD) in `template.json`, or as a default for a source in `sources.json`. Required in this repository's own collections; the scaffold fills in today's date.
+- Home page: six of the sixteen picks are templates from v0.7.0.
+- Gallery search box: a magnifier icon inside the field, a visible border and a larger size; the label that stood far to its left is now for screen readers only.
+- Photo-like gallery thumbnails are stored with a 256-colour palette: all thumbnails together went from 11.2 to 8.0 MB.
+
+### Fixed
+
+- `nine-grid` and `snowline-handbook` had no gallery thumbnail (their screenshots are palette PNGs, which the downscaler did not read), so the gallery loaded the full-size pictures, about 1 MB each.
+
+### Verification
+
+- `npm run validate`: ok (62 templates, 4 sources).
+- `npm test`: 1454 passed, 6 skipped, 9 failed, 14 did not run. Seven failures were tests that expected the old card layout; two were the convert kit's `check-template.mjs` rejecting the new `added` field. All were fixed, and the four affected spec files then passed in full (173). The whole suite was not run again locally; CI runs it on the release pull request.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added
@@ -34,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Reduced-motion emulation with settling, reveal handling, native tables with merged cells, native bullets, notes slides, hyperlinks, a font naming rule and a separate East Asian font slot.
   - Exit codes 0-6, plus `--json`, `--keep-screens`, `--slides`, `--scale`, `--no-pptx` and `--force`.
   - Ships only in the new skill folder, not in `convert-kit.zip`.
-- Tests: `deck-export.spec.mjs` (44) and `deck-export-fixtures.mjs`.
+- Tests: `deck-export.spec.mjs` (48) and `deck-export-fixtures.mjs`.
 
 ### Changed
 

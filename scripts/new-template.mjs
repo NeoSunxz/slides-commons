@@ -89,10 +89,13 @@ if (!fs.existsSync(viewportPath)) die(`viewport-base.css not found at ${viewport
 const viewport = fs.readFileSync(viewportPath, 'utf8').trim();
 
 const title = slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
-const year = new Date().getFullYear();
+const now = new Date();
+const year = now.getFullYear();
+const today = [year, now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
 const meta = {
   slug,
+  added: today,
   name: `TODO name (suggestion: ${title})`,
   tagline: 'TODO one sentence: what the deck looks like',
   mood: ['TODO'],

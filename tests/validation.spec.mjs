@@ -112,6 +112,7 @@ test.describe('overlay source checks', () => {
 
   test('overlay metadata violating the schema fails (wrong type, missing field, unknown mood tag)', () => {
     for (const [name, mutate, re] of [
+      ['added is not a date', (j) => { j.added = '2026-13-01'; }, /added/],
       ['slide_count type', (j) => { j.slide_count = 'many'; }, /slide_count/],
       ['missing tagline', (j) => { delete j.tagline; }, /tagline/],
       ['unmapped mood', (j) => { j.mood = ['zzz-unmapped-tag']; }, /zzz-unmapped-tag/],

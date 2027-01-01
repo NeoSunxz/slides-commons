@@ -62,8 +62,9 @@ if (meta) {
     if (!(k in meta)) err(`template.json: "${k}" is missing`);
     else if (!ok(meta[k])) err(`template.json: "${k}" has an invalid value (see spec/template-json.md)`);
   }
-  const optional = ['description', 'license', 'authors', 'derivedFrom'];
+  const optional = ['added', 'description', 'license', 'authors', 'derivedFrom'];
   for (const k of Object.keys(meta)) if (!(k in need) && !optional.includes(k)) err(`template.json: unknown field "${k}" (remove it; allowed optional: ${optional.join(', ')})`);
+  if ('added' in meta && !/^20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/.test(meta.added)) err('template.json: "added" must be a date like 2026-12-31 (or leave it out)');
   if (need.slug(meta.slug) && meta.slug !== path.basename(path.resolve(dir))) warn(`template.json slug "${meta.slug}" differs from the folder name "${path.basename(path.resolve(dir))}"`);
 }
 

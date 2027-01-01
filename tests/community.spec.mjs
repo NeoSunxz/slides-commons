@@ -56,6 +56,7 @@ test.describe('collection checks: negatives', () => {
     ['LICENSE file missing', ({ tdir }) => fs.rmSync(path.join(tdir, 'LICENSE')), [/LICENSE is missing\. Fix: add the full text of the MIT license/]],
     ['authors missing', editMeta((m) => { delete m.authors; }), [/"authors" is required/]],
     ['license missing (falls back to the source label)', editMeta((m) => { delete m.license; }), [/"license" is required/]],
+    ['added missing', editMeta((m) => { delete m.added; }), [/"added" is required\. Fix:/]],
     ['author without url', editMeta((m) => { m.authors = [{ name: 'No Link' }]; }), [/author "No Link" has no "url"/]],
     ['TODO left in design.md', editFile('design.md', (t) => `${t}\nTODO describe the footer\n`), [/design\.md:\d+ still contains a TODO placeholder/]],
     ['TODO left in template.html', editFile('template.html', (t) => t.replace('<body>', '<body>\n<!-- TODO remove -->')), [/template\.html:\d+ still contains a TODO placeholder/]],
